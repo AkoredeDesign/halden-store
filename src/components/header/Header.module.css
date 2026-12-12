@@ -1,0 +1,177 @@
+/*
+ * Header (structural layer). Fixed; transform and opacity only.
+ * The solid look is a ::before layer whose opacity changes, so the background
+ * colour itself never animates.
+ */
+.header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-header);
+  color: var(--color-text);
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-page);
+  border-block-end: var(--border-hairline) solid var(--color-border);
+  opacity: 1;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+}
+
+/* Transparent over the hero, only when script runs (no JS: solid). */
+:global(.js) .header[data-over-hero="true"]::before {
+  opacity: 0;
+}
+
+.header[data-hidden="true"] {
+  transform: translate3d(0, -100%, 0);
+}
+
+/* A keyboard user inside the header always sees it. */
+.header:focus-within {
+  transform: none;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  max-inline-size: var(--container-width);
+  min-block-size: var(--header-height);
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  letter-spacing: var(--letter-spacing-heading);
+  text-decoration: none;
+}
+
+.nav {
+  display: none;
+  margin-inline-start: auto;
+}
+
+.navList {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  text-decoration: none;
+}
+
+/* Current page and hover: a short underline that scales in (transform only). */
+.navLink::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-3);
+  inset-block-end: var(--space-2);
+  block-size: var(--border-hairline);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.navLink[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .navLink:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.iconButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--tap-target-min);
+  min-block-size: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--space-5);
+  block-size: var(--space-5);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-page);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: block;
+  }
+
+  .actions {
+    margin-inline-start: 0;
+  }
+
+  .menuButton {
+    display: none;
+  }
+}
+
+/* Reduced motion: a plain solid header that never hides. */
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .header::before,
+  .navLink::after {
+    transition: none;
+  }
+
+  .header[data-hidden="true"] {
+    transform: none;
+  }
+
+  :global(.js) .header[data-over-hero="true"]::before {
+    opacity: 1;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Header } from "@/components/header/Header";
 import { noFlashScript } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/tokens.css";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        <Header />
         <main id="main" tabIndex={-1}>
           {children}
         </main>

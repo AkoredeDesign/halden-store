@@ -111,6 +111,8 @@
   --container-width: 1280px;
   --container-gutter: var(--space-5);
   --tap-target-min: 44px;
+  --header-height: 64px;
+  --border-hairline: 1px;
   --focus-ring-width: 2px;
   --focus-ring-offset: 3px;
 

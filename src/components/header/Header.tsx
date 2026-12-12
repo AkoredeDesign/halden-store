@@ -1,0 +1,143 @@
+"use client";
+/**
+ * Site header (structural layer). No GSAP: a passive scroll listener and CSS
+ * transitions, so every page gets it without loading the motion library.
+ *
+ * - Over the home hero it is transparent; after the hero it is solid oatmeal
+ *   with a hairline border. Transparency needs html.js (no JS: always solid).
+ * - Hides on scroll down and returns on scroll up (transform only).
+ * - Reduced motion: a plain solid header that never hides (CSS and script).
+ * - Phones: a menu button opens a full-height sand panel (MobileMenu).
+ */
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { bagHref, isCurrent, primaryNav } from "@/data/navigation";
+import { useCartCount } from "@/lib/cart-store";
+import { prefersReducedMotion } from "@/lib/reveal";
+import { BagIcon, MenuIcon } from "./icons";
+import { MobileMenu } from "./MobileMenu";
+import styles from "./Header.module.css";
+
+export const HERO_SELECTOR = "[data-hero]";
+
+export function Header() {
+  const pathname = usePathname();
+  const count = useCartCount();
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const menuOpenRef = useRef(menuOpen);
+  useEffect(() => {
+    menuOpenRef.current = menuOpen;
+    if (menuOpen) headerRef.current?.setAttribute("data-hidden", "false");
+  }, [menuOpen]);
+
+  // Over-hero and hide-on-scroll state, written straight to data attributes so
+  // scrolling never re-renders React.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const reduced = prefersReducedMotion();
+    let lastY = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const height = header.offsetHeight;
+      const hero = document.querySelector<HTMLElement>(HERO_SELECTOR);
+      const heroBottom = hero ? hero.getBoundingClientRect().bottom + y : 0;
+      header.setAttribute("data-over-hero", String(Boolean(hero) && y + height < heroBottom));
+      if (!reduced && !menuOpenRef.current) {
+        if (y > lastY && y > height) header.setAttribute("data-hidden", "true");
+        else if (y < lastY) header.setAttribute("data-hidden", "false");
+      }
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+
+  // Keyboard users tabbing into a hidden header bring it back.
+  const onFocusCapture = () => headerRef.current?.setAttribute("data-hidden", "false");
+
+  const bagLabel = `Bag, ${count} ${count === 1 ? "item" : "items"}`;
+
+  return (
+    <>
+      <header
+        ref={headerRef}
+        className={styles.header}
+        data-over-hero={pathname === "/" ? "true" : "false"}
+        data-hidden="false"
+        onFocusCapture={onFocusCapture}
+      >
+        <div className={styles.inner}>
+          <Link href="/" className={styles.wordmark} aria-current={pathname === "/" ? "page" : undefined}>
+            Halden
+          </Link>
+
+          <nav className={styles.nav} aria-label="Main">
+            <ul className={styles.navList}>
+              {primaryNav.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={styles.navLink}
+                    aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className={styles.actions}>
+            <Link
+              href={bagHref}
+              className={styles.iconButton}
+              aria-label={bagLabel}
+              aria-current={isCurrent(pathname, bagHref) ? "page" : undefined}
+            >
+              <BagIcon />
+              <span className={styles.badge} aria-hidden="true">
+                {count}
+              </span>
+            </Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className={`${styles.iconButton} ${styles.menuButton}`}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <MenuIcon />
+              <span className="visually-hidden">Menu</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <MobileMenu
+        open={menuOpen}
+        pathname={pathname}
+        bagLabel={bagLabel}
+        returnFocusTo={menuButtonRef}
+        onClose={closeMenu}
+      />
+    </>
+  );
+}
