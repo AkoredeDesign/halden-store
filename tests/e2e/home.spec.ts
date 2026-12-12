@@ -281,9 +281,14 @@ test.describe("home page", () => {
     expect(await page.evaluate(() => JSON.stringify(localStorage).includes("example.com"))).toBe(false);
   });
 
-  test("the concept notice is visible in the footer", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator("footer").getByText("Concept store by Ecom Elevate. No real orders.")).toBeVisible();
+  test("the concept notice is visible in the footer and the phone menu, in the exact wording", async ({ page }) => {
+    const notice = "Concept store by Ecom Elevate. No real orders.";
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("footer").getByText(notice, { exact: true })).toBeVisible();
+    await waitForHero(page);
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" }).getByText(notice, { exact: true })).toBeVisible();
   });
 });
 

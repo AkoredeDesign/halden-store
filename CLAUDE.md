@@ -58,7 +58,7 @@ Calm and exact. Short sentences, material and fit facts instead of hype. No supe
 
 ## Concept-store rules
 
-1. A small notice, "Concept store by Ecom Elevate, no real orders", sits in the footer and on the last checkout step (`CONCEPT_NOTICE` in `src/data/store.ts`).
+1. A small notice, "Concept store by Ecom Elevate. No real orders.", sits in the footer, the phone menu and the last checkout step (`CONCEPT_NOTICE` in `src/data/store.ts`).
 2. Cart and checkout work, but no payment is taken.
 3. Reviews are fully built and labelled "Sample reviews, concept store". No real faces or names; avatars are illustrated initials.
 4. No review or rating structured data, and the whole site is noindex.

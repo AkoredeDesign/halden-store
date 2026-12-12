@@ -75,6 +75,7 @@ Built in Phase 1: `PillLink` (solid and outline), header and phone menu, hero wi
 
 - Buttons: solid espresso pill (main action), outline pill (secondary), cognac pill (add to bag only).
 - Product card: studio shot on a tinted tile, small pill tag (New, Back in stock), name, one-line material, price, colour dots, size range. No stars on cards.
+- Concept notice: "Concept store by Ecom Elevate. No real orders." in small text in the footer, the phone menu and on the last checkout step (`CONCEPT_NOTICE` in `src/data/store.ts`). Exact wording, nowhere shortened.
 - Glass chips: small frosted info chips (free returns, size guide, fit notes) used on the hero.
 - Reviews: rating summary, star breakdown, list, sort, fit feedback, a working review form, all labelled as sample content.
 - Accessibility: keyboard and screen-reader support for the drawer, gallery, size picker and filters; visible focus; 44 px tap targets; a skip link in the layout.

@@ -24,7 +24,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Concept notices
 
-- Shown in the footer on every page and in the phone menu: "Concept store by Ecom Elevate. No real orders." (`CONCEPT_NOTICE_SENTENCES`). Still to come: the last checkout step (Phase 4, `CONCEPT_NOTICE`) and "Sample reviews, concept store" (Phase 5).
+- Shown in the footer on every page and in the phone menu: "Concept store by Ecom Elevate. No real orders." (`CONCEPT_NOTICE` in `src/data/store.ts`). Still to come: the last checkout step (Phase 4, same constant) and "Sample reviews, concept store" (Phase 5).
 - The holding page is gone; `/` is the Phase 1 home page.
 
 ## Temporary routes

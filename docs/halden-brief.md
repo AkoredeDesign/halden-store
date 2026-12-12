@@ -8,7 +8,7 @@ Halden is an invented men's footwear brand: mature casual suede shoes in warm ne
 • Look: warm oatmeal and sand surfaces, espresso text, one cognac accent. Serif headings, clean sans for everything else.
 • Mobile first: a full-screen hero on phones, cards that slide in from the sides as you scroll.
 Concept-store rules (they protect the brand and Ecom Elevate):
-1.  A small notice, "Concept store by Ecom Elevate, no real orders", sits in the footer and on the last checkout step.
+1.  A small notice, "Concept store by Ecom Elevate. No real orders.", sits in the footer and on the last checkout step.
 2.  The cart and checkout work, but no payment is taken.
 3.  Reviews are fully built (summary, list, sorting, form) and labelled "Sample reviews, concept store". No real faces or names; avatars are illustrated initials.
 4.  No review or rating structured data, and the whole site is set to noindex.

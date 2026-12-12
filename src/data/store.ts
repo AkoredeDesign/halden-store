@@ -17,11 +17,8 @@ export const storePolicies = {
   exchange: "Free size exchange.",
 } as const;
 
-/** Concept-store notice (footer and the last checkout step, from Phase 1 on). */
-export const CONCEPT_NOTICE = "Concept store by Ecom Elevate, no real orders";
-
-/** The same notice as two sentences, as shown in the footer and the phone menu (Phase 1 wording). */
-export const CONCEPT_NOTICE_SENTENCES = "Concept store by Ecom Elevate. No real orders.";
+/** Concept-store notice: footer, phone menu and the last checkout step. Use this exact wording everywhere. */
+export const CONCEPT_NOTICE = "Concept store by Ecom Elevate. No real orders.";
 
 const freeShippingDollars = Number.parseFloat(FREE_SHIPPING_THRESHOLD.amount);
 

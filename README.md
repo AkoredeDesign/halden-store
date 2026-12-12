@@ -2,7 +2,7 @@
 
 Halden is an invented men's footwear brand: mature casual suede shoes in warm neutrals. This repo is its custom Next.js store, built by Ecom Elevate to show design and animation craft alongside real store design.
 
-> **Concept store.** Halden is not a real brand and this is not a real shop. No real orders are taken and no payment is collected. Reviews are sample content. All names are invented; no real brand names, logos or photos are used. The site is set to noindex.
+> **Concept store by Ecom Elevate. No real orders.** Halden is not a real brand and this is not a real shop. No real orders are taken and no payment is collected. Reviews are sample content. All names are invented; no real brand names, logos or photos are used. The site is set to noindex.
 
 **Newsletter form:** the footer sign-up checks the email address in the browser and shows an inline thank-you. Nothing is sent and nothing is stored (no request, no localStorage, no cookie).
 

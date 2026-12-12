@@ -5,7 +5,7 @@
  */
 import Link from "next/link";
 import { footerNav } from "@/data/navigation";
-import { CONCEPT_NOTICE_SENTENCES } from "@/data/store";
+import { CONCEPT_NOTICE } from "@/data/store";
 import { FooterWordmark } from "./FooterWordmark";
 import { NewsletterForm } from "./NewsletterForm";
 import styles from "./Footer.module.css";
@@ -33,7 +33,7 @@ export function Footer() {
         </nav>
       </div>
       <div className={`container ${styles.bottom}`}>
-        <p className={styles.notice}>{CONCEPT_NOTICE_SENTENCES}</p>
+        <p className={styles.notice}>{CONCEPT_NOTICE}</p>
         <p className={styles.small}>Halden is an invented brand. All names, products and reviews are samples.</p>
       </div>
       <FooterWordmark />
