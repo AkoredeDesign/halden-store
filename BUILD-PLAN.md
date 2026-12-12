@@ -4,7 +4,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 
 ## Phases
 
-- [ ] **0. Foundations**: new repo, Next.js and TypeScript, design tokens, motion.ts, handoff docs (CLAUDE.md, DESIGN.md, MOTION.md, BUILD-PLAN.md), typed product data for all 8 products with placeholder images, Vercel deploy, noindex.
+- [x] **0. Foundations**: new repo, Next.js and TypeScript, design tokens, motion.ts, handoff docs (CLAUDE.md, DESIGN.md, MOTION.md, BUILD-PLAN.md), typed product data for all 8 products with placeholder images, Vercel deploy, noindex.
   - Owner checks: the public link opens with no password in a private tab.
   - Needs from owner: create the empty repo and connect Vercel.
 - [ ] **1. Home**: full-screen hero with load and scroll motion, glass chips, collections bento with side-in tiles, new arrivals row, marquee, footer wordmark, header behaviour.
@@ -34,7 +34,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 
 ### Phase 0 status
 
-Done on branch `phase-0/foundations` (not merged): scaffold, tokens and checks, font pairings and `/dev/fonts`, product data, placeholder images and image helper, app shell with noindex, handoff docs. Still open for Phase 0: Vercel deploy (owner connects Vercel), font pairing choice.
+Done and merged into `main` (fast-forward) on 2026-12-11: scaffold, tokens and checks, font pairings and `/dev/fonts`, product data, placeholder images and image helper, app shell with noindex, handoff docs, Vercel deploy at https://halden-store-phi.vercel.app. Font pairing B chosen by the owner.
 
 ## Decisions log
 
@@ -49,6 +49,10 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - References used for principles only: atoms.com (card system, restraint), a sage-and-cream sneaker layout (hero panel, glass chips, card anatomy), an orange sneaker layout (floating angled hero shoe, tinted category tiles).
 - 2026-12-11 (Phase 0): repo name `halden-store` (GitHub `AkoredeDesign/halden-store`).
 - 2026-12-11 (Phase 0): font pairing B (Newsreader and Instrument Sans) is the working default until the owner picks.
+- December 2026 (Phase 0): the owner chose font pairing B (Newsreader and Instrument Sans). A and C stay in `src/styles/fonts/` for reference only.
+- 2026-12-11 (Phase 0): public address https://halden-store-phi.vercel.app (Vercel, production branch `main`).
+- 2026-12-11 (Phase 0): fit notes reworded to whole sizes, since sizes are whole EU only: Merrow "Size up if between sizes", Soren "Runs slightly large, size down if between sizes".
+- 2026-12-11 (Phase 0): Phase 0 verified (lint, typecheck, check:tokens, build, Playwright production suite with axe 0, no overflow, layout shift 0, noindex, open robots.txt, dev routes 404) and merged into `main` by fast-forward. Commits: 2658e8a scaffold, 791b8a3 design tokens, 819e01c fonts, bad5408 product data, e39ef02 images, c13bdaf app shell, e1141ab handoff docs, then the fit-note and Phase 0 close-out commit. Rollback commit: 7be13b8 (initial scaffold).
 
 ## Open items
 
@@ -56,8 +60,8 @@ Seeded from the brief's "Open" table.
 
 | Item | When it is settled | Status |
 | --- | --- | --- |
-| Exact serif and sans pairing | Phase 0, from three rendered pairings | Rendered at `/dev/fonts` (screenshots in `docs/screenshots/phase-0/`); waiting for the owner's pick. B is the default. |
+| Exact serif and sans pairing | Phase 0, from three rendered pairings | Settled: B (Newsreader and Instrument Sans), chosen December 2026. |
 | GSAP licence terms and a final check on smooth-scroll use | Before the Phase 1 install | Open |
-| Repo name and Vercel project name | Phase 0 | Repo: `halden-store`. Vercel project name open (owner connects Vercel). |
+| Repo name and Vercel project name | Phase 0 | Settled: repo `halden-store`; Vercel address https://halden-store-phi.vercel.app. |
 | Image generation tool and how the first Batch 1 images look | Before Phase 1 is reviewed | Open |
 | Whether to add a journal page | After Phase 6 | Open |

@@ -7,7 +7,7 @@
  *
  * Each pairing is two self-hosted families (next/font), at most four weights
  * in total, exposed as the CSS variables --font-heading and --font-body.
- * Default: B (Newsreader and Instrument Sans) until the owner picks.
+ * Chosen: B (Newsreader and Instrument Sans), picked by the owner in December 2026.
  */
 import { body, heading, label } from "./fonts/pairing-b";
 

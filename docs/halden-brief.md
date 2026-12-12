@@ -232,7 +232,7 @@ Court
 139
 Stone, Sand
 Suede with cream leather side panel, gum sole
-Half size up if between sizes
+Size up if between sizes
 Ellis
 Loafer
 215
@@ -244,7 +244,7 @@ Loafer
 185
 Sand, Stone, Espresso
 Unlined suede moc loafer, soft leather footbed, flexible sole
-Runs slightly large, half size down
+Runs slightly large, size down if between sizes
 Quay
 Loafer
 199

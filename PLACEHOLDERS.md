@@ -27,10 +27,6 @@ What is not final yet. Remove an entry when the real thing lands.
 - The notice "Concept store by Ecom Elevate, no real orders" is defined (`CONCEPT_NOTICE` in `src/data/store.ts`) but not shown yet. It goes in the footer (Phase 1) and on the last checkout step (Phase 4). Reviews get "Sample reviews, concept store" (Phase 5).
 - Until then the holding page at `/` says "Concept store by Ecom Elevate. Opening soon."
 
-## Fonts: default, not chosen
-
-- Pairing B (Newsreader and Instrument Sans) is the working default. The owner picks from `/dev/fonts`; switch by editing the one import in `src/styles/fonts.ts`.
-
 ## Copy
 
 - Product taglines, descriptions and care text are first drafts written from the brief's build facts, in the brief's voice. The "complete the look" pairings in `src/data/products.ts` are a first choice (each from another collection) and can be changed.

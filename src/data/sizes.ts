@@ -25,7 +25,7 @@ export const fitGuides: readonly FitGuide[] = [
     notes: [
       { product: "ashby", fit: "True to size." },
       { product: "calder", fit: "True to size." },
-      { product: "merrow", fit: "Half size up if between sizes." },
+      { product: "merrow", fit: "Size up if between sizes." },
     ],
   },
   {
@@ -33,7 +33,7 @@ export const fitGuides: readonly FitGuide[] = [
     summary: "Ellis and Quay are true to size. The unlined Soren runs slightly large.",
     notes: [
       { product: "ellis", fit: "True to size." },
-      { product: "soren", fit: "Runs slightly large, half size down." },
+      { product: "soren", fit: "Runs slightly large, size down if between sizes." },
       { product: "quay", fit: "True to size." },
     ],
   },

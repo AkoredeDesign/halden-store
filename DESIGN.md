@@ -51,7 +51,7 @@ Light theme only: no dark mode and no toggle.
 - Everything else: a clean sans for navigation, prices, labels, buttons and body (`--font-body`).
 - Prices and sizes use tabular figures (`font-variant-numeric: tabular-nums`).
 - Self-hosted through `next/font`, two families, no more than four weights in total (400 and 500 of each).
-- The pairing is open (see BUILD-PLAN.md). Candidates, compared at `/dev/fonts`: A) Fraunces and DM Sans, B) Newsreader and Instrument Sans, C) Instrument Serif and Inter Tight. B is the default until the owner picks. Switch in `src/styles/fonts.ts` (one import line).
+- The pairing is B: Newsreader (headings) and Instrument Sans (body), chosen by the owner in December 2026. The other candidates compared at `/dev/fonts`, A) Fraunces and DM Sans and C) Instrument Serif and Inter Tight, stay in the repo for reference. The switch is one import line in `src/styles/fonts.ts`.
 - Scale: `--font-size-xs` 12 to `--font-size-4xl` 56, plus a fluid `--font-size-display` for the hero. Line heights: tight 1.05, snug 1.2, body 1.55.
 
 ## Shape and surface
