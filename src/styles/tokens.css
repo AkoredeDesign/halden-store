@@ -21,6 +21,9 @@
   --palette-cognac: #9e5a2b;
   --palette-espresso: #2a201a;
   --palette-umber: #6a5d52;
+  /* One step darker than sand: only for the giant faint HALDEN word on the
+   * hero (decorative, aria-hidden). Added in Phase 1. */
+  --palette-sand-deep: #dccfb9;
 
   /* ---------------------------------------------------------------------
    * Semantic colour
@@ -42,6 +45,27 @@
 
   --color-dark-bg: var(--palette-espresso);
   --color-dark-text: var(--palette-oatmeal);
+
+  /* Hero panel: Sand to Oatmeal tonal gradient, the giant word one step darker. */
+  --color-hero-from: var(--palette-sand);
+  --color-hero-to: var(--palette-oatmeal);
+  --color-hero-word: var(--palette-sand-deep);
+
+  /* Frosted glass chips on the hero (text on them is --color-text). */
+  --color-glass: rgb(244 239 231 / 0.62);
+  --color-glass-edge: rgb(244 239 231 / 0.9);
+  --blur-glass: 14px;
+
+  /* Soft shadow under the floating hero shoe (ambient drift). */
+  --color-shoe-shadow: rgb(42 32 26 / 0.24);
+
+  /* Secondary text on dark sections (stone on espresso). */
+  --color-dark-text-muted: var(--palette-stone);
+
+  /* Colour dots on product cards: the three suede colourways. */
+  --color-swatch-stone: var(--palette-stone);
+  --color-swatch-sand: var(--palette-sand);
+  --color-swatch-espresso: var(--palette-espresso);
 
   --color-focus-ring: var(--palette-espresso);
   --color-focus-ring-on-dark: var(--palette-oatmeal);
@@ -94,6 +118,10 @@
   --font-size-3xl: 2.5rem; /* 40 */
   --font-size-4xl: 3.5rem; /* 56 */
   --font-size-display: clamp(3rem, 2rem + 6vw, 7.5rem);
+  /* Hero headline: two lines on a 360 px phone, large on desktop. */
+  --font-size-hero: clamp(2.25rem, 1rem + 5.5vw, 6rem);
+  /* Giant decorative wordmark (hero and footer), sized to fit the width. */
+  --font-size-wordmark: clamp(5rem, 21vw, 20rem);
 
   --line-height-tight: 1.05;
   --line-height-snug: 1.2;
@@ -112,6 +140,13 @@
   --container-gutter: var(--space-5);
   --tap-target-min: 44px;
   --header-height: 64px;
+  /* Hero: almost full screen; this much of the next section peeks below it. */
+  --hero-peek: 8svh;
+  --hero-peek-fallback: 8vh;
+  --hero-inset: var(--space-2);
+  --hero-safe-bottom: var(--space-20); /* nothing important in the bottom 80 px on phones */
+  --hero-shoe-angle: -6deg;
+  --hero-cue-bob-count: 4; /* bobs at most 4 x 1200 ms, under 5 s (WCAG 2.2.2) */
   --border-hairline: 1px;
   --focus-ring-width: 2px;
   --focus-ring-offset: 3px;

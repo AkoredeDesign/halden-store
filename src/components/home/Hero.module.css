@@ -1,0 +1,360 @@
+/*
+ * Home hero (signature layer). Transform and opacity only.
+ *
+ * Height: almost full screen. The panel is 100svh (100vh fallback) minus
+ * --hero-peek, so the top of the next section shows below it. min-block-size,
+ * not block-size: on a short landscape phone the panel grows instead of
+ * pushing content out of view.
+ * Phones: nothing important in the bottom --hero-safe-bottom (80 px); only the
+ * scroll cue sits there.
+ */
+.hero {
+  padding: var(--hero-inset) var(--hero-inset) 0;
+}
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-areas:
+    "copy"
+    "stage"
+    "actions";
+  grid-template-rows: auto minmax(var(--space-32), 1fr) auto;
+  gap: var(--space-4);
+  min-block-size: calc(100vh - var(--hero-peek-fallback));
+  min-block-size: calc(100svh - var(--hero-peek));
+  padding: calc(var(--header-height) + var(--space-2)) var(--space-5) var(--hero-safe-bottom);
+  overflow: clip;
+  border-radius: var(--radius-28);
+  transform-origin: 50% 0;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(160deg, var(--color-hero-from) 0%, var(--color-hero-to) 100%);
+}
+
+/* ---- Giant faint word behind the shoe ------------------------------ */
+.wordmark {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  z-index: -1;
+  display: flex;
+  justify-content: center;
+  overflow: clip;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-wordmark);
+  line-height: 1;
+  letter-spacing: var(--letter-spacing-heading);
+  color: var(--color-hero-word);
+  user-select: none;
+  pointer-events: none;
+}
+
+.letter {
+  display: inline-block;
+}
+
+/* ---- Copy ---------------------------------------------------------- */
+.copy {
+  grid-area: copy;
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 36rem;
+}
+
+.eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-muted);
+}
+
+.title {
+  font-size: var(--font-size-hero);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+/* Each word rises inside its own line mask. */
+.wordMask {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: var(--space-2);
+  padding-block-end: var(--space-1);
+  vertical-align: top;
+}
+
+.word {
+  display: inline-block;
+}
+
+.lede {
+  max-inline-size: 28rem;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---- Stage: shoe, shadow, chips ------------------------------------ */
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-block-size: var(--space-32);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.shoe {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  rotate: var(--hero-shoe-angle);
+  /* The cut-out sits a little larger than the stage so the shoe reads big. */
+  scale: 1.25;
+}
+
+.shadow {
+  position: absolute;
+  inset-inline: 18%;
+  inset-block-end: 22%;
+  block-size: var(--space-6);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-shoe-shadow), transparent);
+}
+
+.chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-8);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-hairline) solid var(--color-glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--color-glass);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.chip[data-chip="0"] {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.chip[data-chip="1"] {
+  inset-block-start: 42%;
+  inset-inline-end: 0;
+}
+
+.chip[data-chip="2"] {
+  inset-block-end: 0;
+  inset-inline-start: 4%;
+}
+
+/* ---- Scroll cue (sits in the bottom safe zone) --------------------- */
+.cue {
+  position: absolute;
+  inset-block-end: var(--space-6);
+  inset-inline-start: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  margin-inline-start: calc(var(--space-8) * -1);
+  inline-size: var(--space-16);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-muted);
+  transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.cueLine {
+  inline-size: var(--border-hairline);
+  block-size: var(--space-6);
+  background: currentColor;
+}
+
+.hero[data-scrolled] .cue {
+  opacity: 0;
+}
+
+/* ---- Veil: the panel unmasks (exists only while the load runs) ----- */
+.veil {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--color-page);
+}
+
+/* ---- Desktop -------------------------------------------------------- */
+@media (min-width: 768px) {
+  .panel {
+    grid-template-areas:
+      ". stage"
+      "copy stage"
+      "actions stage"
+      ". stage";
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--space-8);
+    row-gap: var(--space-6);
+    /* Copy lines up with the header, which sits in the 1280 px container. */
+    padding-block: calc(var(--header-height) + var(--space-4)) var(--space-16);
+    padding-inline: max(var(--space-12), calc((100% - var(--container-width)) / 2 + var(--container-gutter)));
+    border-radius: var(--radius-hero);
+  }
+
+  /* The giant word sits low, behind the shoe and under the buttons. */
+  .wordmark {
+    inset-block-start: auto;
+    inset-block-end: calc(var(--space-6) * -1);
+    font-size: min(16vw, 18rem);
+  }
+
+  .stage {
+    min-block-size: 0;
+  }
+
+  .shoe {
+    scale: 1.1;
+  }
+
+  .chip {
+    min-block-size: var(--space-10);
+    padding-inline: var(--space-4);
+    font-size: var(--font-size-sm);
+  }
+
+  .chip[data-chip="0"] {
+    inset-block-start: 18%;
+  }
+
+  .chip[data-chip="2"] {
+    inset-block-end: 14%;
+  }
+}
+
+/* Short landscape phones: side by side, smaller type, no tall paddings. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    grid-template-areas:
+      "copy stage"
+      "actions stage";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    row-gap: var(--space-3);
+    padding: calc(var(--header-height) + var(--space-1)) var(--space-6) var(--space-6);
+  }
+
+  .title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .lede {
+    font-size: var(--font-size-sm);
+  }
+
+  .copy {
+    align-content: end;
+  }
+
+  .cue {
+    display: none;
+  }
+}
+
+/* ---- Motion: pre-hide and ambient (no-preference only) ------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Before the load sequence has run. Values come from motionScene through
+   * the custom properties set on .hero, and match the GSAP "from" values. */
+  :global(.js) .hero:not([data-hero-ready]) .veil {
+    display: block;
+  }
+
+  :global(.js) .hero:not([data-hero-ready]) .backdrop {
+    transform: scale(var(--hero-backdrop-from));
+  }
+
+  :global(.js) .hero:not([data-hero-ready]) .letter {
+    transform: translate3d(0, var(--hero-rise), 0);
+  }
+
+  :global(.js) .hero:not([data-hero-ready]) .word {
+    opacity: 0;
+    transform: translate3d(0, var(--hero-rise), 0);
+  }
+
+  :global(.js) .hero:not([data-hero-ready]) [data-hero-fade] {
+    opacity: 0;
+    transform: translate3d(0, var(--hero-fade-y), 0);
+  }
+
+  :global(.js) .hero:not([data-hero-ready]) .chip {
+    opacity: 0;
+    transform: translate3d(0, var(--hero-chip-y), 0);
+  }
+
+  /* The shoe is moved, never hidden (LCP). */
+  :global(.js) .hero:not([data-hero-ready]) [data-hero-shoe] {
+    transform: translate3d(var(--hero-shoe-x), 0, 0) rotate(var(--hero-shoe-rotate));
+  }
+
+  /* Ambient: the shadow drifts slowly; paused by the shared pause. */
+  .shadow {
+    animation: hero-shadow-drift var(--motion-duration-ambient-drift) var(--motion-ease-in-out) infinite alternate;
+  }
+
+  .cueLine {
+    transform-origin: 50% 0;
+    animation: hero-cue-bob var(--motion-duration-hero-max) var(--motion-ease-in-out) var(--hero-cue-bob-count);
+  }
+
+  .hero[data-scrolled] .cueLine {
+    animation: none;
+  }
+}
+
+@keyframes hero-shadow-drift {
+  from {
+    transform: translate3d(-6%, 0, 0) scale(0.92, 1);
+    opacity: 0.8;
+  }
+
+  to {
+    transform: translate3d(6%, 0, 0) scale(1.04, 1);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-cue-bob {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
+}

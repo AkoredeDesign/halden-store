@@ -1,11 +1,24 @@
-import styles from "./page.module.css";
+import type { Metadata } from "next";
+import { Hero } from "@/components/home/Hero";
+import { getProduct, heroChips } from "@/data";
+import { getProductImage } from "@/lib/images";
 
-/** Public holding page until Phase 1. */
+export const metadata: Metadata = {
+  title: "Halden · Suede shoes in warm neutrals",
+  description:
+    "Suede court shoes, loafers and cork sandals in warm neutrals. A concept store by Ecom Elevate: no real orders.",
+};
+
+const heroProduct = getProduct("ashby");
+
 export default function Home() {
   return (
-    <div className={styles.holding}>
-      <h1 className={styles.wordmark}>Halden</h1>
-      <p className={styles.line}>Concept store by Ecom Elevate. Opening soon.</p>
-    </div>
+    <>
+      <Hero
+        image={getProductImage(heroProduct.handle, "stone", "hero")}
+        imageAlt={`${heroProduct.title} court shoe in Stone suede, three-quarter view`}
+        chips={heroChips}
+      />
+    </>
   );
 }

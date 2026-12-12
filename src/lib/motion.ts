@@ -169,8 +169,6 @@ export const motionScene = {
     /** Desktop only: the shoe tilts toward the pointer. */
     pointerTiltDeg: 5,
     pointerShiftPx: 14,
-    /** The scroll cue bobs this many times at most (stays under 5 s, WCAG 2.2.2). */
-    cueBobCount: 4,
   },
   reveal: {
     /** Side slides travel this share of the viewport width (about 12 percent). */
