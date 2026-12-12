@@ -7,7 +7,10 @@
  *
  * Motion:
  * - Structural: on load the heading reveals word by word (slow token, stagger),
- *   the page's "first section" reveal after the page-change wipe.
+ *   the page's "first section" reveal after the page-change wipe. The title is
+ *   split into words only once the web fonts are ready (at most 600 ms), so no
+ *   word box is laid out in the fallback face and moved by the font swap
+ *   (fonts use display: swap; phones must keep layout shift at 0).
  * - Structural: the decorative image drifts slowly against the scroll as the
  *   banner leaves (scrubbed, 48 px desktop, 24 px phones by rule 8). It is
  *   scroll-linked, never auto-playing, so it needs no pause control.
@@ -17,10 +20,10 @@
  */
 import Image from "next/image";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
-import { Fragment, useRef, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/lib/gsap";
 import type { ResolvedImage } from "@/lib/images";
-import { motionMedia, motionScene, seconds } from "@/lib/motion";
+import { motionLimits, motionMedia, motionScene, seconds } from "@/lib/motion";
 import { REVEAL_DONE, REVEAL_TARGET } from "@/lib/motion-attributes";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { useGsapContext } from "@/lib/use-gsap-context";
@@ -38,9 +41,21 @@ const { headingRiseYPercent, bannerDriftDesktopPx, bannerDriftPhonePx } = motion
 
 export function CollectionHeader({ title, description, count, tintToken, image }: CollectionHeaderProps) {
   const ref = useRef<HTMLElement>(null);
+  const [split, setSplit] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    const timer = window.setTimeout(() => live && setSplit(true), motionLimits.maxHiddenMs);
+    document.fonts?.ready.then(() => live && setSplit(true));
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useGsapContext<HTMLElement>(
     (_context, banner) => {
+      if (!split) return;
       const words = Array.from(banner.querySelectorAll<HTMLElement>("[data-heading-word]"));
       const markDone = () => {
         for (const word of words) word.setAttribute(REVEAL_DONE, "");
@@ -77,7 +92,7 @@ export function CollectionHeader({ title, description, count, tintToken, image }
       });
       return () => mm.revert();
     },
-    [],
+    [split],
     ref,
   );
 
@@ -106,8 +121,9 @@ export function CollectionHeader({ title, description, count, tintToken, image }
         </nav>
         <h1 id="collection-title" className={styles.title}>
           <span className="visually-hidden">{title}</span>
-          <span aria-hidden="true">
-            {words.map((word, index) => (
+          <span aria-hidden="true" {...(split ? {} : { [REVEAL_TARGET]: "", "data-heading-word": "" })}>
+            {split
+              ? words.map((word, index) => (
               <Fragment key={index}>
                 <span className={styles.wordMask}>
                   <span className={styles.word} data-heading-word="" {...{ [REVEAL_TARGET]: "" }} data-motion-layer="">
@@ -116,7 +132,8 @@ export function CollectionHeader({ title, description, count, tintToken, image }
                 </span>
                 {index < words.length - 1 ? " " : null}
               </Fragment>
-            ))}
+                ))
+              : title}
           </span>
         </h1>
         <p className={styles.description}>{description}</p>

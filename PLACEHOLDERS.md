@@ -40,6 +40,14 @@ What is not final yet. Remove an entry when the real thing lands.
 - Favourites are saved in the browser (`halden:favourites`) but there is no favourites page yet (Phase 6). The bag badge reads `halden:cart`, always 0 until Phase 4.
 - Copy written for Phase 1 (hero, section intros, promises, newsletter, "being built" pages) is first draft in the brief's voice.
 
+## Collection pages (Phase 2)
+
+- The collection banner images are placeholders (`collection-court`, `-loafer`, `-cork`). `/collections/all` uses `collection-all`, which is not in the brief's image batches; a real `public/collections/all.<ext>` is optional and is used automatically if added.
+- Collection copy ("All shoes", the descriptions, the empty-state lines) is first draft in the brief's voice.
+- Price bands come from the sample prices (under $120, $120 to $179, $180 and over); they change by themselves if prices change.
+- Every product is offered in EU 40 to 46 with every variant for sale, so the size filter does not narrow the list yet. It will once sold-out variants are modelled.
+- The Newest sort uses the sample "New" tag, not a real date.
+
 ## Copy
 
 - Product taglines, descriptions and care text are first drafts written from the brief's build facts, in the brief's voice. The "complete the look" pairings in `src/data/products.ts` are a first choice (each from another collection) and can be changed.

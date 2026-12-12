@@ -73,6 +73,8 @@ Light theme only: no dark mode and no toggle.
 Built in Phase 1: `PillLink` (solid and outline), header and phone menu, hero with glass chips, collection tiles, `ProductCard`, footer. Layout tokens added: `--header-height` 64 px, `--hero-peek` 8svh (100vh fallback `--hero-peek-fallback`), `--hero-inset`, `--hero-safe-bottom` 80 px, `--hero-shoe-angle`, `--border-hairline`. Text on the stone and cork tiles is espresso only (umber fails there).
 
 
+Built in Phase 2: collection header banner (rounded panel in the collection tint, breadcrumb, heading, description, count, decorative image; text on the tint is espresso only), the collection toolbar (count, sort select, filter groups as pill toggles with `aria-pressed`, colour swatches with names, EU size buttons, price bands), removable filter chips with "Clear all", the phone filter sheet (bottom sheet, `--color-backdrop`, "Show N shoes" solid pill and "Clear all" outline pill), the empty state on a sand panel, and the page-change wipe panel (sand). Cards narrower than 220 px (two columns on a phone) move the tag to the bottom of the image and step the name down a size.
+
 - Buttons: solid espresso pill (main action), outline pill (secondary), cognac pill (add to bag only).
 - Product card: studio shot on a tinted tile, small pill tag (New, Back in stock), name, one-line material, price, colour dots, size range. No stars on cards.
 - Concept notice: "Concept store by Ecom Elevate. No real orders." in small text in the footer, the phone menu and on the last checkout step (`CONCEPT_NOTICE` in `src/data/store.ts`). Exact wording, nowhere shortened.

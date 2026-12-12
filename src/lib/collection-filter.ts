@@ -173,15 +173,19 @@ export function parseFilterState(search: string, options: FilterOptions): Filter
 
 /** Writes the state into a query string ("" when everything is default), keeping other parameters. */
 export function serializeFilterState(state: FilterState, currentSearch = ""): string {
-  const params = new URLSearchParams(currentSearch);
+  // Filter parameters first, in a fixed order; any other parameters after them.
+  const params = new URLSearchParams();
   const set = (name: string, values: readonly string[]) => {
     if (values.length) params.set(name, values.join(","));
-    else params.delete(name);
   };
   set(FILTER_PARAMS.colour, state.colours);
   set(FILTER_PARAMS.size, state.sizes);
   set(FILTER_PARAMS.price, state.prices);
   set(FILTER_PARAMS.sort, state.sort === DEFAULT_FILTER_STATE.sort ? [] : [state.sort]);
+  const own = new Set<string>(Object.values(FILTER_PARAMS));
+  for (const [name, value] of new URLSearchParams(currentSearch)) {
+    if (!own.has(name)) params.append(name, value);
+  }
   // URLSearchParams encodes "," as %2C; keep the lists readable in the address bar.
   const query = params.toString().replace(/%2C/g, ",");
   return query ? `?${query}` : "";

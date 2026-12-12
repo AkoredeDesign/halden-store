@@ -109,17 +109,15 @@ export function CollectionBrowser({ items, options }: CollectionBrowserProps) {
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
           aria-controls="filter-sheet"
+          aria-label={active ? `Filter, ${active} active` : undefined}
           onClick={openSheet}
         >
           <FilterIcon />
           Filter
           {active ? (
-            <>
-              <span className={styles.badge} aria-hidden="true">
-                {active}
-              </span>
-              <span className="visually-hidden">, {active} active</span>
-            </>
+            <span className={styles.badge} aria-hidden="true">
+              {active}
+            </span>
           ) : null}
         </button>
 

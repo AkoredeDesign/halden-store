@@ -122,3 +122,31 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 ### Fonts and layout shift
 
 - Fonts use `display: swap` again (owner's decision after the Slow 4G test; numbers in BUILD-PLAN.md). Preloading and next/font's size-matched fallback stay on. The layout shift budget is now: under 0.001 at 1440 (the desktop nav and headings move a few px as the web font arrives), exactly 0 at 390 and 320. Tests read the budget from `clsLimit` in `tests/e2e/helpers.ts`.
+
+### Motion layer additions
+
+- `src/components/transition/PageWipe.tsx` and `TransitionLink.tsx`, with `src/lib/page-wipe.ts`: the page-change wipe (below). Web Animations API with the motion tokens, so the layout still never loads GSAP.
+- `motion.ts`: `motionScene.collection` (heading rise 110 percent, banner drift 48 px desktop and 24 px phones), `motionLimits.wipeFailsafeMs` (1500), and `secondsFromMs()` for computed millisecond limits in GSAP code.
+- `tokens.css`: `--z-wipe` (800), `--color-backdrop` (filter sheet), `--color-tile-all`.
+
+### Scenes, by layer
+
+| Where | Layer | How |
+| --- | --- | --- |
+| Collection heading reveals word by word on load | Structural | GSAP, slow token (600 ms) and 70 ms stagger (hero tokens stay on the home hero). The title is split into words only after `document.fonts.ready` (at most 600 ms), so no word box moves when the web font swaps in. |
+| Collection banner image drifts against the scroll | Structural | ScrollTrigger scrub, 48 px desktop, 24 px phones (rule 8). Scroll-linked rather than a looping ambient drift, so it needs no pause control (WCAG 2.2.2). Never faded (likely LCP on phones). |
+| Product grid, first view, phones (2 columns) | Structural | Left column from the left, right column from the right, 12 percent of the viewport width plus fade, slow token, 70 ms stagger, once per card (`ScrollTrigger.batch`, `once: true`). The page clips `overflow-x`. |
+| Product grid, first view, tablet and desktop (3 and 4 columns) | Structural | Rise 24 px plus fade, same stagger, once per card. |
+| Product grid after a filter or sort change | Feedback | No side slide again. Cards in view fade up 12 px in 320 ms (base token); the stagger is the 60 ms token capped so the last card is fully shown by 600 ms (rule 2). Removed cards unmount at once; cards out of view are simply shown. The grid keeps its previous height for 320 ms, inside the 500 ms input window. |
+| Filter sheet slides up, backdrop fades | Feedback | CSS transform and opacity, base token, ease-out. |
+| Filter options and chips press | Feedback | Scale 0.96 on press, fast token. |
+| Page change: sand panel wipes across | Structural | 450 ms in total: covers from the left in 225 ms, the navigation runs, uncovers to the right in 225 ms once the pathname has changed; ease-in-out. 1.5 s failsafe; never takes pointer events. The new page's heading reveal plays as it uncovers. |
+
+### What changed from the plan, and why
+
+- **Fonts are `display: swap` again** (owner's decision): see "Fonts and layout shift" above. To keep phones at exactly 0, the collection heading splits into words only after the fonts are ready, and the breadcrumb's first crumb has a fixed minimum width.
+- **The wipe is 225 ms cover plus 225 ms reveal, with the navigation in between**, so on a slow network the panel can stay up longer than 450 ms while the next page loads, up to the 1.5 s failsafe.
+- **Back and forward do not wipe.** They navigate normally (and restore scroll); only link clicks wipe. Under reduced motion there is no wipe at all.
+- **After a filter change, cards fade up instead of sliding** (the Phase 2 brief), so the side-in plays once per card per visit only.
+- **The banner image drift is scroll-linked**, not a looping ambient drift, so it needs no pause button.
+- **Reduced motion** shows the grid, the heading and the banner at once, with no wipe; the filter sheet appears without sliding.
