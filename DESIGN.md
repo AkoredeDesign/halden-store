@@ -1,0 +1,79 @@
+# Halden design system
+
+From `docs/halden-brief.md`. The system is quiet and tonal, so the shoes and the motion carry the page. Everything is a token: no hard-coded colours or sizes in components. Tokens live in `src/styles/tokens.css`; see them rendered at `/dev/tokens` (development only).
+
+## Colour
+
+### Palette (raw, only inside tokens.css)
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| Oatmeal `--palette-oatmeal` | #F4EFE7 | Page background |
+| Sand `--palette-sand` | #E6DCCB | Cards, Court tile |
+| Stone `--palette-stone` | #CDC3B2 | Loafer tile, lines, borders |
+| Cork `--palette-cork` | #B89D7D | Cork tile |
+| Cognac `--palette-cognac` | #9E5A2B | The only accent: buttons, icons, large text |
+| Espresso `--palette-espresso` | #2A201A | Text, dark sections |
+| Umber `--palette-umber` | #6A5D52 | Secondary text |
+
+### Semantic tokens (what components use)
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--color-page` | oatmeal | Page background |
+| `--color-surface` | sand | Cards, one step darker than the page |
+| `--color-surface-raised` | oatmeal | Drawers and popovers sitting above a surface |
+| `--color-border` | stone | Lines, borders |
+| `--color-text` | espresso | Text |
+| `--color-text-muted` | umber | Secondary text |
+| `--color-accent` | cognac | The only accent |
+| `--color-accent-contrast` | oatmeal | Text and icons on the accent |
+| `--color-tile-court` / `-loafer` / `-cork` | sand / stone / cork | Collection tile tints |
+| `--color-dark-bg` / `--color-dark-text` | espresso / oatmeal | Dark sections |
+| `--color-focus-ring` | espresso | Focus outline on light surfaces |
+| `--color-focus-ring-on-dark` | oatmeal | Focus outline inside `[data-surface="dark"]` |
+
+### Contrast (checked by `npm run check:tokens`, rules in `src/lib/contrast.ts`)
+
+| Pair | Ratio | Allowed for |
+| --- | --- | --- |
+| Espresso on oatmeal | 13.9 | Everything |
+| Umber on oatmeal | 5.6 | Text, including small |
+| Umber on sand | 4.7 | Text, including small |
+| Cognac on oatmeal | 4.6 | Text, including small |
+| Cognac on sand | 3.9 | Large text, icons and button fills only, never small body text |
+
+Light theme only: no dark mode and no toggle.
+
+## Type
+
+- Headings: a refined serif, large, tight, sentence case. Used for hero lines, collection names and product titles (`--font-heading`).
+- Everything else: a clean sans for navigation, prices, labels, buttons and body (`--font-body`).
+- Prices and sizes use tabular figures (`font-variant-numeric: tabular-nums`).
+- Self-hosted through `next/font`, two families, no more than four weights in total (400 and 500 of each).
+- The pairing is open (see BUILD-PLAN.md). Candidates, compared at `/dev/fonts`: A) Fraunces and DM Sans, B) Newsreader and Instrument Sans, C) Instrument Serif and Inter Tight. B is the default until the owner picks. Switch in `src/styles/fonts.ts` (one import line).
+- Scale: `--font-size-xs` 12 to `--font-size-4xl` 56, plus a fluid `--font-size-display` for the hero. Line heights: tight 1.05, snug 1.2, body 1.55.
+
+## Shape and surface
+
+- Big rounded panels for hero and collection tiles: `--radius-28` to `--radius-36` (`--radius-panel`, `--radius-hero`).
+- Product cards: `--radius-20` (`--radius-card`). Buttons and chips: `--radius-pill`.
+- Cards are one step darker than the page (`--color-surface` on `--color-page`), with a soft shadow only on hover (`--shadow-hover`).
+- Spacing on a 4 px scale (`--space-1` = 4 px up to `--space-32` = 128 px), generous vertical rhythm, content width 1280 px (`--container-width`).
+- Tap targets at least 44 px (`--tap-target-min`). Z-index only from the `--z-*` scale.
+
+## Components (built from Phase 1 on)
+
+- Buttons: solid espresso pill (main action), outline pill (secondary), cognac pill (add to bag only).
+- Product card: studio shot on a tinted tile, small pill tag (New, Back in stock), name, one-line material, price, colour dots, size range. No stars on cards.
+- Glass chips: small frosted info chips (free returns, size guide, fit notes) used on the hero.
+- Reviews: rating summary, star breakdown, list, sort, fit feedback, a working review form, all labelled as sample content.
+- Accessibility: keyboard and screen-reader support for the drawer, gallery, size picker and filters; visible focus; 44 px tap targets; a skip link in the layout.
+
+## Images
+
+Every shot follows one recipe: same light, same background, same crop. 4:5 portrait, at least 1600 px on the long side, background #F4EFE7 for cards; the hero shoe and anything that parallaxes is a clean cut-out with a transparent background. File names: `product-colour-view` (for example `ashby-stone-side.png`) in `public/products/`. Full prompt template and shot lists: the brief's "Image brief". Until real images exist, SVG placeholders are used (see PLACEHOLDERS.md).
+
+## Voice
+
+Calm and exact. Short sentences, material and fit facts instead of hype. No superlatives and no urgency tricks. No invented customer claims. Example tagline: "Suede upper on a gum rubber cupsole."

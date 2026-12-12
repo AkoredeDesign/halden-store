@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Halden concept store
 
-## Getting Started
+Halden is an invented men's footwear brand: mature casual suede shoes in warm neutrals. This repo is its custom Next.js store, built by Ecom Elevate to show design and animation craft alongside real store design.
 
-First, run the development server:
+> **Concept store.** Halden is not a real brand and this is not a real shop. No real orders are taken and no payment is collected. Reviews are sample content. All names are invented; no real brand names, logos or photos are used. The site is set to noindex.
+
+## Stack
+
+Next.js 16 (App Router), React 19, TypeScript (strict), CSS Modules. Fonts self-hosted with `next/font`. No UI library, no Tailwind, no CSS-in-JS. Product data is typed and shaped like Shopify products and variants.
+
+## Run it
+
+Requires Node 22.18 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Development-only pages: `/dev/tokens` (design tokens) and `/dev/fonts` (font pairings). Both are 404 in production.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build && npm run start   # production build and server
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```bash
+npm run lint
+npm run typecheck
+npm run check:tokens   # no raw colours, durations or easings outside the token files; contrast rules
+npm run check:images   # which brief images exist (informational)
+npm run test:e2e       # Playwright + axe against the production build (uses installed Google Chrome)
+npm run test:e2e:dev   # Playwright against the dev server
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Docs
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `docs/halden-brief.md`: the brief (source of truth).
+- `CLAUDE.md`: working agreement and rules.
+- `DESIGN.md`, `MOTION.md`: design system and motion spec.
+- `BUILD-PLAN.md`: phases, decisions, open items.
+- `PLACEHOLDERS.md`: what is not final yet.
