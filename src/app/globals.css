@@ -165,3 +165,13 @@ main:focus {
     transition-delay: calc(var(--motion-stagger) * 0);
   }
 }
+
+/* ---------------------------------------------------------------------
+ * Layout helpers
+ * ------------------------------------------------------------------- */
+.container {
+  inline-size: 100%;
+  max-inline-size: var(--container-width);
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+}

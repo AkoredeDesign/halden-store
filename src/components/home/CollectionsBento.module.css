@@ -1,0 +1,155 @@
+/*
+ * Collections bento (structural layer). Tiles use their collection tint and
+ * espresso text only (umber fails on the stone and cork tints).
+ * overflow-x: clip keeps side slide-ins from adding horizontal scroll.
+ */
+.section {
+  overflow-x: clip;
+  padding-block: var(--space-6) var(--space-16);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-8);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+}
+
+.intro {
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: clip;
+  border-radius: var(--radius-panel);
+  background: var(--tile-tint);
+  color: var(--color-text);
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+/* Hover shadow on its own layer: only opacity changes. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.frame {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 4 / 3;
+}
+
+.drift {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: var(--tile-drift-inset);
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.body {
+  display: grid;
+  align-content: end;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+
+.name {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-tight);
+}
+
+.copy {
+  max-inline-size: 32rem;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.price {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover {
+    transform: translate3d(0, calc(var(--motion-distance-lift) * -1), 0);
+  }
+
+  .tile:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: var(--space-12) var(--space-24);
+  }
+
+  .title {
+    font-size: var(--font-size-4xl);
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .tile[data-tile="court"] {
+    grid-row: span 2;
+    grid-template-rows: 1fr auto;
+  }
+
+  .tile[data-tile="court"] .frame {
+    aspect-ratio: auto;
+    min-block-size: 22rem;
+  }
+
+  .tile[data-tile="court"] .name {
+    font-size: var(--font-size-4xl);
+  }
+
+  .frame {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile::after {
+    transition: none;
+  }
+
+  .tile:hover {
+    transform: none;
+  }
+}

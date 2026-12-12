@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { CollectionsBento, type BentoTile } from "@/components/home/CollectionsBento";
 import { Hero } from "@/components/home/Hero";
-import { getProduct, heroChips } from "@/data";
-import { getProductImage } from "@/lib/images";
+import { collections, getProduct, heroChips } from "@/data";
+import { formatPrice } from "@/lib/format";
+import { getCollectionImage, getProductImage } from "@/lib/images";
 
 export const metadata: Metadata = {
   title: "Halden · Suede shoes in warm neutrals",
@@ -11,6 +13,16 @@ export const metadata: Metadata = {
 
 const heroProduct = getProduct("ashby");
 
+const bentoTiles: BentoTile[] = collections.map((collection) => ({
+  handle: collection.handle,
+  title: collection.title,
+  description: collection.description,
+  priceFrom: formatPrice(collection.priceRange.minVariantPrice),
+  tintToken: collection.tintToken,
+  image: getCollectionImage(collection.handle),
+  imageAlt: `${collection.title} collection: suede shoes on a warm surface`,
+}));
+
 export default function Home() {
   return (
     <>
@@ -19,6 +31,7 @@ export default function Home() {
         imageAlt={`${heroProduct.title} court shoe in Stone suede, three-quarter view`}
         chips={heroChips}
       />
+      <CollectionsBento tiles={bentoTiles} />
     </>
   );
 }
