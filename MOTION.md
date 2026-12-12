@@ -122,6 +122,7 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 ### Fonts and layout shift
 
 - Fonts use `display: swap` again (owner's decision after the Slow 4G test; numbers in BUILD-PLAN.md). Preloading and next/font's size-matched fallback stay on. The layout shift budget is now: under 0.001 at 1440 (the desktop nav and headings move a few px as the web font arrives), exactly 0 at 390 and 320. Tests read the budget from `clsLimit` in `tests/e2e/helpers.ts`.
+- Home hero, same approach as the collection header: the headline is split into words only after `document.fonts.ready` (at most 600 ms). Until then it is one hidden run of text whose line height equals a word mask's, so splitting changes no height. The words keep their place in the load sequence (stagger x 4 after it starts) or start at once if the fonts were later. Below 360 px the two hero pills use 20 px side padding (24 px elsewhere): at 320 the web font made them 0.4 px too wide for one row, so they wrapped as the font arrived and the hero grew 8 px.
 
 ### Motion layer additions
 

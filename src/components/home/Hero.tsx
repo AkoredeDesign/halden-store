@@ -17,13 +17,19 @@
  *
  * Every element GSAP moves is its own wrapper (data-motion-layer), so load,
  * scroll and pointer tweens never fight over one transform.
+ *
+ * Layout shift (fonts use display: swap): the headline is split into words
+ * only once the web fonts are ready (at most motionLimits.maxHiddenMs), as on
+ * the collection header, so no word box is laid out in the fallback face and
+ * moved by the swap. Until then the whole headline is one hidden run of text
+ * whose line height equals a word mask's, so splitting changes no height.
  */
 import Image from "next/image";
-import { Fragment, useRef, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { PillLink } from "@/components/ui/PillLink";
 import { easeInOut, gsap, ScrollTrigger } from "@/lib/gsap";
 import type { ResolvedImage } from "@/lib/images";
-import { motionMedia, motionScene, px, seconds } from "@/lib/motion";
+import { motionLimits, motionMedia, motionScene, px, seconds } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { useGsapContext } from "@/lib/use-gsap-context";
 import styles from "./Hero.module.css";
@@ -52,6 +58,20 @@ interface HeroProps {
 
 export function Hero({ image, imageAlt, chips }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  /** performance.now() when the load sequence started (null: not started). */
+  const loadStart = useRef<number | null>(null);
+  const [split, setSplit] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    const timer = window.setTimeout(() => live && setSplit(true), motionLimits.maxHiddenMs);
+    document.fonts?.ready.then(() => live && setSplit(true));
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useGsapContext<HTMLElement>(
     (_context, section) => {
@@ -76,6 +96,7 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
       const { hero } = motionScene;
       const loadTargets = q("[data-hero-load]");
 
+      loadStart.current = performance.now();
       const load = gsap.timeline({
         onComplete: () => {
           ready();
@@ -96,12 +117,6 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
           { y: 0, yPercent: hero.riseYPercent },
           { yPercent: 0, duration: heroMin, stagger: seconds("--motion-stagger-min") },
           step * 3,
-        )
-        .fromTo(
-          q("[data-hero-word]"),
-          { y: 0, yPercent: hero.riseYPercent, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: slow, stagger: step },
-          step * 4,
         )
         .fromTo(
           q("[data-hero-fade]"),
@@ -169,6 +184,35 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
     sectionRef,
   );
 
+  // Headline words, once split (after the fonts). They keep their place in the
+  // load sequence (stagger x 4 after it starts), or start at once if the fonts
+  // took longer than that.
+  useGsapContext<HTMLHeadingElement>(
+    (_context, title) => {
+      if (!split || prefersReducedMotion()) return;
+      const words = title.querySelectorAll("[data-hero-word]");
+      const step = seconds("--motion-stagger");
+      const elapsed = loadStart.current === null ? 0 : (performance.now() - loadStart.current) / 1000;
+      gsap.fromTo(
+        words,
+        { y: 0, yPercent: motionScene.hero.riseYPercent, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: seconds("--motion-duration-slow"),
+          stagger: step,
+          delay: Math.max(0, step * 4 - elapsed),
+          onComplete: () => {
+            title.setAttribute("data-words-done", "");
+            gsap.set(words, { clearProps: "transform,opacity" });
+          },
+        },
+      );
+    },
+    [split],
+    titleRef,
+  );
+
   const words = HEADLINE.split(" ");
 
   return (
@@ -195,20 +239,26 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
           <p className={styles.eyebrow} data-hero-fade="" data-hero-load="" data-motion-layer="">
             Court collection
           </p>
-          <h1 id="hero-title" className={styles.title}>
+          <h1 ref={titleRef} id="hero-title" className={styles.title} data-split={split ? "" : undefined}>
             <span className="visually-hidden">{HEADLINE}</span>
-            <span aria-hidden="true">
-              {words.map((word, index) => (
-                <Fragment key={index}>
-                  <span className={styles.wordMask}>
-                    <span className={styles.word} data-hero-word="" data-hero-load="" data-motion-layer="">
-                      {word}
+            {split ? (
+              <span aria-hidden="true">
+                {words.map((word, index) => (
+                  <Fragment key={index}>
+                    <span className={styles.wordMask}>
+                      <span className={styles.word} data-hero-word="" data-motion-layer="">
+                        {word}
+                      </span>
                     </span>
-                  </span>
-                  {index < words.length - 1 ? " " : null}
-                </Fragment>
-              ))}
-            </span>
+                    {index < words.length - 1 ? " " : null}
+                  </Fragment>
+                ))}
+              </span>
+            ) : (
+              <span aria-hidden="true" className={styles.whole}>
+                {HEADLINE}
+              </span>
+            )}
           </h1>
           <p className={styles.lede} data-hero-fade="" data-hero-load="" data-motion-layer="">
             Low-top court sneakers on a gum rubber sole.

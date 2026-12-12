@@ -93,6 +93,13 @@
   display: inline-block;
 }
 
+/* The headline before it is split (until the fonts are ready). Each line is
+ * as tall as a line of word masks (line height plus the mask's bottom
+ * padding), so splitting changes no height. */
+.whole {
+  line-height: calc(var(--line-height-tight) * 1em + var(--space-1));
+}
+
 .lede {
   max-inline-size: 28rem;
   font-size: var(--font-size-md);
@@ -104,6 +111,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+/* Narrow phones: the two pills sit on one row in both the fallback and the
+ * web font (with the default padding they wrapped by 0.4 px at 320 once the
+ * web font arrived: a layout shift). */
+@media (max-width: 359px) {
+  .actions > * {
+    padding-inline: var(--space-5);
+  }
 }
 
 /* ---- Stage: shoe, shadow, chips ------------------------------------ */
@@ -304,6 +320,11 @@
   :global(.js) .hero:not([data-hero-ready]) .word {
     opacity: 0;
     transform: translate3d(0, var(--hero-rise), 0);
+  }
+
+  /* The headline before it is split: hidden, the words then rise as before. */
+  :global(.js) .hero:not([data-hero-ready]) .whole {
+    opacity: 0;
   }
 
   :global(.js) .hero:not([data-hero-ready]) [data-hero-fade] {

@@ -74,8 +74,12 @@ test.describe("home page", () => {
       await page.setViewportSize(size);
       await page.goto("/", { waitUntil: "networkidle" });
       await startCls(page);
+      // Fonts first (longer wait allowed, same thresholds): the headline is
+      // split only once they are ready, then the load sequence finishes.
       await page.evaluate(() => document.fonts.ready);
+      await page.waitForSelector("#hero-title[data-split]", { state: "attached", timeout: 15_000 });
       await waitForHero(page);
+      await page.waitForTimeout(300);
       await scrollThrough(page);
       const cls = await readCls(page);
       if (limit.exact) expect(cls).toBe(0);
@@ -340,6 +344,8 @@ test.describe("home page, JavaScript disabled", () => {
     );
     expect(hidden).toEqual([]);
     await expect(page.getByRole("heading", { level: 1, name: "Soft suede, made to wear in." })).toBeVisible();
+    // Without script the headline stays one run of text (never split), shown.
+    await expect(page.locator("#hero-title > [aria-hidden]")).toHaveCSS("opacity", "1");
     for (const name of ["Three collections", "New arrivals", "Notes from Halden"]) {
       await expect(page.getByRole("heading", { name })).toBeVisible();
     }
