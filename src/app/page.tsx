@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { CollectionsBento, type BentoTile } from "@/components/home/CollectionsBento";
 import { Hero } from "@/components/home/Hero";
-import { collections, getProduct, heroChips } from "@/data";
+import { NewArrivals } from "@/components/home/NewArrivals";
+import { collections, getProduct, heroChips, products } from "@/data";
+import { toCardProduct } from "@/lib/card-product";
 import { formatPrice } from "@/lib/format";
 import { getCollectionImage, getProductImage } from "@/lib/images";
 
@@ -23,6 +25,15 @@ const bentoTiles: BentoTile[] = collections.map((collection) => ({
   imageAlt: `${collection.title} collection: suede shoes on a warm surface`,
 }));
 
+/**
+ * New arrivals: products tagged New or Back in stock (sample tags). With fewer
+ * than four, the row falls back to the first six products so it still swipes.
+ */
+const MIN_ROW = 4;
+const FALLBACK_ROW = 6;
+const tagged = products.filter((product) => product.tags.some((tag) => tag === "New" || tag === "Back in stock"));
+const rowProducts = (tagged.length >= MIN_ROW ? tagged : products.slice(0, FALLBACK_ROW)).map(toCardProduct);
+
 export default function Home() {
   return (
     <>
@@ -32,6 +43,7 @@ export default function Home() {
         chips={heroChips}
       />
       <CollectionsBento tiles={bentoTiles} />
+      <NewArrivals title="New arrivals" products={rowProducts} />
     </>
   );
 }

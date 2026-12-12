@@ -1,0 +1,105 @@
+/*
+ * New arrivals row. Native scroll with snap; the scroll container itself
+ * holds the overflow, so the page never scrolls sideways.
+ */
+.section {
+  padding-block: var(--space-16);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  text-underline-offset: var(--space-1);
+}
+
+/* Lines the first card up with the container edge on wide screens. */
+.row {
+  --row-inset: max(var(--container-gutter), calc((100% - var(--container-width)) / 2 + var(--container-gutter)));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--row-inset);
+  scrollbar-width: none;
+  padding-block: var(--space-3) var(--space-4);
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.row:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.track {
+  display: flex;
+  gap: var(--space-4);
+  inline-size: max-content;
+  margin: 0;
+  padding: 0 var(--row-inset);
+  list-style: none;
+}
+
+.slide {
+  flex: 0 0 auto;
+  inline-size: min(72vw, 20rem);
+  scroll-snap-align: center;
+  transform-origin: 50% 50%;
+}
+
+.progress {
+  position: relative;
+  block-size: var(--space-1);
+  margin-block-start: var(--space-4);
+  overflow: clip;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.bar {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-text);
+  transform: scaleX(0.25);
+  transform-origin: left center;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--font-size-4xl);
+  }
+
+  .slide {
+    inline-size: calc((min(100vw, var(--container-width)) - var(--container-gutter) * 2 - var(--space-5) * 2) / 2.5);
+    scroll-snap-align: start;
+  }
+
+  .track {
+    gap: var(--space-5);
+  }
+}
+
+/* Desktop: four cards visible, the row still scrolls. */
+@media (min-width: 1024px) {
+  .slide {
+    inline-size: calc((min(100vw, var(--container-width)) - var(--container-gutter) * 2 - var(--space-5) * 3) / 4);
+  }
+}

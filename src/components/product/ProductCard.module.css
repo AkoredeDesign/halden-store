@@ -1,0 +1,242 @@
+/*
+ * Product card. Feedback layer: transform and opacity only.
+ * The card rests flat; the hover shadow is its own layer (opacity only).
+ */
+.card {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  border-radius: var(--radius-card);
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.tilt {
+  position: absolute;
+  inset: 0;
+  transform: perspective(60rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.image[data-active="true"] {
+  opacity: 1;
+}
+
+.tag {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-page);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+/* Buttons sit above the stretched link. */
+.heart,
+.dot {
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+.heart {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap-target-min);
+  block-size: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.heart[aria-pressed="true"] {
+  color: var(--color-accent);
+}
+
+.heart[aria-pressed="true"] svg {
+  animation: heart-pop var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+
+.name {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+}
+
+.link {
+  text-decoration: none;
+}
+
+/* The whole card follows the name's link. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.material {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.price {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dots {
+  display: flex;
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+/* 44 px target, 16 px visible dot. */
+.dot {
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap-target-min);
+  block-size: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: "";
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  border: var(--border-hairline) solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--swatch);
+}
+
+.dot[aria-pressed="true"]::before {
+  box-shadow:
+    0 0 0 var(--space-1) var(--color-page),
+    0 0 0 calc(var(--space-1) + var(--border-hairline) * 2) var(--color-text);
+}
+
+.dot[data-swatch="stone"] {
+  --swatch: var(--color-swatch-stone);
+}
+
+.dot[data-swatch="sand"] {
+  --swatch: var(--color-swatch-sand);
+}
+
+.dot[data-swatch="espresso"] {
+  --swatch: var(--color-swatch-espresso);
+}
+
+.sizes {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lift: hover on pointer devices, press on touch. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translate3d(0, calc(var(--motion-distance-lift) * -1), 0);
+  }
+
+  .card:hover .media::after {
+    opacity: 1;
+  }
+}
+
+.card:active,
+.card:focus-within {
+  transform: translate3d(0, calc(var(--motion-distance-lift) * -1), 0);
+}
+
+@keyframes heart-pop {
+  from {
+    transform: scale(0.8);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .media::after,
+  .tilt,
+  .image {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:active,
+  .card:focus-within {
+    transform: none;
+  }
+
+  .tilt {
+    transform: none;
+  }
+
+  .heart[aria-pressed="true"] svg {
+    animation: none;
+  }
+}
