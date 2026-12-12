@@ -411,6 +411,84 @@ test.describe("accessibility and layout", () => {
   });
 });
 
+test.describe("filtered and sorted URLs on load", () => {
+  /**
+   * Records, before each paint, the titles of the cards that are actually
+   * painted (grid not held hidden, card not at opacity 0 before its reveal).
+   */
+  async function recordViews(page: Page) {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __views: string[] };
+      w.__views = [];
+      const tick = () => {
+        const grid = document.querySelector("[data-collection-grid]");
+        if (grid && getComputedStyle(grid).visibility === "visible") {
+          const shown = Array.from(grid.querySelectorAll<HTMLElement>("[data-grid-cell]")).filter(
+            (cell) => Number(getComputedStyle(cell).opacity) > 0,
+          );
+          const titles = shown.map((cell) => cell.querySelector("article h3")?.textContent).join("|");
+          if (titles && w.__views[w.__views.length - 1] !== titles) w.__views.push(titles);
+        }
+        if (performance.now() < 30000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  const byPriceDesc = (list: readonly Product[]) => [...list].sort((a, b) => price(b) - price(a));
+  const cases = [
+    { url: "/collections/all?colour=espresso", expected: pageFor("all").products.filter(hasColour("espresso")) },
+    { url: "/collections/loafer?sort=price-desc", expected: byPriceDesc(pageFor("loafer").products) },
+    // Unknown colour, size, price and sort values: the default view, no error.
+    { url: "/collections/all?colour=purple&size=99&price=cheap&sort=zzz", expected: pageFor("all").products },
+  ];
+
+  for (const { url, expected } of cases) {
+    test(`${url}: layout shift is 0 at 390, the default view is never shown first, no console errors`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const errors = watchConsole(page);
+      await recordViews(page);
+      const response = await page.goto(url, { waitUntil: "networkidle" });
+      expect(response?.status()).toBe(200);
+      await startCls(page);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(countLine(page)).toHaveText(shoes(expected.length));
+      await expect(cardTitles(page)).toHaveText(titles(expected));
+      await scrollThrough(page);
+      expect(await readCls(page)).toBe(0);
+      const views = await page.evaluate(() => (window as unknown as { __views: string[] }).__views);
+      // Cards reveal a few at a time, so each painted view must be part of the
+      // expected view, in its order; never a card or an order of the default view.
+      const order = titles(expected);
+      expect(views.length).toBeGreaterThan(0);
+      for (const view of views) {
+        const indexes = view.split("|").map((title) => order.indexOf(title));
+        expect(indexes, view).not.toContain(-1);
+        expect(indexes, view).toEqual([...indexes].sort((a, b) => a - b));
+      }
+      expect(views.at(-1)).toBe(order.join("|"));
+      expect(await page.evaluate(() => document.documentElement.hasAttribute("data-view-pending"))).toBe(false);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("failsafe: if the page script never runs, the browser is shown after 600 ms", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    await page.goto("/collections/all?colour=espresso", { waitUntil: "domcontentloaded" });
+    expect(await page.evaluate(() => document.documentElement.hasAttribute("data-view-pending"))).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-view-pending")), { timeout: 1000 })
+      .toBe(false);
+    await expect(page.locator("[data-collection-grid]")).toHaveCSS("visibility", "visible");
+  });
+
+  test("an unfiltered URL is never held hidden", async ({ page }) => {
+    await page.goto("/collections/all?utm_source=x", { waitUntil: "domcontentloaded" });
+    expect(await page.evaluate(() => document.documentElement.hasAttribute("data-view-pending"))).toBe(false);
+  });
+});
+
 test.describe("grid motion", () => {
   test("phones: left column slides in from the left, right column from the right, once", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

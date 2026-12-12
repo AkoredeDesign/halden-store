@@ -7,10 +7,21 @@
  * - failsafe: if the motion script (src/lib/gsap.ts) has not started within
  *   motionLimits.revealFailsafeMs, the class is removed again, and only on pages
  *   that have reveal targets, so nothing stays hidden if a script fails.
+ *
+ * Filtered collection URLs: when a /collections/<handle> address carries a
+ * filter or sort parameter, the script also sets VIEW_PENDING on <html>, so
+ * the default (unfiltered) view the static HTML holds is never painted. The
+ * collection browser removes it in the same layout effect that applies the
+ * URL state (before paint); failsafe: it is removed after
+ * motionLimits.maxHiddenMs whatever happens, so prices are never hidden longer.
  */
+import { FILTER_PARAMS } from "./collection-filter";
 import { motionLimits } from "./motion";
+import { VIEW_PENDING } from "./motion-attributes";
 
-export const noFlashScript = `(function(){var d=document.documentElement;d.classList.add("js");setTimeout(function(){if(!window.__haldenMotionReady&&document.querySelector("[data-motion-reveal],[data-motion-hero]")){d.classList.remove("js")}},${motionLimits.revealFailsafeMs})})();`;
+const filterParamPattern = `[?&](${Object.values(FILTER_PARAMS).join("|")})=`;
+
+export const noFlashScript = `(function(){var d=document.documentElement;d.classList.add("js");if(/^\\/collections\\/[^/]+\\/?$/.test(location.pathname)&&/${filterParamPattern}/.test(location.search)){d.setAttribute("${VIEW_PENDING}","");setTimeout(function(){d.removeAttribute("${VIEW_PENDING}")},${motionLimits.maxHiddenMs})}setTimeout(function(){if(!window.__haldenMotionReady&&document.querySelector("[data-motion-reveal],[data-motion-hero]")){d.classList.remove("js")}},${motionLimits.revealFailsafeMs})})();`;
 
 /**
  * Rendered inside <noscript> in the head: without JavaScript, every element

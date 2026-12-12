@@ -31,6 +31,7 @@ import {
   type FilterState,
   type SortId,
 } from "@/lib/collection-filter";
+import { VIEW_PENDING } from "@/lib/motion-attributes";
 import { FilterGroups } from "./FilterGroups";
 import { FilterSheet } from "./FilterSheet";
 import { ProductGrid } from "./ProductGrid";
@@ -56,11 +57,20 @@ export function CollectionBrowser({ items, options }: CollectionBrowserProps) {
   // server HTML is the default view, so this only changes something for a
   // filtered or sorted URL. (A layout effect, not render, because the server
   // cannot know the query string of a static page.)
+  // On a filtered URL the head script hid the browser (VIEW_PENDING, see
+  // src/lib/no-flash.ts) so the default view is never painted; it is shown
+  // again here, in the same frame as the URL state (or the default view, for
+  // invalid values).
   useLayoutEffect(() => {
     const fromUrl = parseFilterState(window.location.search, options);
-    if (sameFilterState(fromUrl, DEFAULT_FILTER_STATE)) return;
+    const showView = () => document.documentElement.removeAttribute(VIEW_PENDING);
+    if (sameFilterState(fromUrl, DEFAULT_FILTER_STATE)) {
+      showView();
+      return;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL on mount
     setState(fromUrl);
+    showView();
     // Normalise the address (drops unknown values) without a navigation.
     const search = serializeFilterState(fromUrl, window.location.search);
     if (search !== window.location.search) {
