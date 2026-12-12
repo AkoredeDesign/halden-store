@@ -7,7 +7,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **0. Foundations**: new repo, Next.js and TypeScript, design tokens, motion.ts, handoff docs (CLAUDE.md, DESIGN.md, MOTION.md, BUILD-PLAN.md), typed product data for all 8 products with placeholder images, Vercel deploy, noindex.
   - Owner checks: the public link opens with no password in a private tab.
   - Needs from owner: create the empty repo and connect Vercel.
-- [ ] **1. Home**: full-screen hero with load and scroll motion, glass chips, collections bento with side-in tiles, new arrivals row, marquee, footer wordmark, header behaviour.
+- [x] **1. Home** (built on branch `phase-1/home`, not merged until the owner says "merge"): full-screen hero with load and scroll motion, glass chips, collections bento with side-in tiles, new arrivals row, marquee, footer wordmark, header behaviour.
   - Owner checks: hero fills the first screen, tiles slide from the sides, scrolling stays smooth.
   - Needs: Batch 1 images (can arrive later).
 - [ ] **2. Collections**: collection pages, product card system, side-in grid, filters, sort, mobile filter sheet, page-change wipe.
@@ -35,6 +35,10 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 ### Phase 0 status
 
 Done and merged into `main` (fast-forward) on 2026-12-11: scaffold, tokens and checks, font pairings and `/dev/fonts`, product data, placeholder images and image helper, app shell with noindex, handoff docs, Vercel deploy at https://halden-store-phi.vercel.app. Font pairing B chosen by the owner.
+
+### Phase 1 status
+
+Built on `phase-1/home` (not merged): motion foundation (GSAP after the licence check, context hook, Reveal, no-flash script, shared pause), header with phone menu, full-screen hero with load and scroll motion, collections bento, product card and New arrivals row, materials marquee with pause, promises row, footer with newsletter and giant wordmark, temporary routes. Playwright production suite passes (axe 0 at 390 and 1440 and with the menu open, no overflow at 320, 390, 768 and 1440 while scrolling, layout shift 0, reduced motion, no JavaScript, hero height, header, menu). Screenshots and videos: `docs/screenshots/phase-1/`.
 
 ## Temporary routes to replace
 
@@ -66,6 +70,17 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-11 (Phase 0): fit notes reworded to whole sizes, since sizes are whole EU only: Merrow "Size up if between sizes", Soren "Runs slightly large, size down if between sizes".
 - 2026-12-11 (Phase 0): Phase 0 verified (lint, typecheck, check:tokens, build, Playwright production suite with axe 0, no overflow, layout shift 0, noindex, open robots.txt, dev routes 404) and merged into `main` by fast-forward. Commits: 2658e8a scaffold, 791b8a3 design tokens, 819e01c fonts, bad5408 product data, e39ef02 images, c13bdaf app shell, e1141ab handoff docs, then the fit-note and Phase 0 close-out commit. Rollback commit: 7be13b8 (initial scaffold).
 
+- 2026-12-11 (Phase 1): GSAP licence checked (gsap.com/standard-license, effective 2025-04-30, last modified 2025-05-30): GreenSock's Standard "no charge" licence grants free use on any website, commercial included, covering all plugins (ScrollTrigger included). The one exclusion is no-code visual animation builders that compete with Webflow. No attribution is required, but proprietary notices must not be removed; the minifier drops GSAP's banner, so the notice is kept in `public/third-party-licenses.txt`. Installed `gsap@3.15.1` (exact), no wrapper packages.
+- 2026-12-11 (Phase 1): no smooth-scroll library; native scrolling everywhere.
+- 2026-12-11 (Phase 1): GSAP only in home scenes through `src/lib/gsap.ts`; header, footer, product card and New arrivals row use CSS and plain listeners, so other pages do not load GSAP.
+- 2026-12-11 (Phase 1): reduced motion hides nothing (everything visible at once) instead of a 150 ms fade on entry; see MOTION.md.
+- 2026-12-11 (Phase 1): fonts switched from `display: swap` to `display: optional` to keep layout shift at 0 (the desktop nav and headline shifted on font swap).
+- 2026-12-11 (Phase 1): marquee sits between the collections bento and New arrivals; its "Pause motion" button drives one shared pause state that also stops the hero shadow drift and scroll cue.
+- 2026-12-11 (Phase 1): the header is fixed and overlays the hero panel (transparent only when script runs; solid without JS and under reduced motion).
+- 2026-12-11 (Phase 1): new palette value `--palette-sand-deep` (#dccfb9), only for the faint giant HALDEN word on the hero.
+- 2026-12-11 (Phase 1): footer and phone menu show the notice as two sentences, "Concept store by Ecom Elevate. No real orders." (`CONCEPT_NOTICE_SENTENCES`); the brief's comma form stays in `CONCEPT_NOTICE` for checkout.
+- 2026-12-11 (Phase 1): with Cache Components, unknown `/collections/*` and `/products/*` handles show the not-found page with status 200 (the shell streams first; documented in Next 16, noindex is added). Every link on the site uses a known handle.
+
 ## Open items
 
 Seeded from the brief's "Open" table.
@@ -73,7 +88,7 @@ Seeded from the brief's "Open" table.
 | Item | When it is settled | Status |
 | --- | --- | --- |
 | Exact serif and sans pairing | Phase 0, from three rendered pairings | Settled: B (Newsreader and Instrument Sans), chosen December 2026. |
-| GSAP licence terms and a final check on smooth-scroll use | Before the Phase 1 install | Open |
+| GSAP licence terms and a final check on smooth-scroll use | Before the Phase 1 install | Settled: free use permitted (Standard "no charge" licence, plugins included); no smooth-scroll library in Phase 1. |
 | Repo name and Vercel project name | Phase 0 | Settled: repo `halden-store`; Vercel address https://halden-store-phi.vercel.app. |
 | Image generation tool and how the first Batch 1 images look | Before Phase 1 is reviewed | Open |
 | Whether to add a journal page | After Phase 6 | Open |

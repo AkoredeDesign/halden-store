@@ -4,14 +4,18 @@ import { Instrument_Sans, Newsreader } from "next/font/google";
 export const heading = Newsreader({
   subsets: ["latin"],
   weight: ["400", "500"],
-  display: "swap",
+  // "optional", not "swap": the preloaded font is used when ready at first paint, and a late font never
+  // swaps in mid-view, so layout shift stays 0 (Phase 1 decision, BUILD-PLAN.md).
+  display: "optional",
   variable: "--font-heading",
 });
 
 export const body = Instrument_Sans({
   subsets: ["latin"],
   weight: ["400", "500"],
-  display: "swap",
+  // "optional", not "swap": the preloaded font is used when ready at first paint, and a late font never
+  // swaps in mid-view, so layout shift stays 0 (Phase 1 decision, BUILD-PLAN.md).
+  display: "optional",
   variable: "--font-body",
 });
 

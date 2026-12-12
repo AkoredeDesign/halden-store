@@ -25,11 +25,14 @@ One shared timing file: `src/lib/motion.ts`, mirrored by name and value in `src/
 | `--motion-duration-wipe` | 450 ms | Page change wipe |
 | `--motion-duration-reduced` | 150 ms | Reveal fade under reduced motion |
 | `--motion-duration-ambient-drift` | 8000 ms | Hero shoe shadow drift |
+| `--motion-duration-marquee` | 48000 ms | One loop of the materials marquee (Phase 1) |
+| `--motion-distance-lift` | 6 px | Card and tile lift on hover or tap (Phase 1) |
+| `--motion-distance-rise` | 24 px | Rise distance for "up" reveals and chips (Phase 1) |
 | `--motion-ease-out` | cubic-bezier(0.22, 1, 0.36, 1) | Reveals, drawers |
 | `--motion-ease-in-out` | cubic-bezier(0.65, 0, 0.35, 1) | Page wipes, pinned sections |
 | `--motion-ease-linear` | linear | Reduced-motion fade, marquee |
 
-In script, use `ms("--motion-duration-base")`, `easing("--motion-ease-out")` or `bezierPoints(...)` from `motion.ts`; limits (600 ms max hidden, 24 px phone parallax, 600 px pin height) are in `motionLimits`.
+In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one place ms become s), `px("--motion-distance-lift")`, `easing("--motion-ease-out")`, `bezierEase(...)` (the token curve as a GSAP ease, no CustomEase plugin) or `bezierPoints(...)` from `motion.ts`. Limits (600 ms max hidden, 24 px phone parallax, 600 px pin height, 4000 ms no-flash failsafe) are in `motionLimits`; media queries in `motionMedia`; Phase 1 scene values (scales, angles, percentages) in `motionScene`.
 
 ## Choreography by place
 
@@ -70,7 +73,46 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 
 ## Tools
 
-- **GSAP with ScrollTrigger** for scroll-linked scenes (hero, materials story, parallax). Licence terms to be confirmed before the first install (start of Phase 1). Not installed yet.
-- **CSS transitions and IntersectionObserver** for simple reveals and feedback. Available now: `src/lib/reveal.ts` (`useReveal`, `observeReveals`, `useReducedMotion`) with the `[data-reveal]` states in `src/app/globals.css`. Stagger siblings with `--reveal-index` (delay = `--motion-stagger` x index).
-- **A smooth-scroll library** on desktop only, and only if it passes the checks in the phase plan. Never on phones.
+- **GSAP 3.15.1 with ScrollTrigger** for the hero sequence, scroll scenes and parallax, and the GSAP `Reveal`. Licence checked in Phase 1: GreenSock's Standard "no charge" licence allows free use on any website, plugins included (see BUILD-PLAN.md decisions). Import only from `src/lib/gsap.ts`, only in client components of pages that need it. The header, footer and product card never load GSAP.
+- **CSS transitions and IntersectionObserver** for simple reveals and feedback: `src/lib/reveal.ts` (`useReveal`, `useGroupReveal`, `observeReveals`, `useReducedMotion`, `prefersReducedMotion`) with the `[data-reveal]` states in `src/app/globals.css`. Stagger siblings with `--reveal-index` (delay = `--motion-stagger` x index).
+- **No smooth-scroll library** (Phase 1 uses native scrolling everywhere). A desktop-only library stays possible later, only if it passes the checks in the phase plan. Never on phones.
 - All values come from `motion.ts` and the motion tokens; no magic numbers in components.
+
+## Built in Phase 1 (home page)
+
+### Motion layer
+
+- `src/lib/gsap.ts`: registers ScrollTrigger once on the client, sets token defaults (ease out, 600 ms), flags `window.__haldenMotionReady`.
+- `src/lib/use-gsap-context.ts`: `useGsapContext(setup, deps, ref?)` runs setup inside a `gsap.context` scoped to the element and reverts everything on unmount.
+- `src/lib/motion-reveal.tsx`: `Reveal` component and `useReveal` hook (`from`: left, right, up, none; `items` and `stagger`; `start`). ScrollTrigger `once: true`. Per-item direction with `data-motion-from`. When done, targets get `data-motion-done` and GSAP's inline styles are cleared.
+- No-flash: `src/lib/no-flash.ts` is an inline head script that adds `html.js`. CSS hides `[data-motion-reveal]` and the hero pre-states only under `.js` AND `prefers-reduced-motion: no-preference`. If the motion script has not started within 4 s, the class is removed (only on pages that have motion targets).
+- `src/lib/motion-pause.ts`: one shared pause state, set by the marquee button, applied as `html[data-motion-paused]`; every `[data-motion-ambient]` animation pauses.
+
+### Scenes, by layer
+
+| Where | Layer | How |
+| --- | --- | --- |
+| Hero load: veil lifts, backdrop 1.08 to 1, shoe slides in and settles, HALDEN letters rise, headline word by word, chips one after another | Signature | GSAP timeline, hero tokens. The shoe moves but is never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. |
+| Hero scroll: shoe drifts and tilts, giant word parallax (96 px desktop, 24 px phones), panel scales to 0.94 | Signature | ScrollTrigger scrub in `gsap.matchMedia`. |
+| Hero pointer tilt | Feedback | Desktop fine pointer only, `gsap.quickTo`. |
+| Scroll cue bob | Ambient | CSS, at most 4 bobs (under 5 s), stops on first scroll, pausable. |
+| Hero shoe shadow drift (8 s) | Ambient | CSS keyframes, pausable. |
+| Header: transparent over hero, solid after, hides on scroll down | Structural | Passive scroll listener and CSS transitions (no GSAP). |
+| Phone menu panel slides in | Feedback | CSS transform. |
+| Collections tiles slide in from their own side (12 percent of viewport width) | Structural | `revealOnce` per tile; section clips overflow-x. |
+| Tile image drift (8 percent of the frame) | Structural | ScrollTrigger scrub. |
+| New arrivals: centred card 0.92 to 1, progress bar | Structural | Scroll listener with rAF (no GSAP); scaling below 1024 px only. |
+| Card lift 6 px, colour crossfade 320 ms, pointer tilt | Feedback | CSS only (reusable in Phase 2). |
+| Materials marquee | Ambient | CSS keyframes, 48 s loop, visible pause button. |
+| Promises, section headings | Structural | GSAP `Reveal` (up, stagger). |
+| Footer HALDEN letters | Signature | IntersectionObserver group reveal (`useGroupReveal`), CSS transitions, no GSAP. |
+
+### What changed from the plan, and why
+
+- **Reduced motion shows everything at once** instead of a 150 ms fade on entry (rule 6). The Phase 1 brief asks that, with reduced motion, every section and word is visible without scrolling or waiting; a fade on entry would still keep off-screen content hidden until scrolled to. Parallax, pinning and sequences are off as planned.
+- **The hero "unmask" is a page-coloured veil that slides up** (transform), not a clip-path, because rule 3 allows transform and opacity only. The shoe underneath is painted from the first frame.
+- **Scroll cue** bobs at most 4 times (4 x 1200 ms) rather than indefinitely, so it never needs its own pause control (WCAG 2.2.2). It also stops on the first scroll.
+- **The centred-card scale in New arrivals runs below 1024 px only.** On desktop four cards show side by side and none is centred.
+- **The header uses no GSAP**, and neither do the footer and product card, so pages without scroll scenes do not load GSAP.
+- **The footer wordmark uses the IntersectionObserver reveal**, because the footer is on every page.
+- **Fonts use `display: optional`** (was `swap`) to keep layout shift at 0: on desktop the nav and headline moved a few px when the web fonts swapped in.

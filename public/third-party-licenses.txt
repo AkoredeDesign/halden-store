@@ -1,0 +1,13 @@
+Third-party software used by this site
+======================================
+
+GSAP 3.15.1 and ScrollTrigger 3.15.1
+https://gsap.com
+@license Copyright 2008-2026, GreenSock. All rights reserved.
+Subject to the terms at https://gsap.com/standard-license
+@author: Jack Doyle, jack@greensock.com
+
+(The production build minifies GSAP and drops its banner comment; this file
+keeps the notice with the site.)
+
+Next.js, React and React DOM are MIT licensed.

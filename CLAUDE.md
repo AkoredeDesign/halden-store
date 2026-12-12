@@ -11,7 +11,7 @@ Companion docs: `DESIGN.md` (tokens, type, shape, components, voice), `MOTION.md
 - Next.js 16 (App Router, `src/`, alias `@/`), React 19, TypeScript strict.
 - CSS Modules only. No Tailwind, no UI library, no CSS-in-JS.
 - Fonts via `next/font` (self-hosted), chosen in one place: `src/styles/fonts.ts`.
-- Runtime dependencies: `next`, `react`, `react-dom` only. GSAP (with ScrollTrigger) is the one planned exception, installed in Phase 1 only after its licence terms are confirmed.
+- Runtime dependencies: `next`, `react`, `react-dom`, and `gsap` (with ScrollTrigger; Standard "no charge" licence checked in Phase 1). Import GSAP only through `src/lib/gsap.ts`, only in client components of pages that need scroll or sequence scenes; never in server components, the header or the footer.
 - Dev tooling: ESLint, Playwright with `@axe-core/playwright` (runs on the installed Google Chrome, no browser download).
 - Scripts run on Node 22.18+ (native TypeScript stripping; `scripts/lib/register-ts.mjs` adds the `@/` alias).
 
@@ -26,7 +26,7 @@ Companion docs: `DESIGN.md` (tokens, type, shape, components, voice), `MOTION.md
 | `npm run check:tokens` | Fails on raw colours, durations or easings outside the token files, raw palette use in components, motion drift between `tokens.css` and `motion.ts`, and contrast rule breaks. |
 | `npm run check:images` | Lists Batch 1 and Batch 2 images as present or missing. Informational, never fails. |
 | `npm run generate:placeholders` | Rewrites the SVG placeholders in `public/placeholders/`. |
-| `npm run test:e2e` | Playwright against `next start` (run `npm run build` first): axe, overflow, layout shift, console, robots, dev-route 404s, screenshots. |
+| `npm run test:e2e` | Playwright against `next start` (run `npm run build` first): axe, overflow, layout shift, console, reduced motion, no-JS, hero height, header, menu, robots, dev-route 404s, screenshots and videos (`docs/screenshots/phase-N/`). Videos need Playwright's ffmpeg once: `npx playwright install ffmpeg` (no browser download). |
 | `npm run test:e2e:dev` | Playwright against `next dev`: console errors, `/dev/fonts` screenshots. |
 
 Run before every commit: `lint`, `typecheck`, `check:tokens`, `build`, then `test:e2e`.
@@ -46,7 +46,7 @@ Run before every commit: `lint`, `typecheck`, `check:tokens`, `build`, then `tes
 - Reveals play once. Price, size picker and buy button are never hidden longer than 600 ms.
 - Animate transform and opacity only. The hero image is never faded in from zero opacity.
 - Reserve space for everything that moves: layout shift 0.
-- Reduced motion: no parallax, no pinning, no flying image; reveals become a 150 ms fade.
+- Reduced motion: no parallax, no pinning, no flying image, no sequences; nothing is hidden, everything is visible at once (Phase 1 change from the 150 ms fade, see MOTION.md).
 - No JavaScript: all content visible; reveal state is added by script (`src/lib/reveal.ts`).
 - Phones: no pointer tilt, parallax capped at 24 px, native scrolling, pinned section only above 600 px viewport height.
 - Hold 60 fps on a mid-range Android phone, or simplify the scene.
@@ -90,14 +90,17 @@ Calm and exact. Short sentences, material and fit facts instead of hype. No supe
 - `src/styles/fonts.ts`: the one-line font pairing switch (`./fonts/pairing-a|b|c`).
 - `src/data/`: typed, Shopify-shaped catalogue (`collections.ts`, `products.ts`, `sizes.ts`, `store.ts`). Types in `src/types/`.
 - `src/lib/images.ts`: `getProductImage(handle, colour, view)`; real file in `public/products/` wins, else `public/placeholders/`.
-- `src/lib/reveal.ts`: IntersectionObserver reveals and `useReducedMotion`.
+- `src/lib/reveal.ts`: IntersectionObserver reveals (used where GSAP is not loaded, e.g. the footer wordmark), `useReducedMotion`, `prefersReducedMotion`.
+- `src/lib/gsap.ts`, `src/lib/use-gsap-context.ts`, `src/lib/motion-reveal.tsx`: GSAP entry point, context hook, `Reveal` (left, right, up, none; once only). `src/lib/no-flash.ts`: the head script that adds `html.js` (4 s failsafe). `src/lib/motion-pause.ts`: the shared pause-motion state.
+- `src/lib/storage.ts`, `cart-store.ts`, `favourites-store.ts`: localStorage stores with in-memory fallback.
+- `src/components/`: `header/`, `footer/`, `home/`, `product/ProductCard`, `ui/PillLink`, `coming-soon/` (temporary routes, listed in BUILD-PLAN.md).
 - `src/app/dev/*/page.dev.tsx`: development-only pages (enabled by `pageExtensions` under `next dev` only).
 - `tests/e2e/`: Playwright specs. `docs/screenshots/`: review screenshots per phase.
 
 ## Never do
 
 - Never merge a phase branch before the owner says "merge", never force-push, never rewrite pushed history.
-- Never add Tailwind, a UI kit, CSS-in-JS or a runtime dependency without a stated reason; never install GSAP before its licence is confirmed.
+- Never add Tailwind, a UI kit, CSS-in-JS or a runtime dependency without a stated reason; never import `gsap` directly (use `src/lib/gsap.ts`).
 - Never hard-code a colour, duration or easing in a component, or use a `--palette-*` token outside `tokens.css`.
 - Never add dark mode or a theme toggle.
 - Never animate width, height, top or left; never fade the hero image from zero opacity; never hide content without JavaScript.

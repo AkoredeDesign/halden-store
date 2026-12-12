@@ -25,9 +25,13 @@
     visibility var(--motion-duration-base) var(--motion-ease-linear);
 }
 
+/* Opening: visibility switches at once (only transform transitions), so the
+ * close button can take focus on the first frame. Closing keeps the delayed
+ * hide from the base rule. */
 .panel[data-open="true"] {
   transform: none;
   visibility: visible;
+  transition-property: transform;
 }
 
 .top {

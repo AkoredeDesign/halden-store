@@ -36,6 +36,10 @@ npm run test:e2e       # Playwright + axe against the production build (uses ins
 npm run test:e2e:dev   # Playwright against the dev server
 ```
 
+## Third-party notices
+
+GSAP 3.15.1 with ScrollTrigger (animation), used under GreenSock's Standard "no charge" licence (https://gsap.com/standard-license): free use on any website, plugins included; it excludes building no-code visual animation tools that compete with Webflow. The production minifier drops GSAP's banner comment, so the notice is kept in `public/third-party-licenses.txt` (served at `/third-party-licenses.txt`).
+
 ## Docs
 
 - `docs/halden-brief.md`: the brief (source of truth).

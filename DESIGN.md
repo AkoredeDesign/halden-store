@@ -30,6 +30,12 @@ From `docs/halden-brief.md`. The system is quiet and tonal, so the shoes and the
 | `--color-accent-contrast` | oatmeal | Text and icons on the accent |
 | `--color-tile-court` / `-loafer` / `-cork` | sand / stone / cork | Collection tile tints |
 | `--color-dark-bg` / `--color-dark-text` | espresso / oatmeal | Dark sections |
+| `--color-hero-from` / `--color-hero-to` | sand / oatmeal | Hero panel tonal gradient |
+| `--color-hero-word` | sand-deep (#dccfb9, Phase 1) | The faint giant HALDEN word on the hero only (decorative) |
+| `--color-glass` / `--color-glass-edge`, `--blur-glass` | translucent oatmeal, 14 px | Frosted glass chips |
+| `--color-shoe-shadow` | translucent espresso | Soft shadow under the hero shoe |
+| `--color-dark-text-muted` | stone (9.1:1 on espresso) | Secondary text on dark sections (footer) |
+| `--color-swatch-stone` / `-sand` / `-espresso` | stone / sand / espresso | Colour dots on product cards |
 | `--color-focus-ring` | espresso | Focus outline on light surfaces |
 | `--color-focus-ring-on-dark` | oatmeal | Focus outline inside `[data-surface="dark"]` |
 
@@ -50,9 +56,9 @@ Light theme only: no dark mode and no toggle.
 - Headings: a refined serif, large, tight, sentence case. Used for hero lines, collection names and product titles (`--font-heading`).
 - Everything else: a clean sans for navigation, prices, labels, buttons and body (`--font-body`).
 - Prices and sizes use tabular figures (`font-variant-numeric: tabular-nums`).
-- Self-hosted through `next/font`, two families, no more than four weights in total (400 and 500 of each).
+- Self-hosted through `next/font`, two families, no more than four weights in total (400 and 500 of each). `display: optional` (Phase 1): the preloaded font is used when ready at first paint and never swaps in later, so layout shift stays 0.
 - The pairing is B: Newsreader (headings) and Instrument Sans (body), chosen by the owner in December 2026. The other candidates compared at `/dev/fonts`, A) Fraunces and DM Sans and C) Instrument Serif and Inter Tight, stay in the repo for reference. The switch is one import line in `src/styles/fonts.ts`.
-- Scale: `--font-size-xs` 12 to `--font-size-4xl` 56, plus a fluid `--font-size-display` for the hero. Line heights: tight 1.05, snug 1.2, body 1.55.
+- Scale: `--font-size-xs` 12 to `--font-size-4xl` 56, plus fluid `--font-size-display`, `--font-size-hero` (hero headline, 36 to 96) and `--font-size-wordmark` (giant HALDEN on the hero and footer). Line heights: tight 1.05, snug 1.2, body 1.55.
 
 ## Shape and surface
 
@@ -63,6 +69,9 @@ Light theme only: no dark mode and no toggle.
 - Tap targets at least 44 px (`--tap-target-min`). Z-index only from the `--z-*` scale.
 
 ## Components (built from Phase 1 on)
+
+Built in Phase 1: `PillLink` (solid and outline), header and phone menu, hero with glass chips, collection tiles, `ProductCard`, footer. Layout tokens added: `--header-height` 64 px, `--hero-peek` 8svh (100vh fallback `--hero-peek-fallback`), `--hero-inset`, `--hero-safe-bottom` 80 px, `--hero-shoe-angle`, `--border-hairline`. Text on the stone and cork tiles is espresso only (umber fails there).
+
 
 - Buttons: solid espresso pill (main action), outline pill (secondary), cognac pill (add to bag only).
 - Product card: studio shot on a tinted tile, small pill tag (New, Back in stock), name, one-line material, price, colour dots, size range. No stars on cards.

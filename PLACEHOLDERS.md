@@ -22,10 +22,23 @@ What is not final yet. Remove an entry when the real thing lands.
 
 - The EU to UK and US table in `src/data/sizes.ts` is a common men's conversion, not measured on a real last. Confirm before any real production.
 
-## Concept notices: pending
+## Concept notices
 
-- The notice "Concept store by Ecom Elevate, no real orders" is defined (`CONCEPT_NOTICE` in `src/data/store.ts`) but not shown yet. It goes in the footer (Phase 1) and on the last checkout step (Phase 4). Reviews get "Sample reviews, concept store" (Phase 5).
-- Until then the holding page at `/` says "Concept store by Ecom Elevate. Opening soon."
+- Shown in the footer on every page and in the phone menu: "Concept store by Ecom Elevate. No real orders." (`CONCEPT_NOTICE_SENTENCES`). Still to come: the last checkout step (Phase 4, `CONCEPT_NOTICE`) and "Sample reviews, concept store" (Phase 5).
+- The holding page is gone; `/` is the Phase 1 home page.
+
+## Temporary routes
+
+- `/collections/[handle]`, `/products/[handle]`, `/cart`, `/about`, `/size-guide` are "This page is being built" pages. The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
+
+## Home page (Phase 1)
+
+- Every image on the home page is a placeholder: the hero shoe (`ashby-stone-hero`), the three collection tiles and the card images. Alt texts describe the intended photos (for example "Court collection: suede shoes on a warm surface").
+- The New arrivals row: only 3 products carry the sample tags New or Back in stock, so the row falls back to the first 6 products (rule from the Phase 1 brief). It fills itself once 4 or more products are tagged.
+- "Shop all" in New arrivals links to `/collections/court` until a full catalogue page exists.
+- The newsletter form validates and thanks inline, but nothing is sent or stored. A real list needs a provider and a privacy notice.
+- Favourites are saved in the browser (`halden:favourites`) but there is no favourites page yet (Phase 6). The bag badge reads `halden:cart`, always 0 until Phase 4.
+- Copy written for Phase 1 (hero, section intros, promises, newsletter, "being built" pages) is first draft in the brief's voice.
 
 ## Copy
 

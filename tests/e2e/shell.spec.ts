@@ -1,24 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
-import { mode, widths } from "./helpers";
+import { expect, test } from "@playwright/test";
+import { horizontalOverflow, mode, watchConsole, widths } from "./helpers";
 
+// Pages other than home (home has its own spec: tests/e2e/home.spec.ts).
 const pages = [
-  { path: "/", name: "home", status: 200 },
-  { path: "/404", name: "404", status: 404 },
+  { path: "/404", name: "404", status: 404, heading: "Page not found" },
+  { path: "/collections/court", name: "collection-court", status: 200, heading: "This page is being built" },
+  { path: "/collections/loafer", name: "collection-loafer", status: 200, heading: "This page is being built" },
+  { path: "/collections/cork", name: "collection-cork", status: 200, heading: "This page is being built" },
+  { path: "/products/ashby", name: "product-ashby", status: 200, heading: "This page is being built" },
+  { path: "/cart", name: "cart", status: 200, heading: "This page is being built" },
+  { path: "/about", name: "about", status: 200, heading: "This page is being built" },
+  { path: "/size-guide", name: "size-guide", status: 200, heading: "This page is being built" },
 ];
-
-/** Collects console errors and uncaught page errors. */
-function watchConsole(page: Page, expectedStatus: number) {
-  const errors: string[] = [];
-  page.on("console", (message: ConsoleMessage) => {
-    if (message.type() !== "error") return;
-    // The 404 page's own document response is logged by Chrome as a failed resource.
-    if (expectedStatus === 404 && message.text().includes("status of 404")) return;
-    errors.push(message.text());
-  });
-  page.on("pageerror", (error) => errors.push(error.message));
-  return errors;
-}
 
 for (const target of pages) {
   test.describe(`${target.name} (${target.path})`, () => {
@@ -26,7 +20,7 @@ for (const target of pages) {
       const errors = watchConsole(page, target.status);
       const response = await page.goto(target.path, { waitUntil: "networkidle" });
       expect(response?.status()).toBe(target.status);
-      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(target.heading);
       expect(errors).toEqual([]);
     });
 
@@ -39,36 +33,37 @@ for (const target of pages) {
         expect(summary).toEqual([]);
       });
     }
-
-    for (const width of widths) {
-      test(`no horizontal overflow at ${width}`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await page.goto(target.path, { waitUntil: "networkidle" });
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        expect(overflow).toBeLessThanOrEqual(0);
-      });
-    }
-
-    test("layout shift is 0", async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(target.path, { waitUntil: "networkidle" });
-      await page.evaluate(() => document.fonts.ready);
-      const cls = await page.evaluate(
-        () =>
-          new Promise<number>((resolve) => {
-            let total = 0;
-            new PerformanceObserver((list) => {
-              for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-                if (!entry.hadRecentInput) total += entry.value;
-              }
-            }).observe({ type: "layout-shift", buffered: true });
-            requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => resolve(total), 1000)));
-          }),
-      );
-      expect(cls).toBe(0);
-    });
   });
 }
+
+for (const target of pages.slice(0, 2)) {
+  for (const width of widths) {
+    test(`${target.name}: no horizontal overflow at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(target.path, { waitUntil: "networkidle" });
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+test("temporary pages link back home and are noindex", async ({ page }) => {
+  for (const target of pages.filter((item) => item.status === 200)) {
+    await page.goto(target.path);
+    await expect(page.getByRole("link", { name: "Back to the home page" })).toHaveAttribute("href", "/");
+    const robots = await page.locator('meta[name="robots"]').getAttribute("content");
+    expect(robots).toContain("noindex");
+  }
+});
+
+// With Cache Components the prerendered shell starts the response with 200,
+// then notFound() streams the 404 page with a noindex tag (Next 16 docs,
+// loading.md "Status codes"). So check the page, not the status code.
+test("unknown collection and product handles show the not-found page", async ({ page }) => {
+  for (const path of ["/collections/boots", "/products/halden"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  }
+});
 
 test("skip link is the first tab stop and becomes visible", async ({ page }) => {
   await page.goto("/");
@@ -77,12 +72,6 @@ test("skip link is the first tab stop and becomes visible", async ({ page }) => 
   await expect(skip).toBeFocused();
   const box = await skip.boundingBox();
   expect(box && box.y >= 0).toBeTruthy();
-});
-
-test("holding page shows only the wordmark and the one line", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halden");
-  await expect(page.locator("main p")).toHaveText(["Concept store by Ecom Elevate. Opening soon."]);
 });
 
 test.describe("production only", () => {
@@ -107,21 +96,17 @@ test.describe("production only", () => {
     expect(body.toLowerCase()).not.toContain("sitemap");
   });
 
-  for (const target of pages) {
-    for (const width of [390, 1440]) {
-      test(`screenshot ${target.name} at ${width}`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 844 });
-        await page.goto(target.path, { waitUntil: "networkidle" });
-        await page.evaluate(() => document.fonts.ready);
-        await page.screenshot({ path: `docs/screenshots/phase-0/${target.name}-${width}.png` });
-      });
-    }
-  }
-
   for (const path of ["/dev/tokens", "/dev/fonts"]) {
     test(`${path} is a 404`, async ({ request }) => {
       const response = await request.get(path);
       expect(response.status()).toBe(404);
     });
   }
+
+  test("screenshot of a temporary page at 390", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/collections/court", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: "docs/screenshots/phase-1/temporary-route-390.png" });
+  });
 });
