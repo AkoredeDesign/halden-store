@@ -30,12 +30,15 @@ export const motionTokens = {
   "--motion-duration-wipe": "450ms",
   "--motion-duration-reduced": "150ms",
   "--motion-duration-ambient-drift": "8000ms",
+  "--motion-duration-marquee": "48000ms",
   "--motion-stagger-min": "60ms",
   "--motion-stagger": "70ms",
   "--motion-stagger-max": "80ms",
   "--motion-ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
   "--motion-ease-in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
   "--motion-ease-linear": "linear",
+  "--motion-distance-lift": "6px",
+  "--motion-distance-rise": "24px",
 } as const;
 
 export type MotionTokenName = keyof typeof motionTokens;
@@ -45,6 +48,19 @@ type EasingTokenName = Extract<MotionTokenName, `--motion-ease-${string}`>;
 
 /** Duration or stagger token as a number of milliseconds, for script-driven motion. */
 export function ms(name: DurationTokenName): number {
+  return Number.parseFloat(motionTokens[name]);
+}
+
+/**
+ * Duration or stagger token in SECONDS, for GSAP. The one place ms become s:
+ * GSAP code calls this and never divides by 1000 itself.
+ */
+export function seconds(name: DurationTokenName): number {
+  return ms(name) / 1000;
+}
+
+/** Distance token as a number of px (e.g. the 6 px card lift). */
+export function px(name: Extract<MotionTokenName, `--motion-distance-${string}`>): number {
   return Number.parseFloat(motionTokens[name]);
 }
 
@@ -61,6 +77,50 @@ export function bezierPoints(name: Exclude<EasingTokenName, "--motion-ease-linea
   return [x1, y1, x2, y2];
 }
 
+/**
+ * Easing token as a function of progress (0 to 1), for GSAP. A small
+ * cubic-bezier solver, so GSAP runs exactly the CSS curves without the
+ * CustomEase plugin.
+ */
+export function bezierEase(name: Exclude<EasingTokenName, "--motion-ease-linear">): (progress: number) => number {
+  const [x1, y1, x2, y2] = bezierPoints(name);
+  const cx = 3 * x1;
+  const bx = 3 * (x2 - x1) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * y1;
+  const by = 3 * (y2 - y1) - cy;
+  const ay = 1 - cy - by;
+  const sampleX = (t: number) => ((ax * t + bx) * t + cx) * t;
+  const sampleY = (t: number) => ((ay * t + by) * t + cy) * t;
+  const slopeX = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+  const epsilon = 1e-6;
+
+  return (progress: number) => {
+    if (progress <= 0) return 0;
+    if (progress >= 1) return 1;
+    // Newton-Raphson first; bisection if the slope is too flat to trust.
+    let t = progress;
+    for (let i = 0; i < 8; i += 1) {
+      const error = sampleX(t) - progress;
+      if (Math.abs(error) < epsilon) return sampleY(t);
+      const slope = slopeX(t);
+      if (Math.abs(slope) < epsilon) break;
+      t -= error / slope;
+    }
+    let low = 0;
+    let high = 1;
+    t = progress;
+    for (let i = 0; i < 24; i += 1) {
+      const x = sampleX(t);
+      if (Math.abs(x - progress) < epsilon) break;
+      if (x < progress) low = t;
+      else high = t;
+      t = (low + high) / 2;
+    }
+    return sampleY(t);
+  };
+}
+
 /** Non-timing motion limits from the brief (rules 2 and 8). */
 export const motionLimits = {
   /** Price, size picker and buy button are never hidden longer than this. */
@@ -69,4 +129,65 @@ export const motionLimits = {
   phoneParallaxMaxPx: 24,
   /** The pinned section runs only on viewports taller than this, in px. */
   pinMinViewportHeightPx: 600,
+  /**
+   * No-flash failsafe: if the motion script has not started this long after the
+   * head script ran, the "js" class is removed so nothing stays hidden.
+   */
+  revealFailsafeMs: 4000,
+} as const;
+
+/** Media queries that decide which motion runs where (rule 8). */
+export const motionMedia = {
+  reduced: "(prefers-reduced-motion: reduce)",
+  noPreference: "(prefers-reduced-motion: no-preference)",
+  /** Pointer tilt runs only on a desktop with a fine, hovering pointer. */
+  desktopPointer: "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
+  phone: "(max-width: 767px)",
+} as const;
+
+/**
+ * Scene values for Phase 1, so components hold no magic numbers. Distances in
+ * px, percentages as plain numbers, angles in degrees, scales as factors.
+ */
+export const motionScene = {
+  hero: {
+    /** Load: the panel backdrop scales from this to 1. */
+    backdropScaleFrom: 1.08,
+    /** Scroll: the panel scales down to this as it leaves. */
+    panelScaleLeave: 0.94,
+    /** Load: the shoe starts this far right (% of its box) and this much more tilted. */
+    shoeEnterXPercent: 32,
+    shoeEnterRotateDeg: 12,
+    /** Scroll: the shoe drifts up (% of its box) and tilts. */
+    shoeScrollYPercent: -12,
+    shoeScrollRotateDeg: -6,
+    /** Scroll: the giant word lags behind (parallax); capped on phones (rule 8). */
+    wordParallaxDesktopPx: 96,
+    wordParallaxPhonePx: motionLimits.phoneParallaxMaxPx,
+    /** Letters and words rise from below their line (% of their own height). */
+    riseYPercent: 110,
+    /** Desktop only: the shoe tilts toward the pointer. */
+    pointerTiltDeg: 5,
+    pointerShiftPx: 14,
+    /** The scroll cue bobs this many times at most (stays under 5 s, WCAG 2.2.2). */
+    cueBobCount: 4,
+  },
+  reveal: {
+    /** Side slides travel this share of the viewport width (about 12 percent). */
+    slideViewportShare: 0.12,
+    /** Default trigger: when the element's top passes this point of the viewport. */
+    start: "top 88%",
+  },
+  tile: {
+    /** The image inside a collection tile drifts this % of the tile against the scroll. */
+    imageDriftPercent: 8,
+  },
+  card: {
+    /** Desktop pointer tilt of the card image, in degrees. */
+    tiltDeg: 3,
+  },
+  row: {
+    /** The centred card in the New arrivals row scales from this to 1. */
+    cardScaleMin: 0.92,
+  },
 } as const;

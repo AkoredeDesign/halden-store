@@ -125,6 +125,36 @@ main:focus {
   transition-delay: calc(var(--motion-stagger) * var(--reveal-index, 0));
 }
 
+/* ---------------------------------------------------------------------
+ * GSAP reveal targets (src/lib/motion-reveal.tsx). Hidden before first paint
+ * ONLY when the head script added html.js AND the visitor has no reduced-motion
+ * preference. No JavaScript or reduced motion: always visible. Opacity only;
+ * the start offset is set by script, so the box never moves without JS.
+ * ------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root.js [data-motion-reveal]:not([data-motion-done]) {
+    opacity: 0;
+  }
+}
+
+/* Ambient motion stops while the shared pause is on (src/lib/motion-pause.ts). */
+:root[data-motion-paused] [data-motion-ambient] {
+  animation-play-state: paused;
+}
+
+/* Screen-reader-only text. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-reveal="pending"] {
     transform: none;

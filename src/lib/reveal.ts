@@ -1,7 +1,8 @@
 /**
- * Simple reveals (structural layer) with IntersectionObserver, no GSAP.
- * Scroll-linked scenes (hero, materials story, parallax) arrive with GSAP in
- * Phase 1, after its licence is checked. Full spec: MOTION.md.
+ * Simple reveals (structural layer) with IntersectionObserver, no GSAP. Used
+ * where GSAP is not loaded (the footer wordmark, which is on every page).
+ * Scroll-linked scenes and the GSAP Reveal live in src/lib/motion-reveal.tsx.
+ * Full spec: MOTION.md.
  *
  * Motion rules this helper enforces (numbers refer to MOTION.md, "Rules"):
  *  1. Plays once: each element is unobserved after its first reveal.
@@ -10,8 +11,8 @@
  *  3. Transform and opacity only: the CSS for [data-reveal] in globals.css
  *     touches nothing else.
  *  5. No layout shift: hidden elements keep their box (opacity, not display).
- *  6. Reduced motion: globals.css turns reveals into a 150 ms fade
- *     (--motion-duration-reduced); useReducedMotion() lets script skip motion.
+ *  6. Reduced motion: nothing is hidden; every target is shown at once, so no
+ *     content waits for a scroll. useReducedMotion() lets script skip motion.
  *  7. No JavaScript, no hiding: markup carries only `data-reveal`; the hidden
  *     "pending" state is set here, by script, so content without JS is visible.
  * Timing comes from tokens (src/lib/motion.ts and tokens.css); no magic numbers.
@@ -23,6 +24,7 @@
  *   <li data-reveal style={{ "--reveal-index": i }}>
  */
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { motionMedia } from "./motion";
 
 export const REVEAL_ATTRIBUTE = "data-reveal";
 
@@ -50,7 +52,7 @@ function setState(element: Element, state: RevealState) {
  */
 export function observeReveals(elements: Iterable<Element>, options: RevealOptions = {}): () => void {
   const list = Array.from(elements);
-  if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+  if (typeof window === "undefined" || !("IntersectionObserver" in window) || prefersReducedMotion()) {
     list.forEach((element) => setState(element, "visible"));
     return () => {};
   }
@@ -99,7 +101,12 @@ export function useReveal<T extends Element>(options?: RevealOptions) {
   return ref;
 }
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const REDUCED_MOTION_QUERY = motionMedia.reduced;
+
+/** Reads the preference right now (for effects; false on the server). */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
 
 function subscribeReducedMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -118,3 +125,6 @@ export function useReducedMotion(): boolean {
     () => true,
   );
 }
+
+/** Alias with the name used in the Phase 1 brief. */
+export const usePrefersReducedMotion = useReducedMotion;

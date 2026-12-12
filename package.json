@@ -17,6 +17,7 @@
     "test:e2e:dev": "node scripts/run-e2e-dev.mjs"
   },
   "dependencies": {
+    "gsap": "3.15.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

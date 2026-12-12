@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { noFlashScript } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/tokens.css";
 import "./globals.css";
@@ -19,7 +20,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={fontVariables}>
+    // suppressHydrationWarning: the head script adds class "js" before React
+    // hydrates, so the class list differs from the server HTML on purpose.
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
