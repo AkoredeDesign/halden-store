@@ -2,6 +2,7 @@ import type {
   CollectionHandle,
   ColourHandle,
   ColourName,
+  EuSize,
   Money,
   Product,
   ProductHandle,
@@ -17,6 +18,12 @@ import { euSizes } from "./sizes";
  * The Halden catalogue: 3 collections, 8 products, exactly as in the brief's
  * catalogue table. All names are invented. Prices are USD estimates and can be
  * changed freely. Tags are SAMPLE data (see PLACEHOLDERS.md), not sales claims.
+ *
+ * Stock is SAMPLE data too (PLACEHOLDERS.md): each seed lists its sold-out
+ * sizes per colour explicitly (no randomness). 16 of the 126 variants (about
+ * one in eight) are sold out. Rules, checked by tests/e2e/data.spec.ts: every
+ * colour of every product keeps at least 5 sizes for sale, no product is sold
+ * out, and some sizes are sold out in only one colour (Merrow EU 45 in Stone).
  */
 
 const SUEDE_CARE =
@@ -35,6 +42,8 @@ interface ProductSeed {
   fitNote: string;
   tags: readonly ProductTag[];
   completeTheLook: ProductHandle;
+  /** Sample stock: sizes not for sale, per colour (omitted colours: all sizes for sale). */
+  soldOut?: Partial<Record<ColourName, readonly EuSize[]>>;
 }
 
 const seeds: readonly ProductSeed[] = [
@@ -51,6 +60,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "True to size.",
     tags: ["New"],
     completeTheLook: "ellis",
+    soldOut: { Stone: ["46"], Sand: ["46"], Espresso: ["46"] },
   },
   {
     handle: "calder",
@@ -65,6 +75,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "True to size.",
     tags: [],
     completeTheLook: "marlo",
+    soldOut: { Sand: ["40"], Espresso: ["40"] },
   },
   {
     handle: "merrow",
@@ -79,6 +90,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "Size up if between sizes.",
     tags: ["Back in stock"],
     completeTheLook: "quay",
+    soldOut: { Stone: ["45"] },
   },
   {
     handle: "ellis",
@@ -93,6 +105,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "True to size.",
     tags: ["Bestseller"],
     completeTheLook: "merrow",
+    soldOut: { Sand: ["41", "46"], Espresso: ["46"] },
   },
   {
     handle: "soren",
@@ -107,6 +120,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "Runs slightly large, size down if between sizes.",
     tags: ["New"],
     completeTheLook: "tobin",
+    soldOut: { Espresso: ["42"] },
   },
   {
     handle: "quay",
@@ -121,6 +135,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "True to size.",
     tags: ["New"],
     completeTheLook: "calder",
+    soldOut: { Stone: ["40", "44"], Espresso: ["40"] },
   },
   {
     handle: "marlo",
@@ -135,6 +150,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "Runs narrow, size up for wide feet.",
     tags: ["New"],
     completeTheLook: "ashby",
+    soldOut: { Espresso: ["43"] },
   },
   {
     handle: "tobin",
@@ -149,6 +165,7 @@ const seeds: readonly ProductSeed[] = [
     fitNote: "True to size.",
     tags: ["New"],
     completeTheLook: "soren",
+    soldOut: { Sand: ["46"], Stone: ["45"] },
   },
 ];
 
@@ -178,7 +195,7 @@ function buildProduct(seed: ProductSeed, index: number): Product {
         { name: "Size", value: size },
       ] as const,
       price,
-      availableForSale: true,
+      availableForSale: !seed.soldOut?.[colour.name]?.includes(size),
     })),
   );
 

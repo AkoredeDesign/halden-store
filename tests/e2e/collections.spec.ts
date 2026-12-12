@@ -31,6 +31,9 @@ const pageFor = (handle: string) => pages.find((p) => p.handle === handle)!;
 const price = (p: Product) => Number.parseFloat(p.price.amount);
 const titles = (list: readonly Product[]) => list.map((p) => p.title);
 const hasColour = (colour: ColourHandle) => (p: Product) => p.colours.some((c) => c.handle === colour);
+/** The size rule: a variant in this size is for sale, in one of these colours if given (sample stock). */
+const forSale = (size: string, colours?: readonly ColourHandle[]) => (p: Product) =>
+  p.variants.some((v) => v.size === size && v.availableForSale && (!colours || colours.includes(v.colour)));
 
 function cardTitles(page: Page) {
   return page.locator("[data-collection-grid] article h3");
@@ -158,14 +161,38 @@ test.describe("filters and sort (desktop toolbar)", () => {
       titles(all.filter((p) => (price(p) < 120 || price(p) >= 180) && hasColour("stone")(p))),
     );
     await inlineOption(page, "Size (EU)", "42").click();
-    // Every product comes in EU 42, so the size filter keeps the same set.
+    // Size under a colour filter: EU 42 for sale in Stone (sample stock).
     await expect(cardTitles(page)).toHaveText(
-      titles(all.filter((p) => (price(p) < 120 || price(p) >= 180) && hasColour("stone")(p))),
+      titles(
+        all.filter((p) => (price(p) < 120 || price(p) >= 180) && hasColour("stone")(p) && forSale("42", ["stone"])(p)),
+      ),
     );
     await expect(page).toHaveURL(/colour=stone&size=42&price=under-120,180-plus$/);
     await page.getByRole("button", { name: "Clear all", exact: true }).click();
     await expect(cardTitles(page)).toHaveText(titles(all));
     await expect(page).toHaveURL(/\/collections\/all$/);
+  });
+
+  test("size filter follows sample stock: any colour, then only the selected colour", async ({ page }) => {
+    const all = pageFor("all").products;
+    await page.goto("/collections/all", { waitUntil: "networkidle" });
+    // EU 46 alone: products with a 46 for sale in any colour (narrower than all).
+    const any46 = all.filter(forSale("46"));
+    expect(any46.length).toBeLessThan(all.length);
+    await inlineOption(page, "Size (EU)", "46").click();
+    await expect(cardTitles(page)).toHaveText(titles(any46));
+    await expect(countLine(page)).toHaveText(shoes(any46.length));
+    // EU 46 in Sand: a 46 for sale in Sand (narrower again).
+    const sand46 = all.filter((p) => hasColour("sand")(p) && forSale("46", ["sand"])(p));
+    expect(sand46.length).toBeLessThan(any46.filter(hasColour("sand")).length);
+    await inlineOption(page, "Colour", "Sand").click();
+    await expect(cardTitles(page)).toHaveText(titles(sand46));
+    // EU 40 or 46 (OR within the group), in Sand.
+    await inlineOption(page, "Size (EU)", "40").click();
+    await expect(cardTitles(page)).toHaveText(
+      titles(all.filter((p) => hasColour("sand")(p) && (forSale("46", ["sand"])(p) || forSale("40", ["sand"])(p)))),
+    );
+    await expect(page).toHaveURL(/colour=sand&size=46,40$/);
   });
 
   test("the live region announces the count after each change", async ({ page }) => {

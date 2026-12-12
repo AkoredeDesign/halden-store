@@ -18,6 +18,14 @@ export function toCollectionItem(product: Product): CollectionItem {
     price: amount(product),
     colours: product.colours.map((colour) => colour.handle),
     sizes: euSizes.filter((size) => product.variants.some((variant) => variant.size === size && variant.availableForSale)),
+    sizesByColour: Object.fromEntries(
+      product.colours.map((colour) => [
+        colour.handle,
+        euSizes.filter((size) =>
+          product.variants.some((v) => v.colour === colour.handle && v.size === size && v.availableForSale),
+        ),
+      ]),
+    ),
     isNew: product.tags.includes("New"),
   };
 }

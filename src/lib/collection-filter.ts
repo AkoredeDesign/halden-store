@@ -22,8 +22,10 @@ export interface CollectionItem {
   /** Price in whole currency units, for filtering and sorting. */
   price: number;
   colours: readonly ColourHandle[];
-  /** Sizes with at least one variant for sale. */
+  /** Sizes with at least one variant for sale (in any colour). */
   sizes: readonly EuSize[];
+  /** Sizes for sale per colour (sample stock), for the size filter under a colour filter. */
+  sizesByColour: Partial<Record<ColourHandle, readonly EuSize[]>>;
   /** Carries the sample "New" tag (drives the Newest sort). */
   isNew: boolean;
 }
@@ -126,13 +128,23 @@ export function filterOptionsFor(
   };
 }
 
+/**
+ * Size rule: a product matches a size when at least one variant in that size
+ * is for sale, in a selected colour if a colour filter is on (any colour
+ * otherwise).
+ */
+function sizeForSale(item: CollectionItem, state: FilterState): boolean {
+  const colours = state.colours.length ? state.colours.filter((colour) => item.colours.includes(colour)) : item.colours;
+  return colours.some((colour) => state.sizes.some((size) => item.sizesByColour[colour]?.includes(size)));
+}
+
 /** Filters, then sorts. Featured is the order the items arrive in; every sort is stable. */
 export function applyFilters(items: readonly CollectionItem[], state: FilterState, options: FilterOptions): CollectionItem[] {
   const ranges = options.prices.filter((range) => state.prices.includes(range.id));
   const shown = items.filter(
     (item) =>
       (!state.colours.length || state.colours.some((colour) => item.colours.includes(colour))) &&
-      (!state.sizes.length || state.sizes.some((size) => item.sizes.includes(size))) &&
+      (!state.sizes.length || sizeForSale(item, state)) &&
       (!ranges.length || ranges.some((range) => inRange(item.price, range))),
   );
   const order = new Map(items.map((item, index) => [item.card.handle, index]));
@@ -233,10 +245,16 @@ export function toggleFilter(state: FilterState, group: FilterGroup, value: stri
   return { ...state, [group]: next };
 }
 
-/** The card image colour while a colour filter is on: the first selected colour the product has. */
+/**
+ * The card image colour while a colour filter is on: the first selected colour
+ * the product has, preferring one that has a selected size for sale.
+ */
 export function preferredColour(item: CollectionItem, state: FilterState, options: FilterOptions): ColourHandle | undefined {
-  return options.colours.find((colour) => state.colours.includes(colour.handle) && item.colours.includes(colour.handle))
-    ?.handle;
+  const selected = options.colours
+    .map((colour) => colour.handle)
+    .filter((colour) => state.colours.includes(colour) && item.colours.includes(colour));
+  const inSize = selected.find((colour) => state.sizes.some((size) => item.sizesByColour[colour]?.includes(size)));
+  return inSize ?? selected[0];
 }
 
 /** "1 shoe", "3 shoes". */

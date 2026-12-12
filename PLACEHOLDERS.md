@@ -14,9 +14,11 @@ What is not final yet. Remove an entry when the real thing lands.
 
 - Tags in `src/data/products.ts` are sample data, not sales claims: Ashby, Soren, Quay, Marlo and Tobin "New"; Merrow "Back in stock"; Ellis "Bestseller"; Calder no tag (set 2026-12-12).
 
-## Sample variant availability
+## Sample stock
 
-- Every variant is `availableForSale: true`. Sold-out states are not modelled yet.
+- Stock is sample data, not real inventory (set 2026-12-12). Each product seed in `src/data/products.ts` lists its sold-out sizes per colour (`soldOut`), written out explicitly, never random: 16 of the 126 variants (about one in eight). Ashby EU 46 (all colours); Calder EU 40 (both colours); Merrow EU 45 in Stone only; Ellis EU 41 in Sand and EU 46 (both colours); Soren EU 42 in Espresso; Quay EU 40 (both colours) and EU 44 in Stone; Marlo EU 43 in Espresso; Tobin EU 46 in Sand and EU 45 in Stone.
+- Rules (checked by `tests/e2e/data.spec.ts`): every colour of every product keeps at least 5 sizes for sale, no product is sold out, and some sizes are sold out in only one colour.
+- The size filter matches a product when at least one variant in that size is for sale, in a selected colour if a colour filter is on. Cards still show the full run offered ("EU 40–46"); sold-out sizes are shown on the product page from Phase 3.
 
 ## Size conversion
 
@@ -45,7 +47,7 @@ What is not final yet. Remove an entry when the real thing lands.
 - The collection banner images are placeholders (`collection-court`, `-loafer`, `-cork`). `/collections/all` uses `collection-all`, which is not in the brief's image batches; a real `public/collections/all.<ext>` is optional and is used automatically if added.
 - Collection copy ("All shoes", the descriptions, the empty-state lines) is first draft in the brief's voice.
 - Price bands come from the sample prices (under $120, $120 to $179, $180 and over); they change by themselves if prices change.
-- Every product is offered in EU 40 to 46 with every variant for sale, so the size filter does not narrow the list yet. It will once sold-out variants are modelled.
+- Every product is offered in EU 40 to 46; the size filter narrows the list through the sample stock (see "Sample stock" above).
 - The Newest sort uses the sample "New" tag, not a real date.
 
 ## Copy
