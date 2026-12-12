@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
-    "test:e2e:dev": "node scripts/run-e2e-dev.mjs"
+    "test:e2e:dev": "node scripts/run-e2e-dev.mjs",
+    "check:tokens": "node --import ./scripts/lib/register-ts.mjs scripts/check-tokens.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -28,5 +29,6 @@
   },
   "engines": {
     "node": ">=22.18.0"
-  }
+  },
+  "type": "module"
 }

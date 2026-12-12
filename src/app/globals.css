@@ -1,11 +1,66 @@
-/* Base reset. Design tokens arrive in src/styles/tokens.css. */
+/*
+ * Global base styles. Values come from src/styles/tokens.css (semantic tokens
+ * only). Component styles live in CSS Modules next to their components.
+ */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-html,
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+  background-color: var(--color-page);
+}
+
 body {
   margin: 0;
+  min-block-size: 100svh;
+  background-color: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-heading, Georgia, serif);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }

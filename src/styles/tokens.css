@@ -1,0 +1,147 @@
+/*
+ * Halden design tokens. Source of truth: docs/halden-brief.md, DESIGN.md, MOTION.md.
+ *
+ * Rules
+ * - This file and src/lib/motion.ts are the only places raw colours, durations
+ *   and easings may appear (enforced by `npm run check:tokens`).
+ * - Components use SEMANTIC tokens only (--color-*, --radius-card, ...). The raw
+ *   --palette-* values are for this file (and the /dev/tokens page) only.
+ * - Light theme only. There is no dark mode and no toggle.
+ * - Motion values below must match src/lib/motion.ts exactly (checked).
+ */
+
+:root {
+  /* ---------------------------------------------------------------------
+   * Raw palette (do not use in components)
+   * ------------------------------------------------------------------- */
+  --palette-oatmeal: #f4efe7;
+  --palette-sand: #e6dccb;
+  --palette-stone: #cdc3b2;
+  --palette-cork: #b89d7d;
+  --palette-cognac: #9e5a2b;
+  --palette-espresso: #2a201a;
+  --palette-umber: #6a5d52;
+
+  /* ---------------------------------------------------------------------
+   * Semantic colour
+   * ------------------------------------------------------------------- */
+  --color-page: var(--palette-oatmeal);
+  --color-surface: var(--palette-sand); /* cards: one step darker than the page */
+  --color-surface-raised: var(--palette-oatmeal); /* drawers, popovers above a surface */
+  --color-border: var(--palette-stone);
+  --color-text: var(--palette-espresso);
+  --color-text-muted: var(--palette-umber);
+  /* The only accent. On --color-surface (sand) it is 3.9:1, so there it is used
+   * only for large text, icons and button fills, never small body text. */
+  --color-accent: var(--palette-cognac);
+  --color-accent-contrast: var(--palette-oatmeal);
+
+  --color-tile-court: var(--palette-sand);
+  --color-tile-loafer: var(--palette-stone);
+  --color-tile-cork: var(--palette-cork);
+
+  --color-dark-bg: var(--palette-espresso);
+  --color-dark-text: var(--palette-oatmeal);
+
+  --color-focus-ring: var(--palette-espresso);
+  --color-focus-ring-on-dark: var(--palette-oatmeal);
+
+  /* ---------------------------------------------------------------------
+   * Spacing: 4 px scale (--space-N = N x 4 px)
+   * ------------------------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* ---------------------------------------------------------------------
+   * Radius
+   * ------------------------------------------------------------------- */
+  --radius-pill: 999px;
+  --radius-20: 20px;
+  --radius-28: 28px;
+  --radius-36: 36px;
+  --radius-card: var(--radius-20); /* product cards */
+  --radius-panel: var(--radius-28); /* collection tiles */
+  --radius-hero: var(--radius-36); /* hero panel */
+
+  /* ---------------------------------------------------------------------
+   * Shadow: hover only (cards rest flat)
+   * ------------------------------------------------------------------- */
+  --shadow-hover: 0 12px 32px -12px rgb(42 32 26 / 0.22), 0 2px 6px rgb(42 32 26 / 0.06);
+
+  /* ---------------------------------------------------------------------
+   * Type
+   * --font-heading and --font-body are defined by next/font in
+   * src/styles/fonts.ts (the one place the pairing is chosen).
+   * ------------------------------------------------------------------- */
+  --font-size-xs: 0.75rem; /* 12 */
+  --font-size-sm: 0.875rem; /* 14 */
+  --font-size-base: 1rem; /* 16 */
+  --font-size-md: 1.125rem; /* 18 */
+  --font-size-lg: 1.25rem; /* 20 */
+  --font-size-xl: 1.5rem; /* 24 */
+  --font-size-2xl: 2rem; /* 32 */
+  --font-size-3xl: 2.5rem; /* 40 */
+  --font-size-4xl: 3.5rem; /* 56 */
+  --font-size-display: clamp(3rem, 2rem + 6vw, 7.5rem);
+
+  --line-height-tight: 1.05;
+  --line-height-snug: 1.2;
+  --line-height-body: 1.55;
+
+  --letter-spacing-heading: -0.02em;
+  --letter-spacing-label: 0.04em;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+
+  /* ---------------------------------------------------------------------
+   * Layout
+   * ------------------------------------------------------------------- */
+  --container-width: 1280px;
+  --container-gutter: var(--space-5);
+  --tap-target-min: 44px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+
+  /* ---------------------------------------------------------------------
+   * Z-index scale
+   * ------------------------------------------------------------------- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-overlay: 300;
+  --z-drawer: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+  --z-skip-link: 1000;
+
+  /* ---------------------------------------------------------------------
+   * Motion (mirrored in src/lib/motion.ts; names and values must match)
+   * ------------------------------------------------------------------- */
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 320ms;
+  --motion-duration-slow: 600ms;
+  --motion-duration-hero-min: 900ms;
+  --motion-duration-hero-max: 1200ms;
+  --motion-duration-wipe: 450ms;
+  --motion-duration-reduced: 150ms;
+  --motion-duration-ambient-drift: 8000ms;
+  --motion-stagger-min: 60ms;
+  --motion-stagger: 70ms;
+  --motion-stagger-max: 80ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-linear: linear;
+}
