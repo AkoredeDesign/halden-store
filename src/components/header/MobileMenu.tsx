@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
 import { bagHref, isCurrent, primaryNav } from "@/data/navigation";
-import { CONCEPT_NOTICE } from "@/data/store";
+import { CONCEPT_NOTICE_SENTENCES } from "@/data/store";
 import { CloseIcon } from "./icons";
 import styles from "./MobileMenu.module.css";
 
@@ -131,7 +131,7 @@ export function MobileMenu({ open, pathname, bagLabel, returnFocusTo, onClose }:
           </li>
         </ul>
       </nav>
-      <p className={styles.notice}>{CONCEPT_NOTICE}.</p>
+      <p className={styles.notice}>{CONCEPT_NOTICE_SENTENCES}</p>
     </div>
   );
 }

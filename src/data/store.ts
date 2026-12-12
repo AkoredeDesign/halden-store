@@ -20,6 +20,9 @@ export const storePolicies = {
 /** Concept-store notice (footer and the last checkout step, from Phase 1 on). */
 export const CONCEPT_NOTICE = "Concept store by Ecom Elevate, no real orders";
 
+/** The same notice as two sentences, as shown in the footer and the phone menu (Phase 1 wording). */
+export const CONCEPT_NOTICE_SENTENCES = "Concept store by Ecom Elevate. No real orders.";
+
 const freeShippingDollars = Number.parseFloat(FREE_SHIPPING_THRESHOLD.amount);
 
 /** The three glass chips on the home hero, built from the store rules above. */

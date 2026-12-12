@@ -26,9 +26,9 @@ import { useGsapContext } from "./use-gsap-context";
 
 export type RevealFrom = "left" | "right" | "up" | "none";
 
-export const REVEAL_TARGET = "data-motion-reveal";
-export const REVEAL_DONE = "data-motion-done";
-export const REVEAL_FROM = "data-motion-from";
+import { REVEAL_DONE, REVEAL_FROM, REVEAL_TARGET } from "./motion-attributes";
+
+export { REVEAL_DONE, REVEAL_FROM, REVEAL_TARGET };
 
 export interface RevealMotionOptions {
   from?: RevealFrom;

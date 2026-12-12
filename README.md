@@ -4,6 +4,8 @@ Halden is an invented men's footwear brand: mature casual suede shoes in warm ne
 
 > **Concept store.** Halden is not a real brand and this is not a real shop. No real orders are taken and no payment is collected. Reviews are sample content. All names are invented; no real brand names, logos or photos are used. The site is set to noindex.
 
+**Newsletter form:** the footer sign-up checks the email address in the browser and shows an inline thank-you. Nothing is sent and nothing is stored (no request, no localStorage, no cookie).
+
 ## Stack
 
 Next.js 16 (App Router), React 19, TypeScript (strict), CSS Modules. Fonts self-hosted with `next/font`. No UI library, no Tailwind, no CSS-in-JS. Product data is typed and shaped like Shopify products and variants.

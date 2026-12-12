@@ -257,8 +257,8 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
           </PillLink>
         </div>
 
-        <div className={styles.cue} data-motion-ambient="" aria-hidden="true">
-          <span className={styles.cueLine} />
+        <div className={styles.cue} aria-hidden="true">
+          <span className={styles.cueLine} data-motion-ambient="" />
           Scroll
         </div>
 

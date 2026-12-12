@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Footer } from "@/components/footer/Footer";
 import { Header } from "@/components/header/Header";
 import { noFlashScript } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" tabIndex={-1}>
           {children}
         </main>
+        <Footer />
       </body>
     </html>
   );

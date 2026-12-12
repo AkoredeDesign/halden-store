@@ -128,3 +128,43 @@ export function useReducedMotion(): boolean {
 
 /** Alias with the name used in the Phase 1 brief. */
 export const usePrefersReducedMotion = useReducedMotion;
+
+/**
+ * Group reveal: watches the CONTAINER and reveals its [data-reveal] children
+ * (staggered by --reveal-index) the first time the container enters. Use it
+ * when children start outside a clipping box (letters rising from below a
+ * line), where observing each child would never fire.
+ */
+export function observeGroupReveal(container: Element, options: RevealOptions = {}): () => void {
+  const targets = Array.from(container.querySelectorAll(`[${REVEAL_ATTRIBUTE}]`));
+  if (typeof window === "undefined" || !("IntersectionObserver" in window) || prefersReducedMotion()) {
+    targets.forEach((element) => setState(element, "visible"));
+    return () => {};
+  }
+  targets.forEach((element) => {
+    if (element.getAttribute(REVEAL_ATTRIBUTE) !== "visible") setState(element, "pending");
+  });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      targets.forEach((element) => setState(element, "visible"));
+      observer.disconnect();
+    },
+    { ...DEFAULT_OPTIONS, ...options },
+  );
+  observer.observe(container);
+  return () => observer.disconnect();
+}
+
+/** Ref hook form of observeGroupReveal. */
+export function useGroupReveal<T extends Element>(options?: RevealOptions) {
+  const ref = useRef<T>(null);
+  const rootMargin = options?.rootMargin;
+  const threshold = options?.threshold;
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    return observeGroupReveal(node, { rootMargin, threshold });
+  }, [rootMargin, threshold]);
+  return ref;
+}
