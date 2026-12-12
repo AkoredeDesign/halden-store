@@ -2,6 +2,10 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Rows never stretch: while the grid keeps its previous height after a
+   * filter change (ProductGrid), the cards already sit where they end up and
+   * only empty space is held below them, so releasing it moves no card. */
+  align-content: start;
   gap: var(--space-6) var(--space-3);
   margin: 0;
   padding: 0;

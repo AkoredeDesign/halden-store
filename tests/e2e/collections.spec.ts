@@ -9,6 +9,7 @@ import {
   horizontalOverflow,
   mode,
   readCls,
+  readShifts,
   scrollThrough,
   startCls,
   watchConsole,
@@ -434,7 +435,7 @@ test.describe("accessibility and layout", () => {
     await page.getByRole("dialog", { name: "Filter" }).getByRole("button", { name: "Stone", exact: true }).click();
     await page.getByRole("button", { name: /^Show / }).click();
     await page.waitForTimeout(1200);
-    expect(await readCls(page)).toBe(0);
+    expect(await readCls(page), await readShifts(page)).toBe(0);
   });
 });
 

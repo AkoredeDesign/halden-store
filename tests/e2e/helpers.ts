@@ -52,14 +52,25 @@ export function horizontalOverflow(page: Page) {
 /** Starts summing layout shifts (excluding those after input). Read with readCls. */
 export async function startCls(page: Page) {
   await page.evaluate(() => {
-    const w = window as unknown as { __cls: number };
+    type Source = { node?: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly };
+    const w = window as unknown as { __cls: number; __shifts: string[] };
     w.__cls = 0;
+    w.__shifts = [];
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-        if (!entry.hadRecentInput) w.__cls += entry.value;
+      for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources: Source[] })[]) {
+        if (entry.hadRecentInput) continue;
+        w.__cls += entry.value;
+        const describe = (s: Source) =>
+          `${s.node instanceof Element ? `${s.node.tagName.toLowerCase()}.${s.node.className}` : (s.node?.nodeName ?? "?")} y ${Math.round(s.previousRect.y)}->${Math.round(s.currentRect.y)} h ${Math.round(s.previousRect.height)}->${Math.round(s.currentRect.height)}`;
+        w.__shifts.push(`${entry.value.toFixed(5)} at ${Math.round(entry.startTime)} ms: ${entry.sources.map(describe).join("; ")}`);
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
+}
+
+/** The shifts counted by startCls, with their sources (for failure messages). */
+export function readShifts(page: Page) {
+  return page.evaluate(() => (window as unknown as { __shifts: string[] }).__shifts.join("\n"));
 }
 
 export function readCls(page: Page) {
