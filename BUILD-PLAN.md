@@ -36,6 +36,18 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 
 Done and merged into `main` (fast-forward) on 2026-12-11: scaffold, tokens and checks, font pairings and `/dev/fonts`, product data, placeholder images and image helper, app shell with noindex, handoff docs, Vercel deploy at https://halden-store-phi.vercel.app. Font pairing B chosen by the owner.
 
+## Temporary routes to replace
+
+Added in Phase 1 so no link on the site 404s. Each is a branded "This page is being built" page (`src/components/coming-soon/ComingSoon.tsx`) with a link home, real title and description, noindex, and status 200. Replace each in the phase named, then delete its row.
+
+| Route | File | Replaced in |
+| --- | --- | --- |
+| `/collections/[handle]` (court, loafer, cork; others 404) | `src/app/collections/[handle]/page.tsx` | Phase 2. Collections |
+| `/products/[handle]` (the 8 products; others 404) | `src/app/products/[handle]/page.tsx` | Phase 3. Product page |
+| `/cart` | `src/app/cart/page.tsx` | Phase 4. Cart and checkout |
+| `/about` | `src/app/about/page.tsx` | Phase 6. Signature scenes (about and craft) |
+| `/size-guide` (also `#fit-notes` from the footer) | `src/app/size-guide/page.tsx` | Phase 6. Signature scenes (size guide) |
+
 ## Decisions log
 
 Seeded from the brief's "Decided" list. Add new decisions at the bottom with a date.
