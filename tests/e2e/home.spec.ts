@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
+  clsLimit,
+  clsSizes,
   horizontalOverflow,
   mode,
   readCls,
@@ -66,18 +68,18 @@ test.describe("home page", () => {
     });
   }
 
-  for (const size of [
-    { width: 390, height: 844 },
-    { width: 1440, height: 900 },
-  ]) {
-    test(`layout shift is 0 at ${size.width} (load and full scroll)`, async ({ page }) => {
+  for (const size of clsSizes) {
+    const limit = clsLimit(size.width);
+    test(`layout shift ${limit.exact ? "is 0" : `is under ${limit.max}`} at ${size.width} (load and full scroll)`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto("/", { waitUntil: "networkidle" });
       await startCls(page);
       await page.evaluate(() => document.fonts.ready);
       await waitForHero(page);
       await scrollThrough(page);
-      expect(await readCls(page)).toBe(0);
+      const cls = await readCls(page);
+      if (limit.exact) expect(cls).toBe(0);
+      else expect(cls).toBeLessThan(limit.max);
     });
   }
 

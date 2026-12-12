@@ -65,3 +65,20 @@ export async function startCls(page: Page) {
 export function readCls(page: Page) {
   return page.evaluate(() => (window as unknown as { __cls: number }).__cls);
 }
+
+/**
+ * Layout shift budget per viewport width (Phase 2 font decision, BUILD-PLAN.md):
+ * fonts use display "swap", which costs a tiny shift on desktop only as the
+ * nav and headings take the web font. Phones (390 and 320) must stay exactly 0;
+ * 1440 must stay under 0.001.
+ */
+export function clsLimit(width: number): { max: number; exact: boolean } {
+  return width >= 1024 ? { max: 0.001, exact: false } : { max: 0, exact: true };
+}
+
+/** Sizes the CLS checks run at. */
+export const clsSizes = [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+] as const;

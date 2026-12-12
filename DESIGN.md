@@ -56,7 +56,7 @@ Light theme only: no dark mode and no toggle.
 - Headings: a refined serif, large, tight, sentence case. Used for hero lines, collection names and product titles (`--font-heading`).
 - Everything else: a clean sans for navigation, prices, labels, buttons and body (`--font-body`).
 - Prices and sizes use tabular figures (`font-variant-numeric: tabular-nums`).
-- Self-hosted through `next/font`, two families, no more than four weights in total (400 and 500 of each). `display: optional` (Phase 1): the preloaded font is used when ready at first paint and never swaps in later, so layout shift stays 0.
+- Self-hosted through `next/font`, two families, no more than four weights in total (400 and 500 of each). `display: swap` with preloading and next/font's size-matched fallback (Phase 2, owner's decision): the web fonts always show, even on a slow first visit. Cost: a layout shift under 0.001 on desktop as the nav and headings take the web font; 0 on phones.
 - The pairing is B: Newsreader (headings) and Instrument Sans (body), chosen by the owner in December 2026. The other candidates compared at `/dev/fonts`, A) Fraunces and DM Sans and C) Instrument Serif and Inter Tight, stay in the repo for reference. The switch is one import line in `src/styles/fonts.ts`.
 - Scale: `--font-size-xs` 12 to `--font-size-4xl` 56, plus fluid `--font-size-display`, `--font-size-hero` (hero headline, 36 to 96) and `--font-size-wordmark` (giant HALDEN on the hero and footer). Line heights: tight 1.05, snug 1.2, body 1.55.
 

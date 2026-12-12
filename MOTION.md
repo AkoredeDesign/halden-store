@@ -115,4 +115,10 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 - **The centred-card scale in New arrivals runs below 1024 px only.** On desktop four cards show side by side and none is centred.
 - **The header uses no GSAP**, and neither do the footer and product card, so pages without scroll scenes do not load GSAP.
 - **The footer wordmark uses the IntersectionObserver reveal**, because the footer is on every page.
-- **Fonts use `display: optional`** (was `swap`) to keep layout shift at 0: on desktop the nav and headline moved a few px when the web fonts swapped in. Re-tested on 2026-12-12 with `swap` plus next/font's size-matched fallback: still not 0 at 1440x900, so `optional` stays (numbers in BUILD-PLAN.md).
+- **Fonts used `display: optional`** in Phase 1 to keep layout shift at 0. Superseded in Phase 2 (see "Built in Phase 2").
+
+## Built in Phase 2 (collection pages)
+
+### Fonts and layout shift
+
+- Fonts use `display: swap` again (owner's decision after the Slow 4G test; numbers in BUILD-PLAN.md). Preloading and next/font's size-matched fallback stay on. The layout shift budget is now: under 0.001 at 1440 (the desktop nav and headings move a few px as the web font arrives), exactly 0 at 390 and 320. Tests read the budget from `clsLimit` in `tests/e2e/helpers.ts`.

@@ -88,6 +88,8 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-12 (Phase 1 close-out): the temporary "being built" routes (`/collections/[handle]`, `/products/[handle]`, `/cart`, `/about`, `/size-guide`) still exist on `main`; see "Temporary routes to replace".
 - 2026-12-12 (Phase 1 close-out): merged into `main` by fast-forward after lint, typecheck, check:tokens, check:images, build and the Playwright production suite (73 passed, 3 dev-only skipped). Rollback commit: 59ebd90 (Phase 0 close-out).
 
+- 2026-12-12 (Phase 2): fonts back to `display: "swap"` for both families, with `preload: true` and `adjustFontFallback: true` (size-matched fallback) set explicitly. The owner decided this after the Slow 4G test: `optional` showed Times New Roman and Arial on a slow first visit, while `swap` costs a layout shift of about 0.00008 on desktop only (0 on phones). Layout shift budget from now on: under 0.001 at 1440, exactly 0 at 390 and 320 (`clsLimit` in `tests/e2e/helpers.ts`). This replaces the rule "layout shift 0" for desktop only.
+
 ## Open items
 
 Seeded from the brief's "Open" table.
