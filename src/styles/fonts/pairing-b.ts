@@ -1,6 +1,9 @@
 /** Pairing B: Newsreader (headings) and Instrument Sans (everything else). Weights 400 and 500 each. */
 import { Instrument_Sans, Newsreader } from "next/font/google";
 
+// "swap" with the size-matched fallback was re-tested on 2026-12-12: CLS 0.0000774 at 1440x900 on Slow 4G
+// (nav and headline move as the fonts swap in), so "optional" stays. Numbers in BUILD-PLAN.md.
+
 export const heading = Newsreader({
   subsets: ["latin"],
   weight: ["400", "500"],
