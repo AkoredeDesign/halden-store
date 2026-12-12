@@ -1,0 +1,230 @@
+import type {
+  CollectionHandle,
+  ColourHandle,
+  ColourName,
+  Money,
+  Product,
+  ProductHandle,
+  ProductImage,
+  ProductImageView,
+  ProductTag,
+  ProductVariant,
+} from "@/types";
+import { productImageFor } from "./product-images";
+import { euSizes } from "./sizes";
+
+/**
+ * The Halden catalogue: 3 collections, 8 products, exactly as in the brief's
+ * catalogue table. All names are invented. Prices are USD estimates and can be
+ * changed freely. Tags are SAMPLE data (see PLACEHOLDERS.md), not sales claims.
+ */
+
+const SUEDE_CARE =
+  "Brush the suede with a soft suede brush to lift the nap. Treat it with a suede protector before the first wear. If it gets wet, let it dry naturally, away from direct heat.";
+
+interface ProductSeed {
+  handle: ProductHandle;
+  title: string;
+  collection: CollectionHandle;
+  price: number;
+  colours: readonly ColourName[];
+  tagline: string;
+  description: string;
+  materials: readonly string[];
+  care: string;
+  fitNote: string;
+  tags: readonly ProductTag[];
+  completeTheLook: ProductHandle;
+}
+
+const seeds: readonly ProductSeed[] = [
+  {
+    handle: "ashby",
+    title: "Ashby",
+    collection: "court",
+    price: 129,
+    colours: ["Stone", "Sand", "Espresso"],
+    tagline: "Suede upper on a gum rubber cupsole.",
+    description: "A low court shoe in soft suede on a gum rubber cupsole. A cream leather tab finishes the heel.",
+    materials: ["Suede upper", "Gum rubber cupsole", "Cream leather heel tab"],
+    care: `${SUEDE_CARE} Wipe the gum sole with a damp cloth.`,
+    fitNote: "True to size.",
+    tags: ["New"],
+    completeTheLook: "ellis",
+  },
+  {
+    handle: "calder",
+    title: "Calder",
+    collection: "court",
+    price: 119,
+    colours: ["Sand", "Espresso"],
+    tagline: "Suede upper on a white rubber cupsole.",
+    description: "A clean court shoe in suede with tonal stitching, set on a white rubber cupsole.",
+    materials: ["Suede upper", "White rubber cupsole", "Tonal stitching"],
+    care: `${SUEDE_CARE} Clean the white sole with a damp cloth and mild soap.`,
+    fitNote: "True to size.",
+    tags: [],
+    completeTheLook: "marlo",
+  },
+  {
+    handle: "merrow",
+    title: "Merrow",
+    collection: "court",
+    price: 139,
+    colours: ["Stone", "Sand"],
+    tagline: "Suede with a cream leather side panel.",
+    description: "A court shoe in suede with a cream leather panel along the side, on a gum sole.",
+    materials: ["Suede upper", "Cream leather side panel", "Gum sole"],
+    care: `${SUEDE_CARE} Wipe the leather panel with a soft, dry cloth.`,
+    fitNote: "Half size up if between sizes.",
+    tags: ["Back in stock"],
+    completeTheLook: "quay",
+  },
+  {
+    handle: "ellis",
+    title: "Ellis",
+    collection: "loafer",
+    price: 215,
+    colours: ["Sand", "Espresso"],
+    tagline: "Suede penny loafer with a leather lining.",
+    description: "A penny loafer in suede, lined in leather, on a light chunky sole.",
+    materials: ["Suede upper", "Leather lining", "Light chunky sole"],
+    care: SUEDE_CARE,
+    fitNote: "True to size.",
+    tags: ["Bestseller"],
+    completeTheLook: "merrow",
+  },
+  {
+    handle: "soren",
+    title: "Soren",
+    collection: "loafer",
+    price: 185,
+    colours: ["Sand", "Stone", "Espresso"],
+    tagline: "Unlined suede moc on a flexible sole.",
+    description: "An unlined moc loafer in suede, with a soft leather footbed and a flexible sole.",
+    materials: ["Unlined suede upper", "Soft leather footbed", "Flexible sole"],
+    care: SUEDE_CARE,
+    fitNote: "Runs slightly large, half size down.",
+    tags: [],
+    completeTheLook: "tobin",
+  },
+  {
+    handle: "quay",
+    title: "Quay",
+    collection: "loafer",
+    price: 199,
+    colours: ["Stone", "Espresso"],
+    tagline: "Suede loafer on a thick white platform sole.",
+    description: "A suede loafer set on a thick white platform sole.",
+    materials: ["Suede upper", "Thick white platform sole"],
+    care: `${SUEDE_CARE} Clean the white sole with a damp cloth and mild soap.`,
+    fitNote: "True to size.",
+    tags: [],
+    completeTheLook: "calder",
+  },
+  {
+    handle: "marlo",
+    title: "Marlo",
+    collection: "cork",
+    price: 109,
+    colours: ["Sand", "Espresso"],
+    tagline: "Two-strap suede sandal on a moulded cork footbed.",
+    description: "A two-strap sandal in suede, with brass buckles and a moulded cork footbed.",
+    materials: ["Suede straps", "Brass buckles", "Moulded cork footbed"],
+    care: `${SUEDE_CARE} Keep the cork footbed dry and wipe it with a slightly damp cloth.`,
+    fitNote: "Runs narrow, size up for wide feet.",
+    tags: ["New"],
+    completeTheLook: "ashby",
+  },
+  {
+    handle: "tobin",
+    title: "Tobin",
+    collection: "cork",
+    price: 119,
+    colours: ["Sand", "Stone"],
+    tagline: "Suede buckle clog on a cork footbed.",
+    description: "A buckle clog in suede, on a cork footbed with a dark rubber outsole.",
+    materials: ["Suede upper with buckle", "Cork footbed", "Dark rubber outsole"],
+    care: `${SUEDE_CARE} Keep the cork footbed dry and wipe it with a slightly damp cloth.`,
+    fitNote: "True to size.",
+    tags: [],
+    completeTheLook: "soren",
+  },
+];
+
+const VIEWS: readonly ProductImageView[] = ["side", "pair", "detail"];
+
+function money(amount: number): Money {
+  return { amount: amount.toFixed(2), currencyCode: "USD" };
+}
+
+function colourHandle(name: ColourName): ColourHandle {
+  return name.toLowerCase() as ColourHandle;
+}
+
+function buildProduct(seed: ProductSeed, index: number): Product {
+  const price = money(seed.price);
+  const colours = seed.colours.map((name) => ({ name, handle: colourHandle(name) }));
+
+  const variants: ProductVariant[] = colours.flatMap((colour) =>
+    euSizes.map((size) => ({
+      id: `gid://halden/ProductVariant/${seed.handle}-${colour.handle}-${size}`,
+      title: `${colour.name} / EU ${size}`,
+      sku: `HLD-${seed.handle.toUpperCase()}-${colour.handle.toUpperCase()}-${size}`,
+      colour: colour.handle,
+      size,
+      selectedOptions: [
+        { name: "Color", value: colour.name },
+        { name: "Size", value: size },
+      ] as const,
+      price,
+      availableForSale: true,
+    })),
+  );
+
+  const images: Partial<Record<ColourHandle, Record<ProductImageView, ProductImage>>> = {};
+  for (const colour of colours) {
+    images[colour.handle] = Object.fromEntries(
+      VIEWS.map((view) => [view, productImageFor(seed.handle, seed.title, colour, view)]),
+    ) as Record<ProductImageView, ProductImage>;
+  }
+
+  return {
+    id: `gid://halden/Product/${index + 1}`,
+    handle: seed.handle,
+    title: seed.title,
+    collection: seed.collection,
+    price,
+    tagline: seed.tagline,
+    description: seed.description,
+    materials: seed.materials,
+    care: seed.care,
+    fitNote: seed.fitNote,
+    tags: seed.tags,
+    options: [
+      { name: "Color", values: seed.colours },
+      { name: "Size", values: euSizes },
+    ],
+    colours,
+    variants,
+    images,
+    completeTheLook: seed.completeTheLook,
+  };
+}
+
+export const products: readonly Product[] = seeds.map(buildProduct);
+
+export function getProduct(handle: ProductHandle): Product {
+  const product = products.find((item) => item.handle === handle);
+  if (!product) throw new Error(`Unknown product: ${handle}`);
+  return product;
+}
+
+export function getProductsByCollection(collection: CollectionHandle): readonly Product[] {
+  return products.filter((product) => product.collection === collection);
+}
+
+/** The first colour listed in the brief is each product's primary colour. */
+export function primaryColour(product: Product): ColourHandle {
+  return product.colours[0].handle;
+}

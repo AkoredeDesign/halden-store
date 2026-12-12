@@ -1,0 +1,113 @@
+/**
+ * Catalogue types, shaped like Shopify Storefront products and variants so the
+ * data could move onto a real store later (title, handle, options, variants,
+ * images, price, tags). Field names follow Shopify where one exists.
+ */
+
+export type CurrencyCode = "USD";
+
+export interface Money {
+  /** Decimal string, as Shopify returns it, e.g. "129.00". */
+  amount: string;
+  currencyCode: CurrencyCode;
+}
+
+export type CollectionHandle = "court" | "loafer" | "cork";
+
+/** Semantic tile tint token from src/styles/tokens.css. */
+export type TileTintToken = "--color-tile-court" | "--color-tile-loafer" | "--color-tile-cork";
+
+export interface Collection {
+  id: string;
+  handle: CollectionHandle;
+  title: string;
+  description: string;
+  tintToken: TileTintToken;
+  /** Product handles, in display order. */
+  productHandles: readonly ProductHandle[];
+  priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
+}
+
+export type ProductHandle = "ashby" | "calder" | "merrow" | "ellis" | "soren" | "quay" | "marlo" | "tobin";
+
+export type ColourName = "Stone" | "Sand" | "Espresso";
+export type ColourHandle = "stone" | "sand" | "espresso";
+
+/** Views from the image brief. "hero" exists only for the hero shoe. */
+export type ImageView = "side" | "pair" | "detail" | "hero";
+export type ProductImageView = Exclude<ImageView, "hero">;
+
+/** Sample badge tags. These are sample data, not sales claims. */
+export type ProductTag = "New" | "Back in stock" | "Bestseller";
+
+export type EuSize = "40" | "41" | "42" | "43" | "44" | "45" | "46";
+
+export interface ProductImage {
+  url: string;
+  altText: string;
+  width: number;
+  height: number;
+  colour: ColourHandle;
+  view: ImageView;
+  /** True while the file is a generated placeholder (see PLACEHOLDERS.md). */
+  isPlaceholder: boolean;
+}
+
+export type ProductOptionName = "Color" | "Size";
+
+export interface ProductOption {
+  name: ProductOptionName;
+  values: readonly string[];
+}
+
+export interface SelectedOption {
+  name: ProductOptionName;
+  value: string;
+}
+
+export interface ProductVariant {
+  id: string;
+  /** "Stone / EU 42" */
+  title: string;
+  sku: string;
+  colour: ColourHandle;
+  size: EuSize;
+  selectedOptions: readonly [SelectedOption, SelectedOption];
+  price: Money;
+  availableForSale: boolean;
+}
+
+export interface Product {
+  id: string;
+  handle: ProductHandle;
+  title: string;
+  collection: CollectionHandle;
+  price: Money;
+  /** One line about the material, shown on cards. */
+  tagline: string;
+  description: string;
+  /** Build facts from the brief's catalogue table. */
+  materials: readonly string[];
+  /** Materials and care paragraph. */
+  care: string;
+  fitNote: string;
+  tags: readonly ProductTag[];
+  options: readonly [ProductOption, ProductOption];
+  colours: readonly { name: ColourName; handle: ColourHandle }[];
+  variants: readonly ProductVariant[];
+  images: Readonly<Partial<Record<ColourHandle, Readonly<Record<ProductImageView, ProductImage>>>>>;
+  /** The one "complete the look" pairing, from another collection. */
+  completeTheLook: ProductHandle;
+}
+
+export interface SizeConversion {
+  eu: EuSize;
+  uk: string;
+  us: string;
+}
+
+export interface FitGuide {
+  collection: CollectionHandle;
+  summary: string;
+  notes: readonly { product: ProductHandle; fit: string }[];
+}
