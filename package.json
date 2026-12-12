@@ -3,14 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/scan-images.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/scan-images.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "check:tokens": "node --import ./scripts/lib/register-ts.mjs scripts/check-tokens.mjs",
+    "check:images": "node --import ./scripts/lib/register-ts.mjs scripts/check-images.mjs",
+    "generate:placeholders": "node --import ./scripts/lib/register-ts.mjs scripts/generate-placeholders.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:dev": "node scripts/run-e2e-dev.mjs",
-    "check:tokens": "node --import ./scripts/lib/register-ts.mjs scripts/check-tokens.mjs"
+    "test:e2e:dev": "node scripts/run-e2e-dev.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

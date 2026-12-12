@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Placeholder: Loafer collection tile">
+  <title>Placeholder: Loafer collection tile</title>
+  <rect width="800" height="1000" fill="#cdc3b2"/>
+  <g>
+    <ellipse cx="418" cy="652" rx="300" ry="18" fill="#2a201a" opacity="0.08"/>
+    <path d="M150 600C150 560 175 540 230 532C300 522 360 505 420 470C450 452 470 420 500 405C540 388 600 385 640 392C668 398 680 430 682 470L688 600Z" fill="#e6dccb" stroke="#6a5d52" stroke-opacity="0.35" stroke-width="3"/>
+    <rect x="140" y="596" width="556" height="44" rx="22" fill="#f4efe7" stroke="#6a5d52" stroke-opacity="0.35" stroke-width="3"/>
+  </g>
+  <text x="400" y="872" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="48" fill="#2a201a">Loafer</text>
+  <text x="400" y="918" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" letter-spacing="1" fill="#6a5d52">collection · placeholder</text>
+</svg>

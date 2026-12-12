@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Placeholder: Tobin in Stone, pair">
+  <title>Placeholder: Tobin in Stone, pair</title>
+  <rect width="800" height="1000" fill="#b89d7d"/>
+  <ellipse cx="400" cy="790" rx="260" ry="16" fill="#2a201a" opacity="0.08"/><g transform="rotate(-4 296 520)">
+      <ellipse cx="296" cy="520" rx="92" ry="250" fill="#cdc3b2" stroke="#6a5d52" stroke-opacity="0.35" stroke-width="3"/>
+      <ellipse cx="296" cy="600" rx="48" ry="84" fill="#2a201a" opacity="0.12"/>
+    </g><g transform="rotate(4 504 520)">
+      <ellipse cx="504" cy="520" rx="92" ry="250" fill="#cdc3b2" stroke="#6a5d52" stroke-opacity="0.35" stroke-width="3"/>
+      <ellipse cx="504" cy="600" rx="48" ry="84" fill="#2a201a" opacity="0.12"/>
+    </g>
+  <text x="400" y="872" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="48" fill="#2a201a">Tobin</text>
+  <text x="400" y="918" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" letter-spacing="1" fill="#6a5d52">Stone · pair · placeholder</text>
+</svg>

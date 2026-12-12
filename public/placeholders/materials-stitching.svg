@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Placeholder: Stitching close-up">
+  <title>Placeholder: Stitching close-up</title>
+  <rect width="800" height="1000" fill="#e6dccb"/>
+  <circle cx="400" cy="480" r="260" fill="#f4efe7" stroke="#6a5d52" stroke-opacity="0.35" stroke-width="3"/>
+    <circle cx="400" cy="480" r="200" fill="none" stroke="#6a5d52" stroke-opacity="0.6" stroke-width="4" stroke-dasharray="14 12"/>
+  <text x="400" y="872" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="48" fill="#2a201a">Stitching close-up</text>
+  <text x="400" y="918" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" letter-spacing="1" fill="#6a5d52">materials · placeholder</text>
+</svg>

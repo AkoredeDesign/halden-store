@@ -1,3 +1,4 @@
+import { getProductImage } from "@/lib/images";
 import type { ColourHandle, ColourName, ProductHandle, ProductImage, ProductImageView } from "@/types";
 
 const VIEW_LABEL: Record<ProductImageView, string> = {
@@ -6,20 +7,21 @@ const VIEW_LABEL: Record<ProductImageView, string> = {
   detail: "close-up of the suede and stitching",
 };
 
-/** Image record for one product, colour and view (placeholder paths for now). */
+/** Image record for one product, colour and view: the real file if present, else the placeholder. */
 export function productImageFor(
   handle: ProductHandle,
   title: string,
   colour: { name: ColourName; handle: ColourHandle },
   view: ProductImageView,
 ): ProductImage {
+  const image = getProductImage(handle, colour.handle, view);
   return {
-    url: `/placeholders/${handle}-${colour.handle}-${view}.svg`,
+    url: image.src,
     altText: `${title} in ${colour.name}, ${VIEW_LABEL[view]}`,
-    width: 1600,
-    height: 2000,
+    width: image.width,
+    height: image.height,
     colour: colour.handle,
     view,
-    isPlaceholder: true,
+    isPlaceholder: image.isPlaceholder,
   };
 }
