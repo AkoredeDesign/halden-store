@@ -12,7 +12,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Sample tags
 
-- Tags in `src/data/products.ts` are sample data, not sales claims: Ashby and Marlo "New", Merrow "Back in stock", Ellis "Bestseller".
+- Tags in `src/data/products.ts` are sample data, not sales claims: Ashby, Soren, Quay, Marlo and Tobin "New"; Merrow "Back in stock"; Ellis "Bestseller"; Calder no tag (set 2026-12-12).
 
 ## Sample variant availability
 
@@ -34,7 +34,7 @@ What is not final yet. Remove an entry when the real thing lands.
 ## Home page (Phase 1)
 
 - Every image on the home page is a placeholder: the hero shoe (`ashby-stone-hero`), the three collection tiles and the card images. Alt texts describe the intended photos (for example "Court collection: suede shoes on a warm surface").
-- The New arrivals row: only 3 products carry the sample tags New or Back in stock, so the row falls back to the first 6 products (rule from the Phase 1 brief). It fills itself once 4 or more products are tagged.
+- The New arrivals row shows the products with the sample tags New or Back in stock, in catalogue order: Ashby, Merrow, Soren, Quay, Marlo, Tobin (6 cards). Changing a tag in `src/data/products.ts` changes the row.
 - "Shop all" in New arrivals links to `/collections/court` until a full catalogue page exists.
 - The newsletter form validates and thanks inline, but nothing is sent or stored. A real list needs a provider and a privacy notice.
 - Favourites are saved in the browser (`halden:favourites`) but there is no favourites page yet (Phase 6). The bag badge reads `halden:cart`, always 0 until Phase 4.

@@ -27,16 +27,12 @@ const bentoTiles: BentoTile[] = collections.map((collection) => ({
   imageAlt: `${collection.title} collection: suede shoes on a warm surface`,
 }));
 
-/**
- * New arrivals: products tagged New or Back in stock (sample tags). With fewer
- * than four, the row falls back to the first six products so it still swipes.
- */
 const MATERIALS = ["Suede", "Cork", "Gum sole", "Leather lining", "Brass buckle"] as const;
 
-const MIN_ROW = 4;
-const FALLBACK_ROW = 6;
-const tagged = products.filter((product) => product.tags.some((tag) => tag === "New" || tag === "Back in stock"));
-const rowProducts = (tagged.length >= MIN_ROW ? tagged : products.slice(0, FALLBACK_ROW)).map(toCardProduct);
+/** New arrivals: products tagged New or Back in stock (sample tags), in catalogue order. */
+const rowProducts = products
+  .filter((product) => product.tags.some((tag) => tag === "New" || tag === "Back in stock"))
+  .map(toCardProduct);
 
 export default function Home() {
   return (

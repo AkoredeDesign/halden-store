@@ -105,7 +105,7 @@ const seeds: readonly ProductSeed[] = [
     materials: ["Unlined suede upper", "Soft leather footbed", "Flexible sole"],
     care: SUEDE_CARE,
     fitNote: "Runs slightly large, size down if between sizes.",
-    tags: [],
+    tags: ["New"],
     completeTheLook: "tobin",
   },
   {
@@ -119,7 +119,7 @@ const seeds: readonly ProductSeed[] = [
     materials: ["Suede upper", "Thick white platform sole"],
     care: `${SUEDE_CARE} Clean the white sole with a damp cloth and mild soap.`,
     fitNote: "True to size.",
-    tags: [],
+    tags: ["New"],
     completeTheLook: "calder",
   },
   {
@@ -147,7 +147,7 @@ const seeds: readonly ProductSeed[] = [
     materials: ["Suede upper with buckle", "Cork footbed", "Dark rubber outsole"],
     care: `${SUEDE_CARE} Keep the cork footbed dry and wipe it with a slightly damp cloth.`,
     fitNote: "True to size.",
-    tags: [],
+    tags: ["New"],
     completeTheLook: "soren",
   },
 ];

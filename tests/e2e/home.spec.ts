@@ -232,6 +232,20 @@ test.describe("home page", () => {
     await expect(card.locator('img[data-active="true"]')).toHaveAttribute("src", /ashby-espresso-side/);
   });
 
+  test("new arrivals shows the New and Back in stock products in catalogue order, with their tags", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const cards = page.locator("#new-arrivals article");
+    await expect(cards).toHaveCount(6);
+    await expect(cards.locator("h3")).toHaveText(["Ashby", "Merrow", "Soren", "Quay", "Marlo", "Tobin"]);
+    const expected = ["New", "Back in stock", "New", "New", "New", "New"];
+    for (const [index, tag] of expected.entries()) {
+      await expect(cards.nth(index)).toContainText(tag);
+    }
+    // Ellis (Bestseller) and Calder (no tag) are not in the row.
+    await expect(page.locator("#new-arrivals").getByRole("link", { name: "Ellis", exact: true })).toHaveCount(0);
+    await expect(page.locator("#new-arrivals").getByRole("link", { name: "Calder", exact: true })).toHaveCount(0);
+  });
+
   test("new arrivals row scrolls with the arrow keys and the progress bar follows", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
