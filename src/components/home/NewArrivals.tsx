@@ -13,7 +13,7 @@
  * The heading and the row reveal once (fade-up); prices are never hidden
  * longer than the 600 ms reveal (rule 2).
  */
-import Link from "next/link";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
 import type { CardProduct } from "@/lib/card-product";

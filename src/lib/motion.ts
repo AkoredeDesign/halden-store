@@ -139,6 +139,8 @@ export const motionLimits = {
    * head script ran, the "js" class is removed so nothing stays hidden.
    */
   revealFailsafeMs: 4000,
+  /** Page-change wipe failsafe: the panel is removed this long after it started, whatever happened. */
+  wipeFailsafeMs: 1500,
 } as const;
 
 /** Media queries that decide which motion runs where (rule 8). */

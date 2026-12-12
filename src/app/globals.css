@@ -81,6 +81,12 @@ main:focus {
   outline: none;
 }
 
+/* After a page change, focus moves to the main heading (src/components/transition/PageWipe.tsx).
+ * It is not a control, so it shows no ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* ---------------------------------------------------------------------
  * Skip link: hidden until focused
  * ------------------------------------------------------------------- */

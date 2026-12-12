@@ -1,0 +1,24 @@
+/*
+ * Page-change wipe panel. Off-screen and hidden until a wipe starts; the
+ * motion itself is a Web Animations transform (PageWipe.tsx). Never takes
+ * pointer events, so it can never block the page.
+ */
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wipe);
+  background: var(--color-surface);
+  transform: translate3d(-100%, 0, 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.wipe[data-active] {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe {
+    display: none;
+  }
+}

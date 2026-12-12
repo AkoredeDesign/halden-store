@@ -2,8 +2,9 @@
  * Pill links (DESIGN.md, Buttons): solid espresso for the main action, outline
  * for the secondary one. The cognac pill is reserved for "Add to bag" (Phase 3).
  */
-import Link from "next/link";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import type { ComponentProps } from "react";
+
 import styles from "./PillLink.module.css";
 
 type Variant = "solid" | "outline";

@@ -14,7 +14,7 @@
  * heart and the colour dots sit above it as their own buttons.
  */
 import Image from "next/image";
-import Link from "next/link";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { useRef, useState, type PointerEvent } from "react";
 import type { CardProduct } from "@/lib/card-product";
 import type { ColourHandle } from "@/types";

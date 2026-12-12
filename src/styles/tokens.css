@@ -167,6 +167,7 @@
   --z-drawer: 400;
   --z-modal: 500;
   --z-toast: 600;
+  --z-wipe: 800; /* page-change wipe, above every panel (Phase 2) */
   --z-skip-link: 1000;
 
   /* ---------------------------------------------------------------------

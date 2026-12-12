@@ -60,15 +60,6 @@
   line-height: var(--line-height-tight);
 }
 
-.title:focus {
-  outline: none;
-}
-
-.title:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
 /* Each word rises from below its own line: the mask clips it. */
 .wordMask {
   display: inline-block;

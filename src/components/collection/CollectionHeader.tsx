@@ -16,7 +16,7 @@
  *   words carry data-motion-reveal, which CSS hides only under html.js.
  */
 import Image from "next/image";
-import Link from "next/link";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { Fragment, useRef, type CSSProperties } from "react";
 import { gsap } from "@/lib/gsap";
 import type { ResolvedImage } from "@/lib/images";
@@ -104,7 +104,7 @@ export function CollectionHeader({ title, description, count, tintToken, image }
             </li>
           </ol>
         </nav>
-        <h1 id="collection-title" className={styles.title} tabIndex={-1}>
+        <h1 id="collection-title" className={styles.title}>
           <span className="visually-hidden">{title}</span>
           <span aria-hidden="true">
             {words.map((word, index) => (

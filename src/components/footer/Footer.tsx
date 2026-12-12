@@ -3,7 +3,7 @@
  * stored), the visible concept-store notice, and the giant HALDEN wordmark.
  * A dark espresso panel. No GSAP is loaded from here.
  */
-import Link from "next/link";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { footerNav } from "@/data/navigation";
 import { CONCEPT_NOTICE } from "@/data/store";
 import { FooterWordmark } from "./FooterWordmark";

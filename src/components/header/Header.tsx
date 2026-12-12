@@ -9,7 +9,7 @@
  * - Reduced motion: a plain solid header that never hides (CSS and script).
  * - Phones: a menu button opens a full-height sand panel (MobileMenu).
  */
-import Link from "next/link";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bagHref, isCurrent, primaryNav } from "@/data/navigation";

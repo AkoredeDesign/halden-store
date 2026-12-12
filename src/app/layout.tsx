@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Footer } from "@/components/footer/Footer";
 import { Header } from "@/components/header/Header";
+import { PageWipe } from "@/components/transition/PageWipe";
 import { noFlashScript, noScriptStyle } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/tokens.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <PageWipe />
       </body>
     </html>
   );

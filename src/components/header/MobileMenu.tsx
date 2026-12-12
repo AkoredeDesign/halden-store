@@ -6,7 +6,7 @@
  * to the menu button on close. Closed, it is inert and visibility: hidden, so
  * nothing inside can be reached.
  */
-import Link from "next/link";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { useEffect, useRef, type RefObject } from "react";
 import { bagHref, isCurrent, primaryNav } from "@/data/navigation";
 import { CONCEPT_NOTICE } from "@/data/store";
