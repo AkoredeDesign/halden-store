@@ -59,6 +59,11 @@ export function seconds(name: DurationTokenName): number {
   return ms(name) / 1000;
 }
 
+/** A computed millisecond value (e.g. from motionLimits) in seconds, for GSAP. */
+export function secondsFromMs(value: number): number {
+  return value / 1000;
+}
+
 /** Distance token as a number of px (e.g. the 6 px card lift). */
 export function px(name: Extract<MotionTokenName, `--motion-distance-${string}`>): number {
   return Number.parseFloat(motionTokens[name]);
