@@ -9,6 +9,8 @@ import { products } from "@/data";
 import { findCollectionPage } from "@/data/collection-pages";
 import { collectionPageHandles } from "@/data/handles";
 import { toCardProduct } from "@/lib/card-product";
+import { getCollectionImage } from "@/lib/images";
+import { CollectionHeader } from "@/components/collection/CollectionHeader";
 import { ProductCard } from "@/components/product/ProductCard";
 import styles from "./page.module.css";
 
@@ -30,8 +32,13 @@ export default async function CollectionPage({ params }: PageProps<"/collections
   return (
     <div className={styles.page}>
       <div className="container">
-        <h1 className={styles.title}>{page.title}</h1>
-        <p>{page.description}</p>
+        <CollectionHeader
+          title={page.title}
+          description={page.description}
+          count={items.length}
+          tintToken={page.tintToken}
+          image={getCollectionImage(page.handle)}
+        />
         <ul className={styles.grid}>
           {items.map((product) => (
             <li key={product.handle}>

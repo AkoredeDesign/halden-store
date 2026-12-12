@@ -188,4 +188,13 @@ export const motionScene = {
     /** The centred card in the New arrivals row scales from this to 1. */
     cardScaleMin: 0.92,
   },
+  /** Phase 2: collection pages. */
+  collection: {
+    /** Heading words rise from below their line (% of their own height), as on the hero. */
+    headingRiseYPercent: 110,
+    /** The banner image drifts this far against the scroll as the banner leaves (desktop). */
+    bannerDriftDesktopPx: 48,
+    /** Phones: capped by rule 8. */
+    bannerDriftPhonePx: motionLimits.phoneParallaxMaxPx,
+  },
 } as const;

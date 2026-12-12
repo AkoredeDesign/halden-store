@@ -1,0 +1,139 @@
+/*
+ * Collection header banner. Text on the tint is --color-text only (umber fails
+ * on the stone and cork tints). Transform and opacity only.
+ */
+.banner {
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radius-panel);
+  background: var(--banner-tint);
+  color: var(--color-text);
+}
+
+.text {
+  display: grid;
+  align-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-6);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Separator between crumbs (decorative). */
+.crumbs li + li::before {
+  content: "/";
+  content: "/" / "";
+}
+
+.crumbLink,
+.crumbCurrent {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+}
+
+.crumbLink {
+  text-underline-offset: var(--space-1);
+}
+
+.crumbCurrent {
+  font-weight: var(--font-weight-medium);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.title:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Each word rises from below its own line: the mask clips it. */
+.wordMask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-block-end: var(--space-1);
+  margin-block-end: calc(var(--space-1) * -1);
+}
+
+.word {
+  display: inline-block;
+}
+
+.description {
+  max-inline-size: 34rem;
+}
+
+.count {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The image frame reserves its own box, so the drift never shifts layout. */
+.frame {
+  position: relative;
+  order: -1;
+  overflow: clip;
+  aspect-ratio: 2 / 1;
+}
+
+/* Taller than the frame by the drift, so moving it never shows an edge. */
+.drift {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(var(--banner-drift) * -1) 0;
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 768px) {
+  .banner {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    min-block-size: 20rem;
+  }
+
+  .text {
+    padding: var(--space-8) var(--space-10);
+  }
+
+  .title {
+    font-size: var(--font-size-4xl);
+  }
+
+  .frame {
+    order: 0;
+    aspect-ratio: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .title {
+    font-size: var(--font-size-display);
+  }
+}
