@@ -5,13 +5,15 @@
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { products } from "@/data";
+import { getProduct } from "@/data";
 import { findCollectionPage } from "@/data/collection-pages";
 import { collectionPageHandles } from "@/data/handles";
-import { toCardProduct } from "@/lib/card-product";
+import { euSizes } from "@/data/sizes";
+import { filterOptionsFor } from "@/lib/collection-filter";
+import { cataloguePriceRanges, toCollectionItem } from "@/lib/collection-items";
 import { getCollectionImage } from "@/lib/images";
+import { CollectionBrowser } from "@/components/collection/CollectionBrowser";
 import { CollectionHeader } from "@/components/collection/CollectionHeader";
-import { ProductCard } from "@/components/product/ProductCard";
 import styles from "./page.module.css";
 
 export function generateStaticParams() {
@@ -27,7 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/collections/[hand
 export default async function CollectionPage({ params }: PageProps<"/collections/[handle]">) {
   const page = findCollectionPage((await params).handle);
   if (!page) notFound();
-  const items = page.productHandles.map((handle) => toCardProduct(products.find((product) => product.handle === handle)!));
+  const items = page.productHandles.map((handle) => toCollectionItem(getProduct(handle)));
+  const options = filterOptionsFor(items, cataloguePriceRanges, euSizes);
 
   return (
     <div className={styles.page}>
@@ -39,13 +42,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
           tintToken={page.tintToken}
           image={getCollectionImage(page.handle)}
         />
-        <ul className={styles.grid}>
-          {items.map((product) => (
-            <li key={product.handle}>
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
+        <CollectionBrowser items={items} options={options} />
       </div>
     </div>
   );

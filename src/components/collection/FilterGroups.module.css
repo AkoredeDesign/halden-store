@@ -1,0 +1,99 @@
+/* Filter groups. Feedback: the pressed state changes colour at once; a small press (transform). */
+.groups {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.groups[data-layout="inline"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.group {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target-min);
+  min-inline-size: var(--tap-target-min);
+  padding-inline: var(--space-4);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-page);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.option:active {
+  transform: scale(0.96);
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-page);
+}
+
+.size {
+  padding-inline: var(--space-2);
+}
+
+/* Colour swatch: a dot before the name. */
+.swatch::before {
+  content: "";
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  border: var(--border-hairline) solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--swatch);
+}
+
+.swatch[aria-pressed="true"]::before {
+  border-color: var(--color-page);
+}
+
+.swatch[data-swatch="stone"] {
+  --swatch: var(--color-swatch-stone);
+}
+
+.swatch[data-swatch="sand"] {
+  --swatch: var(--color-swatch-sand);
+}
+
+.swatch[data-swatch="espresso"] {
+  --swatch: var(--color-swatch-espresso);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
+
+  .option:active {
+    transform: none;
+  }
+}

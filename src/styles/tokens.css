@@ -69,6 +69,9 @@
   --color-swatch-sand: var(--palette-sand);
   --color-swatch-espresso: var(--palette-espresso);
 
+  /* Behind the filter sheet (Phase 2): translucent espresso. */
+  --color-backdrop: rgb(42 32 26 / 0.4);
+
   --color-focus-ring: var(--palette-espresso);
   --color-focus-ring-on-dark: var(--palette-oatmeal);
 

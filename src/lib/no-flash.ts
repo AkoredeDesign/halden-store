@@ -11,3 +11,10 @@
 import { motionLimits } from "./motion";
 
 export const noFlashScript = `(function(){var d=document.documentElement;d.classList.add("js");setTimeout(function(){if(!window.__haldenMotionReady&&document.querySelector("[data-motion-reveal],[data-motion-hero]")){d.classList.remove("js")}},${motionLimits.revealFailsafeMs})})();`;
+
+/**
+ * Rendered inside <noscript> in the head: without JavaScript, every element
+ * marked data-js-only (filter and sort controls) is hidden, because it could
+ * not work. With JavaScript the browser ignores it, so nothing shifts.
+ */
+export const noScriptStyle = "<style>[data-js-only]{display:none!important}</style>";

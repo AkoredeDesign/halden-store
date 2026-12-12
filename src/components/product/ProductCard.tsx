@@ -17,6 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type PointerEvent } from "react";
 import type { CardProduct } from "@/lib/card-product";
+import type { ColourHandle } from "@/types";
 import { toggleFavourite, useIsFavourite } from "@/lib/favourites-store";
 import { motionMedia, motionScene } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reveal";
@@ -26,10 +27,25 @@ interface ProductCardProps {
   product: CardProduct;
   /** Image sizes hint for next/image. */
   sizes?: string;
+  /**
+   * Colour to show instead of the primary one (Phase 2: the active colour
+   * filter). When it changes, the card follows it; a dot tap still overrides.
+   */
+  preferredColour?: ColourHandle;
 }
 
-export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, (min-width: 768px) 40vw, 72vw" }: ProductCardProps) {
-  const [colour, setColour] = useState(product.primaryColour);
+export function ProductCard({
+  product,
+  sizes = "(min-width: 1024px) 25vw, (min-width: 768px) 40vw, 72vw",
+  preferredColour,
+}: ProductCardProps) {
+  const base =
+    preferredColour && product.colours.some((item) => item.handle === preferredColour)
+      ? preferredColour
+      : product.primaryColour;
+  // The tapped colour is kept per base colour: a new base (filter change) resets it, with no effect needed.
+  const [choice, setChoice] = useState({ base, colour: base });
+  const colour = choice.base === base ? choice.colour : base;
   const favourite = useIsFavourite(product.handle);
   const tiltRef = useRef<HTMLDivElement>(null);
   const active = product.colours.find((item) => item.handle === colour) ?? product.colours[0];
@@ -107,7 +123,7 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, (min-w
                 data-swatch={item.handle}
                 aria-pressed={item.handle === active.handle}
                 aria-label={item.name}
-                onClick={() => setColour(item.handle)}
+                onClick={() => setChoice({ base, colour: item.handle })}
               />
             ))}
           </div>

@@ -4,6 +4,7 @@
  */
 .card {
   position: relative;
+  container-type: inline-size;
   display: grid;
   gap: var(--space-3);
   border-radius: var(--radius-card);
@@ -137,6 +138,7 @@
 
 .meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -190,6 +192,19 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* Narrow cards (two columns on a phone): the tag moves to the bottom of the
+ * image so it never runs under the heart, and the name steps down a size. */
+@container (max-width: 220px) {
+  .tag {
+    inset-block: auto var(--space-2);
+    inset-inline-start: var(--space-2);
+  }
+
+  .name {
+    font-size: var(--font-size-md);
+  }
 }
 
 /* Lift: hover on pointer devices, press on touch. */

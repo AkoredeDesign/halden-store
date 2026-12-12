@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Footer } from "@/components/footer/Footer";
 import { Header } from "@/components/header/Header";
-import { noFlashScript } from "@/lib/no-flash";
+import { noFlashScript, noScriptStyle } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/tokens.css";
 import "./globals.css";
@@ -27,6 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
+        {/* Without JavaScript, controls that need it (filters, sort) are hidden rather than left dead. */}
+        <noscript dangerouslySetInnerHTML={{ __html: noScriptStyle }} />
       </head>
       <body>
         <a className="skip-link" href="#main">
