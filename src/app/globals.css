@@ -64,3 +64,74 @@ textarea {
   font: inherit;
   color: inherit;
 }
+
+/* ---------------------------------------------------------------------
+ * Focus: always visible for keyboard users
+ * ------------------------------------------------------------------- */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+[data-surface="dark"] :focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------------
+ * Skip link: hidden until focused
+ * ------------------------------------------------------------------- */
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: var(--z-skip-link);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-dark-bg);
+  color: var(--color-dark-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--space-6)));
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--color-focus-ring);
+}
+
+/* ---------------------------------------------------------------------
+ * Reveal states, set by src/lib/reveal.ts (see MOTION.md, structural layer).
+ * Without JavaScript no state is set, so all content stays visible.
+ * Transform and opacity only.
+ * ------------------------------------------------------------------- */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance, var(--space-6)), 0);
+}
+
+[data-reveal="visible"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-duration-slow) var(--motion-ease-out),
+    transform var(--motion-duration-slow) var(--motion-ease-out);
+  transition-delay: calc(var(--motion-stagger) * var(--reveal-index, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="pending"] {
+    transform: none;
+  }
+
+  [data-reveal="visible"] {
+    transition: opacity var(--motion-duration-reduced) var(--motion-ease-linear);
+    transition-delay: calc(var(--motion-stagger) * 0);
+  }
+}
