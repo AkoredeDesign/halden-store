@@ -42,6 +42,8 @@
   --color-tile-court: var(--palette-sand);
   --color-tile-loafer: var(--palette-stone);
   --color-tile-cork: var(--palette-cork);
+  /* Banner tint for /collections/all (Phase 2). */
+  --color-tile-all: var(--palette-sand);
 
   --color-dark-bg: var(--palette-espresso);
   --color-dark-text: var(--palette-oatmeal);

@@ -29,13 +29,13 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Temporary routes
 
-- `/collections/[handle]`, `/products/[handle]`, `/cart`, `/about`, `/size-guide` are "This page is being built" pages. The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
+- `/products/[handle]`, `/cart`, `/about`, `/size-guide` are "This page is being built" pages (the collection pages are real since Phase 2). The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
 
 ## Home page (Phase 1)
 
 - Every image on the home page is a placeholder: the hero shoe (`ashby-stone-hero`), the three collection tiles and the card images. Alt texts describe the intended photos (for example "Court collection: suede shoes on a warm surface").
 - The New arrivals row shows the products with the sample tags New or Back in stock, in catalogue order: Ashby, Merrow, Soren, Quay, Marlo, Tobin (6 cards). Changing a tag in `src/data/products.ts` changes the row.
-- "Shop all" in New arrivals links to `/collections/court` until a full catalogue page exists.
+- "Shop all" in New arrivals, the desktop nav, the phone menu and the footer links to `/collections/all` (Phase 2).
 - The newsletter form validates and thanks inline, but nothing is sent or stored. A real list needs a provider and a privacy notice.
 - Favourites are saved in the browser (`halden:favourites`) but there is no favourites page yet (Phase 6). The bag badge reads `halden:cart`, always 0 until Phase 4.
 - Copy written for Phase 1 (hero, section intros, promises, newsletter, "being built" pages) is first draft in the brief's voice.

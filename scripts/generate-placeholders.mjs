@@ -18,7 +18,12 @@ const colour = {
   page: t("--color-page"),
   surface: t("--color-surface"),
   shoe: { stone: t("--palette-stone"), sand: t("--palette-sand"), espresso: t("--palette-espresso") },
-  tile: { court: t("--color-tile-court"), loafer: t("--color-tile-loafer"), cork: t("--color-tile-cork") },
+  tile: {
+    court: t("--color-tile-court"),
+    loafer: t("--color-tile-loafer"),
+    cork: t("--color-tile-cork"),
+    all: t("--color-tile-all"),
+  },
 };
 
 const W = 800;
@@ -119,6 +124,19 @@ for (const collection of collections) {
     }),
   );
 }
+
+// The /collections/all banner (Phase 2): not in the brief's image batches; a real
+// public/collections/all.<ext> is optional.
+write(
+  "collection-all",
+  svg({
+    title: "Placeholder: all shoes",
+    background: colour.tile.all,
+    art: sideShoe(colour.shoe.sand, "translate(-40 0) scale(0.9)") + sideShoe(colour.shoe.espresso, "translate(120 60) scale(0.8)"),
+    label: "All shoes",
+    sublabel: "collection · placeholder",
+  }),
+);
 
 for (const material of MATERIALS) {
   write(

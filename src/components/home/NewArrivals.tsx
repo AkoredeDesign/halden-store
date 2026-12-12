@@ -95,7 +95,7 @@ export function NewArrivals({ products, title }: { products: readonly CardProduc
           <h2 id="new-arrivals-title" className={styles.title}>
             {title}
           </h2>
-          <Link href="/collections/court" className={styles.all}>
+          <Link href="/collections/all" className={styles.all}>
             Shop all
           </Link>
         </Reveal>

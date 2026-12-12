@@ -2,12 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { horizontalOverflow, mode, watchConsole, widths } from "./helpers";
 
-// Pages other than home (home has its own spec: tests/e2e/home.spec.ts).
+// Pages other than home and the collection pages (own specs: home.spec.ts, collections.spec.ts).
 const pages = [
   { path: "/404", name: "404", status: 404, heading: "Page not found" },
-  { path: "/collections/court", name: "collection-court", status: 200, heading: "This page is being built" },
-  { path: "/collections/loafer", name: "collection-loafer", status: 200, heading: "This page is being built" },
-  { path: "/collections/cork", name: "collection-cork", status: 200, heading: "This page is being built" },
   { path: "/products/ashby", name: "product-ashby", status: 200, heading: "This page is being built" },
   { path: "/cart", name: "cart", status: 200, heading: "This page is being built" },
   { path: "/about", name: "about", status: 200, heading: "This page is being built" },
@@ -55,13 +52,17 @@ test("temporary pages link back home and are noindex", async ({ page }) => {
   }
 });
 
-// With Cache Components the prerendered shell starts the response with 200,
-// then notFound() streams the 404 page with a noindex tag (Next 16 docs,
-// loading.md "Status codes"). So check the page, not the status code.
-test("unknown collection and product handles show the not-found page", async ({ page }) => {
-  for (const path of ["/collections/boots", "/products/halden"]) {
-    await page.goto(path);
+// Unknown handles are caught by src/proxy.ts before streaming starts, so the
+// status is a real 404 (Phase 2; with Cache Components a notFound() in the page
+// alone would answer 200).
+test("unknown collection and product handles return 404 with the not-found page", async ({ page }) => {
+  for (const path of ["/collections/boots", "/collections/Court", "/collections/court/extra", "/products/halden"]) {
+    const errors = watchConsole(page, 404);
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+    expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+    expect(errors).toEqual([]);
   }
 });
 
@@ -105,7 +106,7 @@ test.describe("production only", () => {
 
   test("screenshot of a temporary page at 390", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/collections/court", { waitUntil: "networkidle" });
+    await page.goto("/products/ashby", { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: "docs/screenshots/phase-1/temporary-route-390.png" });
   });

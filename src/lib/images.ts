@@ -9,7 +9,7 @@
  * avif, webp, png, jpg, jpeg.
  */
 import { availableImageFiles } from "@/data/generated/image-files";
-import type { CollectionHandle, ColourHandle, ImageView, ProductHandle } from "@/types";
+import type { CollectionPageHandle, ColourHandle, ImageView, ProductHandle } from "@/types";
 
 /** Every image is 4:5 portrait (image brief). Real files are 1600 px tall or more. */
 export const IMAGE_ASPECT = { width: 4, height: 5 } as const;
@@ -57,7 +57,7 @@ export function getProductImage(handle: ProductHandle, colour: ColourHandle, vie
   return resolve(`products/${name}`, name);
 }
 
-export function getCollectionImage(handle: CollectionHandle): ResolvedImage {
+export function getCollectionImage(handle: CollectionPageHandle): ResolvedImage {
   return resolve(`collections/${handle}`, `collection-${handle}`);
 }
 

@@ -46,8 +46,7 @@ Added in Phase 1 so no link on the site 404s. Each is a branded "This page is be
 
 | Route | File | Replaced in |
 | --- | --- | --- |
-| `/collections/[handle]` (court, loafer, cork; others 404) | `src/app/collections/[handle]/page.tsx` | Phase 2. Collections |
-| `/products/[handle]` (the 8 products; others 404) | `src/app/products/[handle]/page.tsx` | Phase 3. Product page |
+| `/products/[handle]` (the 8 products; others a real 404 from `src/proxy.ts` since Phase 2) | `src/app/products/[handle]/page.tsx` | Phase 3. Product page |
 | `/cart` | `src/app/cart/page.tsx` | Phase 4. Cart and checkout |
 | `/about` | `src/app/about/page.tsx` | Phase 6. Signature scenes (about and craft) |
 | `/size-guide` (also `#fit-notes` from the footer) | `src/app/size-guide/page.tsx` | Phase 6. Signature scenes (size guide) |
@@ -89,6 +88,8 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-12 (Phase 1 close-out): merged into `main` by fast-forward after lint, typecheck, check:tokens, check:images, build and the Playwright production suite (73 passed, 3 dev-only skipped). Rollback commit: 59ebd90 (Phase 0 close-out).
 
 - 2026-12-12 (Phase 2): fonts back to `display: "swap"` for both families, with `preload: true` and `adjustFontFallback: true` (size-matched fallback) set explicitly. The owner decided this after the Slow 4G test: `optional` showed Times New Roman and Arial on a slow first visit, while `swap` costs a layout shift of about 0.00008 on desktop only (0 on phones). Layout shift budget from now on: under 0.001 at 1440, exactly 0 at 390 and 320 (`clsLimit` in `tests/e2e/helpers.ts`). This replaces the rule "layout shift 0" for desktop only.
+- 2026-12-12 (Phase 2): real 404 status for unknown handles. With Cache Components, `dynamicParams = false` is not available and a `notFound()` in the page runs after the 200 shell has started (Next 16 docs, dynamicParams.md and loading.md "Status codes"). The documented fix is a Proxy check before streaming: `src/proxy.ts` matches only `/collections/:handle` and `/products/:handle`, looks the handle up in `src/data/handles.ts` and rewrites unknown ones to the not-found page with status 404. Product handles are covered too, since it is the same check. Trade-off: on Vercel the proxy runs as a function before those two route groups (a Set lookup, no data loaded).
+- 2026-12-12 (Phase 2): `/collections/all` lists every product in catalogue order ("All shoes", tint `--color-tile-all` = sand, placeholder `collection-all`). "Shop all" is the first link in the desktop nav and the phone menu, and the first link in the footer's Shop column; New arrivals' "Shop all" goes there too. Page titles use the form "Court | Halden" as the Phase 2 brief asks (older pages keep "Name · Halden" until their phase).
 
 ## Open items
 

@@ -17,6 +17,12 @@ export type CollectionHandle = "court" | "loafer" | "cork";
 /** Semantic tile tint token from src/styles/tokens.css. */
 export type TileTintToken = "--color-tile-court" | "--color-tile-loafer" | "--color-tile-cork";
 
+/** A collection page: the three collections plus "all" (every product). */
+export type CollectionPageHandle = CollectionHandle | "all";
+
+/** Banner tint for a collection page: a collection's tile tint, or the "all" tint. */
+export type CollectionPageTintToken = TileTintToken | "--color-tile-all";
+
 export interface Collection {
   id: string;
   handle: CollectionHandle;
@@ -26,6 +32,16 @@ export interface Collection {
   /** Product handles, in display order. */
   productHandles: readonly ProductHandle[];
   priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
+}
+
+/** What a /collections/<handle> page shows. The three collections satisfy it; so does "all". */
+export interface CollectionPage {
+  handle: CollectionPageHandle;
+  title: string;
+  description: string;
+  tintToken: CollectionPageTintToken;
+  /** Product handles, in display ("Featured") order. */
+  productHandles: readonly ProductHandle[];
 }
 
 export type ProductHandle = "ashby" | "calder" | "merrow" | "ellis" | "soren" | "quay" | "marlo" | "tobin";

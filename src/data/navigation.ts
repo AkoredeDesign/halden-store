@@ -1,10 +1,11 @@
-/** Site navigation. Collection and About pages are temporary routes until their phases (BUILD-PLAN.md). */
+/** Site navigation. The About page is a temporary route until its phase (BUILD-PLAN.md). */
 export interface NavLink {
   label: string;
   href: string;
 }
 
 export const primaryNav: readonly NavLink[] = [
+  { label: "Shop all", href: "/collections/all" },
   { label: "Court", href: "/collections/court" },
   { label: "Loafer", href: "/collections/loafer" },
   { label: "Cork", href: "/collections/cork" },
@@ -17,6 +18,7 @@ export const footerNav: readonly { title: string; links: readonly NavLink[] }[] 
   {
     title: "Shop",
     links: [
+      { label: "Shop all", href: "/collections/all" },
       { label: "Court", href: "/collections/court" },
       { label: "Loafer", href: "/collections/loafer" },
       { label: "Cork", href: "/collections/cork" },

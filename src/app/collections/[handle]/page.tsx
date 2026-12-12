@@ -1,29 +1,45 @@
-/** TEMPORARY ROUTE (replaced in Phase 2, BUILD-PLAN.md): the collection pages. */
+/**
+ * Collection pages: /collections/court, /loafer, /cork and /all (every product).
+ * All four are prerendered. Any other handle gets a real 404 status from
+ * src/proxy.ts; notFound() below is the backstop.
+ */
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComingSoon, comingSoonMetadata } from "@/components/coming-soon/ComingSoon";
-import { collections } from "@/data";
+import { products } from "@/data";
+import { findCollectionPage } from "@/data/collection-pages";
+import { collectionPageHandles } from "@/data/handles";
+import { toCardProduct } from "@/lib/card-product";
+import { ProductCard } from "@/components/product/ProductCard";
+import styles from "./page.module.css";
 
 export function generateStaticParams() {
-  return collections.map((collection) => ({ handle: collection.handle }));
+  return collectionPageHandles.map((handle) => ({ handle }));
 }
 
-function find(handle: string) {
-  return collections.find((collection) => collection.handle === handle);
-}
-
-export async function generateMetadata({ params }: PageProps<"/collections/[handle]">) {
-  const collection = find((await params).handle);
-  if (!collection) return {};
-  return comingSoonMetadata(`${collection.title} collection`, collection.description);
+export async function generateMetadata({ params }: PageProps<"/collections/[handle]">): Promise<Metadata> {
+  const page = findCollectionPage((await params).handle);
+  if (!page) return {};
+  return { title: `${page.title} | Halden`, description: page.description };
 }
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[handle]">) {
-  const collection = find((await params).handle);
-  if (!collection) notFound();
+  const page = findCollectionPage((await params).handle);
+  if (!page) notFound();
+  const items = page.productHandles.map((handle) => toCardProduct(products.find((product) => product.handle === handle)!));
+
   return (
-    <ComingSoon
-      name={`The ${collection.title} collection`}
-      detail={`${collection.description} The full collection page, with filters and sorting, is next.`}
-    />
+    <div className={styles.page}>
+      <div className="container">
+        <h1 className={styles.title}>{page.title}</h1>
+        <p>{page.description}</p>
+        <ul className={styles.grid}>
+          {items.map((product) => (
+            <li key={product.handle}>
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
