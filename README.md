@@ -32,7 +32,10 @@ npm run lint
 npm run typecheck
 npm run check:tokens   # no raw colours, durations or easings outside the token files; contrast rules
 npm run check:images   # which brief images exist (informational)
-npm run test:e2e       # Playwright + axe against the production build (uses installed Google Chrome)
+npm run build          # once; the tests reuse this build
+npm run test:smoke     # quick gate (under 3 minutes)
+npm run test:area -- collections   # one area while developing
+npm run test:full      # everything, once before a merge
 npm run test:e2e:dev   # Playwright against the dev server
 ```
 

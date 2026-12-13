@@ -4,16 +4,15 @@ import {
   clsLimit,
   clsSizes,
   horizontalOverflow,
-  mode,
   readCls,
   scrollThrough,
   startCls,
+  waitForAnimations,
   waitForHero,
   watchConsole,
   widths,
 } from "./helpers";
 
-const SHOTS = "docs/screenshots/phase-1";
 /** Must match --hero-peek in src/styles/tokens.css (8svh). */
 const PEEK_SHARE = 0.08;
 
@@ -26,7 +25,7 @@ async function axe(page: Page) {
 }
 
 test.describe("home page", () => {
-  test("loads with status 200 and no console errors, including a full scroll", async ({ page }) => {
+  test("loads with status 200 and no console errors, including a full scroll", { tag: "@smoke" }, async ({ page }) => {
     const errors = watchConsole(page);
     const response = await page.goto("/", { waitUntil: "networkidle" });
     expect(response?.status()).toBe(200);
@@ -36,7 +35,7 @@ test.describe("home page", () => {
   });
 
   for (const width of [390, 1440]) {
-    test(`axe finds 0 violations at ${width} (after every reveal)`, async ({ page }) => {
+    test(`axe finds 0 violations at ${width} (after every reveal)`, { tag: "@smoke" }, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/", { waitUntil: "networkidle" });
       await waitForHero(page);
@@ -51,12 +50,12 @@ test.describe("home page", () => {
     await waitForHero(page);
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
-    await page.waitForTimeout(500);
+    await waitForAnimations(page);
     expect(await axe(page)).toEqual([]);
   });
 
   for (const width of widths) {
-    test(`no horizontal overflow at ${width}, at load and while scrolling every section`, async ({ page }) => {
+    test(`no horizontal overflow at ${width}, at load and while scrolling every section`, { tag: width <= 390 ? "@smoke" : [] }, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/", { waitUntil: "networkidle" });
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
@@ -70,7 +69,7 @@ test.describe("home page", () => {
 
   for (const size of clsSizes) {
     const limit = clsLimit(size.width);
-    test(`layout shift ${limit.exact ? "is 0" : `is under ${limit.max}`} at ${size.width} (load and full scroll)`, async ({ page }) => {
+    test(`layout shift ${limit.exact ? "is 0" : `is under ${limit.max}`} at ${size.width} (load and full scroll)`, { tag: "@smoke" }, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto("/", { waitUntil: "networkidle" });
       await startCls(page);
@@ -79,7 +78,6 @@ test.describe("home page", () => {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForSelector("#hero-title[data-split]", { state: "attached", timeout: 15_000 });
       await waitForHero(page);
-      await page.waitForTimeout(300);
       await scrollThrough(page);
       const cls = await readCls(page);
       if (limit.exact) expect(cls).toBe(0);
@@ -167,13 +165,10 @@ test.describe("home page", () => {
     await page.mouse.wheel(0, 1200);
     await expect(header).toHaveAttribute("data-hidden", "true");
     await expect(header).toHaveAttribute("data-over-hero", "false");
-    await page.waitForTimeout(400);
-    const hidden = await header.boundingBox();
-    expect(hidden!.y + hidden!.height).toBeLessThanOrEqual(1);
+    await expect.poll(async () => { const box = (await header.boundingBox())!; return box.y + box.height; }).toBeLessThanOrEqual(1);
     await page.mouse.wheel(0, -300);
     await expect(header).toHaveAttribute("data-hidden", "false");
-    await page.waitForTimeout(400);
-    expect((await header.boundingBox())!.y).toBe(0);
+    await expect.poll(async () => (await header.boundingBox())!.y).toBe(0);
   });
 
   test("phone menu: focus trap, Escape, scroll lock, focus returns", async ({ page }) => {
@@ -260,10 +255,9 @@ test.describe("home page", () => {
     const before = await page.locator("#new-arrivals [aria-hidden] span").evaluate((el) => getComputedStyle(el).transform);
     await row.focus();
     await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(700);
-    expect(await row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    const after = await page.locator("#new-arrivals [aria-hidden] span").evaluate((el) => getComputedStyle(el).transform);
-    expect(after).not.toBe(before);
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    const bar = page.locator("#new-arrivals [aria-hidden] span");
+    await expect.poll(() => bar.evaluate((el) => getComputedStyle(el).transform)).not.toBe(before);
   });
 
   test("newsletter validates and thanks inline without any request", async ({ page }) => {
@@ -351,67 +345,4 @@ test.describe("home page, JavaScript disabled", () => {
     }
     await expect(page.locator("[data-hero-shoe]")).toHaveCSS("transform", "none");
   });
-});
-
-test.describe("production only: screenshots and videos", () => {
-  test.beforeEach(({}, testInfo) => {
-    test.skip(mode(testInfo) !== "start", "records the production build");
-  });
-
-  for (const size of [
-    { width: 390, height: 844 },
-    { width: 1440, height: 900 },
-  ]) {
-    test(`screenshots at ${size.width}`, async ({ page }) => {
-      await page.setViewportSize(size);
-      await page.goto("/", { waitUntil: "networkidle" });
-      await page.evaluate(() => document.fonts.ready);
-      await waitForHero(page);
-      await page.waitForTimeout(800);
-      await page.screenshot({ path: `${SHOTS}/hero-after-load-${size.width}.png` });
-
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(size.height * 0.45));
-      await page.waitForTimeout(600);
-      await page.screenshot({ path: `${SHOTS}/hero-mid-scroll-${size.width}.png` });
-
-      await scrollThrough(page);
-      for (const [name, selector] of [
-        ["bento", "section[aria-labelledby='collections-title']"],
-        ["new-arrivals", "#new-arrivals"],
-        ["footer", "footer"],
-      ] as const) {
-        await page.locator(selector).scrollIntoViewIfNeeded();
-        await page.waitForTimeout(500);
-        await page.locator(selector).screenshot({ path: `${SHOTS}/${name}-${size.width}.png` });
-      }
-
-      if (size.width < 768) {
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.getByRole("button", { name: "Menu", exact: true }).click();
-        await page.waitForTimeout(500);
-        await page.screenshot({ path: `${SHOTS}/menu-open-${size.width}.png` });
-      }
-    });
-
-    test(`video at ${size.width}x${size.height}: load sequence and a slow scroll to the footer`, async ({ browser }) => {
-      test.setTimeout(60_000);
-      const context = await browser.newContext({
-        viewport: size,
-        recordVideo: { dir: "test-results/videos", size },
-      });
-      const page = await context.newPage();
-      await page.goto("/", { waitUntil: "domcontentloaded" });
-      await page.waitForTimeout(2800);
-      const total = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-      const steps = 70;
-      for (let i = 1; i <= steps; i += 1) {
-        await page.evaluate((y) => window.scrollTo(0, y), Math.round((total * i) / steps));
-        await page.waitForTimeout(100);
-      }
-      await page.waitForTimeout(1000);
-      const video = page.video();
-      await context.close();
-      await video?.saveAs(`${SHOTS}/home-${size.width}x${size.height}.webm`);
-    });
-  }
 });

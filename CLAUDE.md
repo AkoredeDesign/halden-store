@@ -26,10 +26,16 @@ Companion docs: `DESIGN.md` (tokens, type, shape, components, voice), `MOTION.md
 | `npm run check:tokens` | Fails on raw colours, durations or easings outside the token files, raw palette use in components, motion drift between `tokens.css` and `motion.ts`, and contrast rule breaks. |
 | `npm run check:images` | Lists Batch 1 and Batch 2 images as present or missing. Informational, never fails. |
 | `npm run generate:placeholders` | Rewrites the SVG placeholders in `public/placeholders/`. |
-| `npm run test:e2e` | Playwright against `next start` (run `npm run build` first): axe, overflow, layout shift, console, reduced motion, no-JS, hero height, header, menu, robots, dev-route 404s, screenshots and videos (`docs/screenshots/phase-N/`). Videos need Playwright's ffmpeg once: `npx playwright install ffmpeg` (no browser download). |
-| `npm run test:e2e:dev` | Playwright against `next dev`: console errors, `/dev/fonts` screenshots. |
+| `npm run test:smoke` | Playwright `@smoke` tests on the existing production build (run `npm run build` first; target under 3 minutes): axe at 390 and 1440 and overflow at 320 and 390 on `/`, `/collections/all` and `/products/ashby`, layout shift on `/`, console errors, noindex header and robots.txt, `/dev/*` 404. |
+| `npm run test:area -- <area>` | Only the specs for one area: `home`, `collections`, `shell`, `data` (a file in `tests/e2e/`), a path, or a tag such as `@smoke`. |
+| `npm run test:full` | Every Playwright test in `tests/e2e/` (axe, overflow, layout shift, console, reduced motion, no-JS, filters, wipe, robots, 404s). Once before a merge. |
+| `npm run shots -- phase-N [--video]` | Opt-in screenshots: at most 6 (the pages in `tests/shots/shots.ts` at 390 and 1440) into `docs/screenshots/phase-N/`; videos only with `--video` (needs `npx playwright install ffmpeg` once). Refuses a phase already ticked in BUILD-PLAN.md. |
+| `npm run measure:cls -- [path ...]` | Layout shift under Slow 4G, cache off, 3 runs at 320, 390 and 1440 (starts and stops its own server). Only when the Fast workflow says so. |
+| `npm run measure:bundle -- [path ...]` | First Load JS per page, gzip as served (own server). Only when the Fast workflow says so. |
+| `npm run verify:prod -- [path[=Key text] ...]` | After a merge: HTTP checks on production (status, key text, noindex header and meta, links, robots.txt, `/dev/*` 404) plus one axe and overflow run on `/` and the pages given. |
+| `npm run test:e2e:dev` | Playwright against `next dev`: console errors, `/dev/*` pages render. |
 
-Run before every commit: `lint`, `typecheck`, `check:tokens`, `build`, then `test:e2e`.
+All test scripts serve the existing production build with one `next start` for the whole run, in parallel on about half the CPU cores. Run order per part and before a merge: see "Fast workflow".
 
 ## Token rules
 
@@ -75,7 +81,7 @@ Calm and exact. Short sentences, material and fit facts instead of hype. No supe
 
 1. One branch per phase (`phase-N/<name>`), never merged until the owner says "merge".
 2. Merge by fast-forward only. No force-push.
-3. After a merge, verify production from the command line against a copy saved before the merge, and name the rollback commit.
+3. After a merge, verify production against a copy saved before the merge (`npm run verify:prod`, see "Fast workflow"), and name the rollback commit.
 4. No new dependencies without a stated reason (GSAP is the planned exception, after its licence check).
 5. No local Lighthouse. PageSpeed Insights on production only.
 6. axe finds 0 violations.
@@ -83,6 +89,34 @@ Calm and exact. Short sentences, material and fit facts instead of hype. No supe
 8. Layout shift 0.
 9. Stop every server or browser you started and confirm no process is left.
 10. Reports list what was chosen differently and what could not be verified.
+
+## Fast workflow
+
+Goal: a phase's checks take less than half the time they used to, with every real safety check kept.
+
+Tests
+- While developing, run only the tests for the area changed: `npm run test:area -- <area>` (the owner or the prompt names the area).
+- Run `lint`, `typecheck` and `build` once per part, not repeatedly. `check:tokens` once per part when CSS or motion changed. Tests always reuse that one build.
+- `npm run test:smoke` is the quick gate (under 3 minutes) after a part.
+- `npm run test:full` runs ONCE, before a merge. Never twice, never per part.
+- Flaky test: rerun that single test up to twice and report it. Fix the cause only if it reproduces.
+- Screenshots and videos are never part of a test run. `npm run shots -- phase-N` only when asked: at most 6 key screenshots at 390 and 1440 into that phase's own folder, no video unless the prompt asks (`--video`). Earlier phases' folders are never overwritten.
+- New tests use condition waits (`expect`, `expect.poll`, `waitForAnimations`, `waitForReveals`, `nextFrames` in `tests/e2e/helpers.ts`), not fixed sleeps. Fixed waits stay only for measurement windows, sampling, or checks that nothing happens.
+- Tag new tests that belong in the quick gate with `{ tag: "@smoke" }`.
+
+Measurements
+- Layout shift under network throttling (`npm run measure:cls`, 3 runs per size): only when a change touches fonts, the hero, the header or layout components.
+- Bundle size (`npm run measure:bundle`): only when a dependency or a large component is added.
+- Do not re-measure otherwise. Never run a measurement that is not asked for or listed here.
+
+After a merge
+- Verify with `npm run verify:prod -- <pages the phase changed, with key text>`: command-line requests (status codes, headers, key text, link checks) plus ONE axe and overflow run on `/` and those pages. Not the full suite on production. Save the pre-merge copy and name the rollback commit as before.
+
+Docs
+- After a phase, update BUILD-PLAN.md (tick, decisions log, temporary routes). Update MOTION.md, DESIGN.md or PLACEHOLDERS.md only when their content actually changed.
+
+Reports
+- Short: commit hashes, one line per part, checks as pass or fail, decisions made differently, what could not be verified. No long tables unless a number matters. Do not restate the prompt.
 
 ## Where things live
 
@@ -95,7 +129,7 @@ Calm and exact. Short sentences, material and fit facts instead of hype. No supe
 - `src/lib/storage.ts`, `cart-store.ts`, `favourites-store.ts`: localStorage stores with in-memory fallback.
 - `src/components/`: `header/`, `footer/`, `home/`, `product/ProductCard`, `ui/PillLink`, `coming-soon/` (temporary routes, listed in BUILD-PLAN.md).
 - `src/app/dev/*/page.dev.tsx`: development-only pages (enabled by `pageExtensions` under `next dev` only).
-- `tests/e2e/`: Playwright specs. `docs/screenshots/`: review screenshots per phase.
+- `tests/e2e/`: Playwright specs (`@smoke` tags mark the quick gate); `tests/shots/`: opt-in screenshots (`npm run shots`); `tests/verify/`: the post-merge browser check. `scripts/`: test-area, shots, measure-cls, measure-bundle, verify-production (`scripts/lib/prod-server.mjs` starts and stops their server). `docs/screenshots/`: review screenshots per phase.
 
 ## Never do
 

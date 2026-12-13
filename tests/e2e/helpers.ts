@@ -24,9 +24,44 @@ export async function waitForHero(page: Page) {
   await page.waitForSelector("[data-hero-ready]", { state: "attached" });
 }
 
+/** Resolves after two animation frames (scroll handlers and observers have run). */
+export function nextFrames(page: Page) {
+  return page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+}
+
+/**
+ * Waits until no finite CSS animation or transition is running (ambient loops
+ * such as the marquee are infinite and ignored). Times out quietly.
+ */
+export async function waitForAnimations(page: Page, timeout = 3000) {
+  await page
+    .waitForFunction(
+      () =>
+        document
+          .getAnimations()
+          .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+      undefined,
+      { timeout },
+    )
+    .catch(() => undefined);
+}
+
+/**
+ * Waits until every once-only reveal target has played (data-motion-done) and
+ * CSS transitions have ended. Times out quietly (pages with no targets, or
+ * targets that stay below the fold).
+ */
+export async function waitForReveals(page: Page, timeout = 4000) {
+  await page
+    .waitForFunction(() => !document.querySelector("[data-motion-reveal]:not([data-motion-done])"), undefined, { timeout })
+    .catch(() => undefined);
+  await waitForAnimations(page);
+}
+
 /**
  * Scrolls through the whole page in steps so every once-only reveal fires,
- * calling `atEachStep` after each step, then returns to the top.
+ * calling `atEachStep` after each step, waits for the reveals to finish,
+ * then returns to the top. Condition waits, no fixed sleeps.
  */
 export async function scrollThrough(page: Page, atEachStep?: () => Promise<void>) {
   const { height, total } = await page.evaluate(() => ({
@@ -35,13 +70,13 @@ export async function scrollThrough(page: Page, atEachStep?: () => Promise<void>
   }));
   for (let y = 0; y <= total; y += Math.round(height / 2)) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
-    await page.waitForTimeout(120);
+    await nextFrames(page);
     if (atEachStep) await atEachStep();
   }
-  // Let the last reveals finish (600 ms slow token plus stagger).
-  await page.waitForTimeout(900);
+  await waitForReveals(page);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  await nextFrames(page);
+  await waitForAnimations(page);
 }
 
 /** Horizontal overflow of the document, in px (0 means none). */

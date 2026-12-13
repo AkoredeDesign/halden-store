@@ -7,16 +7,15 @@ import {
   clsLimit,
   clsSizes,
   horizontalOverflow,
-  mode,
   readCls,
   readShifts,
   scrollThrough,
   startCls,
+  waitForAnimations,
   watchConsole,
   widths,
 } from "./helpers";
 
-const SHOTS = "docs/screenshots/phase-2";
 const MOTION_SELECTOR = "[data-motion-reveal], [data-motion-layer]";
 
 /** Every collection page and the products it lists, in Featured order, from the typed data. */
@@ -65,7 +64,7 @@ async function axe(page: Page) {
 
 test.describe("collection pages", () => {
   for (const target of pages) {
-    test(`/collections/${target.handle}: 200, metadata, noindex, every product, no console errors`, async ({ page }) => {
+    test(`/collections/${target.handle}: 200, metadata, noindex, every product, no console errors`, { tag: target.handle === "all" ? "@smoke" : [] }, async ({ page }) => {
       const errors = watchConsole(page);
       const response = await page.goto(`/collections/${target.handle}`, { waitUntil: "networkidle" });
       expect(response?.status()).toBe(200);
@@ -357,7 +356,7 @@ test.describe("filter sheet (phones)", () => {
 test.describe("accessibility and layout", () => {
   for (const handle of ["court", "all"]) {
     for (const width of [390, 1440]) {
-      test(`axe finds 0 violations on /collections/${handle} at ${width} (after every reveal)`, async ({ page }) => {
+      test(`axe finds 0 violations on /collections/${handle} at ${width} (after every reveal)`, { tag: handle === "all" ? "@smoke" : [] }, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/collections/${handle}`, { waitUntil: "networkidle" });
         await scrollThrough(page);
@@ -370,20 +369,22 @@ test.describe("accessibility and layout", () => {
       await page.goto(`/collections/${handle}`, { waitUntil: "networkidle" });
       await page.getByRole("button", { name: /^Filter/ }).click();
       await page.getByRole("dialog", { name: "Filter" }).getByRole("button", { name: "Sand", exact: true }).click();
-      await page.waitForTimeout(500);
+      await waitForAnimations(page);
       expect(await axe(page)).toEqual([]);
     });
 
     test(`axe finds 0 violations on /collections/${handle} with chips and the empty state`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(`/collections/${handle}?colour=stone&price=under-120`, { waitUntil: "networkidle" });
-      await page.waitForTimeout(400);
+      // The URL state is applied: the chips show (on Court the empty state too).
+      await expect(page.getByRole("list", { name: "Active filters" })).toBeVisible();
+      await waitForAnimations(page);
       expect(await axe(page)).toEqual([]);
     });
   }
 
   for (const width of widths) {
-    test(`no horizontal overflow at ${width}: load, scroll, and right after filtering`, async ({ page }) => {
+    test(`no horizontal overflow at ${width}: load, scroll, and right after filtering`, { tag: width <= 390 ? "@smoke" : [] }, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/collections/all", { waitUntil: "networkidle" });
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
@@ -602,8 +603,7 @@ test.describe("page-change wipe", () => {
       if (r.url().includes("/collections/loafer")) prefetched.push(r.url());
     });
     await page.goto("/collections/court", { waitUntil: "networkidle" });
-    await page.waitForTimeout(500);
-    expect(prefetched.length).toBeGreaterThan(0);
+    await expect.poll(() => prefetched.length).toBeGreaterThan(0);
   });
 });
 
@@ -651,88 +651,4 @@ test.describe("collection pages, JavaScript disabled", () => {
       await expect(countLine(page)).toHaveText(shoes(target.products.length));
     }
   });
-});
-
-test.describe("production only: phase 2 screenshots and videos", () => {
-  test.beforeEach(({}, testInfo) => {
-    test.skip(mode(testInfo) !== "start", "records the production build");
-  });
-
-  for (const size of [
-    { width: 390, height: 844 },
-    { width: 1440, height: 900 },
-  ]) {
-    test(`screenshots at ${size.width}`, async ({ page }) => {
-      await page.setViewportSize(size);
-      await page.goto("/collections/court", { waitUntil: "networkidle" });
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(1000);
-      await page.screenshot({ path: `${SHOTS}/collection-header-${size.width}.png` });
-
-      await page.goto("/collections/all", { waitUntil: "networkidle" });
-      await page.waitForTimeout(1000);
-      const grid = page.locator("[data-collection-grid]");
-      await page.evaluate((y) => window.scrollTo(0, y), await grid.evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 120));
-      await page.waitForTimeout(260);
-      await page.screenshot({ path: `${SHOTS}/grid-mid-reveal-${size.width}.png` });
-      await page.waitForTimeout(1200);
-      await page.screenshot({ path: `${SHOTS}/grid-revealed-${size.width}.png` });
-
-      await page.evaluate(() => window.scrollTo(0, 0));
-      if (size.width < 1024) {
-        await page.getByRole("button", { name: /^Filter/ }).click();
-        await page.getByRole("dialog", { name: "Filter" }).getByRole("button", { name: "Espresso", exact: true }).click();
-        await page.waitForTimeout(500);
-        await page.screenshot({ path: `${SHOTS}/filter-sheet-open-${size.width}.png` });
-        await page.getByRole("button", { name: /^Show / }).click();
-      } else {
-        await inlineOption(page, "Colour", "Espresso").click();
-      }
-      await page.waitForTimeout(900);
-      await page.getByRole("list", { name: "Active filters" }).scrollIntoViewIfNeeded();
-      await page.evaluate(() => window.scrollBy(0, -160));
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: `${SHOTS}/active-filter-chips-${size.width}.png` });
-
-      await page.goto("/collections/court?colour=stone&price=under-120", { waitUntil: "networkidle" });
-      await page.waitForTimeout(900);
-      await page.getByText("No shoes match these filters.").scrollIntoViewIfNeeded();
-      await page.screenshot({ path: `${SHOTS}/empty-state-${size.width}.png` });
-    });
-
-    test(`video at ${size.width}x${size.height}: load, scroll, filter, sort, navigate with the wipe`, async ({ browser }) => {
-      test.setTimeout(60_000);
-      const context = await browser.newContext({ viewport: size, recordVideo: { dir: "test-results/videos", size } });
-      const page = await context.newPage();
-      await page.goto("/collections/all", { waitUntil: "domcontentloaded" });
-      await page.waitForTimeout(1600);
-      const total = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-      for (let i = 1; i <= 20; i += 1) {
-        await page.evaluate((y) => window.scrollTo(0, y), Math.round((total * 0.6 * i) / 20));
-        await page.waitForTimeout(90);
-      }
-      await page.waitForTimeout(500);
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-      await page.waitForTimeout(900);
-      if (size.width < 1024) {
-        await page.getByRole("button", { name: /^Filter/ }).click();
-        await page.waitForTimeout(600);
-        await page.getByRole("dialog", { name: "Filter" }).getByRole("button", { name: "Espresso", exact: true }).click();
-        await page.waitForTimeout(500);
-        await page.getByRole("button", { name: /^Show / }).click();
-      } else {
-        await inlineOption(page, "Colour", "Espresso").click();
-      }
-      await page.waitForTimeout(1200);
-      await page.getByLabel("Sort by").selectOption("price-asc");
-      await page.waitForTimeout(1200);
-      await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Home" }).click();
-      await page.waitForTimeout(1600);
-      await page.goBack();
-      await page.waitForTimeout(1000);
-      const video = page.video();
-      await context.close();
-      await video?.saveAs(`${SHOTS}/collections-${size.width}x${size.height}.webm`);
-    });
-  }
 });

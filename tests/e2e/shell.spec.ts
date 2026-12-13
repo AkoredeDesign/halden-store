@@ -13,7 +13,7 @@ const pages = [
 
 for (const target of pages) {
   test.describe(`${target.name} (${target.path})`, () => {
-    test("loads with the expected status and no console errors", async ({ page }) => {
+    test("loads with the expected status and no console errors", { tag: target.path === "/products/ashby" ? "@smoke" : [] }, async ({ page }) => {
       const errors = watchConsole(page, target.status);
       const response = await page.goto(target.path, { waitUntil: "networkidle" });
       expect(response?.status()).toBe(target.status);
@@ -22,7 +22,7 @@ for (const target of pages) {
     });
 
     for (const width of [390, 1440]) {
-      test(`axe finds 0 violations at ${width}`, async ({ page }) => {
+      test(`axe finds 0 violations at ${width}`, { tag: target.path === "/products/ashby" ? "@smoke" : [] }, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(target.path, { waitUntil: "networkidle" });
         const results = await new AxeBuilder({ page }).analyze();
@@ -35,7 +35,7 @@ for (const target of pages) {
 
 for (const target of pages.slice(0, 2)) {
   for (const width of widths) {
-    test(`${target.name}: no horizontal overflow at ${width}`, async ({ page }) => {
+    test(`${target.name}: no horizontal overflow at ${width}`, { tag: target.path === "/products/ashby" && width <= 390 ? "@smoke" : [] }, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(target.path, { waitUntil: "networkidle" });
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
@@ -80,7 +80,7 @@ test.describe("production only", () => {
     test.skip(mode(testInfo) !== "start", "checks the production server");
   });
 
-  test("robots meta and X-Robots-Tag header on /", async ({ page }) => {
+  test("robots meta and X-Robots-Tag header on /", { tag: "@smoke" }, async ({ page }) => {
     const response = await page.goto("/");
     expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
     const robots = await page.locator('meta[name="robots"]').getAttribute("content");
@@ -88,7 +88,7 @@ test.describe("production only", () => {
     expect(robots).toContain("nofollow");
   });
 
-  test("robots.txt has no Disallow", async ({ request }) => {
+  test("robots.txt has no Disallow", { tag: "@smoke" }, async ({ request }) => {
     const response = await request.get("/robots.txt");
     expect(response.status()).toBe(200);
     const body = await response.text();
@@ -98,16 +98,9 @@ test.describe("production only", () => {
   });
 
   for (const path of ["/dev/tokens", "/dev/fonts"]) {
-    test(`${path} is a 404`, async ({ request }) => {
+    test(`${path} is a 404`, { tag: "@smoke" }, async ({ request }) => {
       const response = await request.get(path);
       expect(response.status()).toBe(404);
     });
   }
-
-  test("screenshot of a temporary page at 390", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/products/ashby", { waitUntil: "networkidle" });
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: "docs/screenshots/phase-1/temporary-route-390.png" });
-  });
 });

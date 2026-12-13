@@ -104,6 +104,8 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-12 (Phase 2 close-out): grid rows no longer stretch while the grid holds its previous height after a filter change (`align-content: start`). Stretched rows moved the cards up on release, a layout shift whenever the release timer fired after the 500 ms input window (flaky test, 1 in 15 runs).
 - 2026-12-12 (Phase 2 close-out): merged into `main` by fast-forward after lint, typecheck, check:tokens, check:images and build, and two full Playwright production runs (133 passed and 3 dev-only skipped in each, none failed). Rollback commit: 82ceb12 (Phase 1 close-out).
 
+- 2026-12-12 (workflow): fast workflow (CLAUDE.md, "Fast workflow"). Tests tagged and run in layers: `test:smoke` (22 `@smoke` tests), `test:area -- <area>`, `test:full` (once before a merge); Playwright fully parallel on half the CPU cores (2 of 4 here), one build and one server per run; fixed sleeps replaced by condition waits where one works. Screenshots and videos moved out of the test runs into opt-in `npm run shots -- phase-N` (at most 6, own phase folder, video only with `--video`). Throttled layout shift (`measure:cls`, 3 runs per size) and bundle size (`measure:bundle`) only when the rules say so; post-merge check is `verify:prod` (HTTP checks plus one axe and overflow run), not the full suite on production. Times on this machine: smoke checks 106 s serial before, 60 s now (64 s wall with the server start); full suite 7.6 to 9.8 min before, 3.8 min now (no screenshots or videos in it).
+
 ## Open items
 
 Seeded from the brief's "Open" table.
