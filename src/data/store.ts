@@ -5,6 +5,21 @@ import type { Money } from "@/types";
 /** Orders at or above this subtotal ship free. */
 export const FREE_SHIPPING_THRESHOLD: Money = { amount: "200.00", currencyCode: "USD" };
 
+/**
+ * Sample shipping rates (concept store, nothing ships). Standard is free at or
+ * above FREE_SHIPPING_THRESHOLD, otherwise this flat rate; Express is always
+ * its own rate.
+ */
+export const STANDARD_SHIPPING_RATE: Money = { amount: "12.00", currencyCode: "USD" };
+export const EXPRESS_SHIPPING_RATE: Money = { amount: "25.00", currencyCode: "USD" };
+
+/** Taxes are never calculated. Said once on the cart, the drawer and the checkout summary. */
+export const TAX_NOTE = "Taxes are not calculated in this concept store.";
+
+/** Shown on every checkout step, with CONCEPT_NOTICE. */
+export const CHECKOUT_NOTE =
+  "This is a concept store. No payment is taken and no order is placed. Please do not enter real personal details.";
+
 /** Return window, in days. */
 export const RETURN_WINDOW_DAYS = 30;
 

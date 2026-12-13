@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { CartProvider } from "@/components/cart/CartProvider";
 import { Footer } from "@/components/footer/Footer";
+import { buildCartCatalogue } from "@/lib/cart-catalogue";
 import { Header } from "@/components/header/Header";
 import { PageWipe } from "@/components/transition/PageWipe";
 import { noFlashScript, noScriptStyle } from "@/lib/no-flash";
@@ -32,15 +34,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <noscript dangerouslySetInnerHTML={{ __html: noScriptStyle }} />
       </head>
       <body>
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
-        <Header />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <Footer />
-        <PageWipe />
+        <CartProvider catalogue={buildCartCatalogue()}>
+          <a className="skip-link" href="#main">
+            Skip to content
+          </a>
+          <Header />
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+          <PageWipe />
+        </CartProvider>
       </body>
     </html>
   );
