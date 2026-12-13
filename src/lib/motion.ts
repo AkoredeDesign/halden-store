@@ -39,6 +39,7 @@ export const motionTokens = {
   "--motion-ease-linear": "linear",
   "--motion-distance-lift": "6px",
   "--motion-distance-rise": "24px",
+  "--motion-distance-slide": "48px",
 } as const;
 
 export type MotionTokenName = keyof typeof motionTokens;

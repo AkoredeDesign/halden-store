@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { getProduct } from "@/data/products";
 import { isProductHandle, productHandles } from "@/data/handles";
 import { toProductView } from "@/lib/product-view";
+import { ProductView } from "@/components/product-page/ProductView";
 
 export function generateStaticParams() {
   return productHandles.map((handle) => ({ handle }));
@@ -27,12 +28,5 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
   const product = find((await params).handle);
   if (!product) notFound();
-  const view = toProductView(product);
-  return (
-    <div className="container">
-      <h1>{view.title}</h1>
-      <p>{view.price}</p>
-      <p>{view.description}</p>
-    </div>
-  );
+  return <ProductView view={toProductView(product)} />;
 }

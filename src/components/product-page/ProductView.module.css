@@ -1,0 +1,198 @@
+/*
+ * Product page layout. Transform and opacity only (the accordion height is the
+ * one documented exception, in Accordions.module.css).
+ */
+.page {
+  /* The gallery slides in from the left: never a sideways scroll. */
+  overflow-x: clip;
+  padding-block: calc(var(--header-height) + var(--space-2)) var(--space-16);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "gallery"
+    "buy"
+    "info";
+  gap: var(--space-6);
+}
+
+.gallery {
+  grid-area: gallery;
+  min-inline-size: 0;
+}
+
+.stillImage {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.buy {
+  grid-area: buy;
+  min-inline-size: 0;
+}
+
+.buyInner {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.buyInner > * {
+  justify-self: stretch;
+}
+
+.info {
+  grid-area: info;
+  min-inline-size: 0;
+}
+
+/* Breadcrumb: same pattern as the collection header. */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.crumbs li + li::before {
+  content: "/";
+  content: "/" / "";
+  color: var(--color-text-muted);
+}
+
+.crumbLink,
+.crumbCurrent {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+}
+
+.crumbLink {
+  text-underline-offset: var(--space-1);
+}
+
+/* Fixed minimum widths, wider than the words, so the crumbs after them never
+ * move when the web font swaps in (layout shift 0 on phones). */
+.crumbHome {
+  min-inline-size: var(--tap-target-min);
+}
+
+.crumbCollection {
+  min-inline-size: calc(var(--tap-target-min) + var(--space-3));
+}
+
+.crumbCurrent {
+  font-weight: var(--font-weight-medium);
+}
+
+.collectionPill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-4);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  text-decoration: none;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.collectionPill:active {
+  transform: scale(0.97);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+}
+
+.price {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.material {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "gallery buy"
+      "info buy";
+    column-gap: var(--space-12);
+    row-gap: var(--space-10);
+  }
+
+  .title {
+    font-size: var(--font-size-4xl);
+  }
+}
+
+/* The buy panel stays in view beside the gallery, when the screen is tall
+ * enough to show all of it. */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .buyInner {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-4));
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Load motion (structural): the gallery slides in, the title, price and
+ * material rise with the stagger token. Script and no reduced motion only.
+ * ------------------------------------------------------------------- */
+@keyframes gallery-in {
+  from {
+    transform: translate3d(calc(var(--motion-distance-slide) * -1), 0, 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-distance-rise), 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .gallery {
+    animation: gallery-in var(--motion-duration-slow) var(--motion-ease-out) backwards;
+  }
+
+  :global(.js) .rise {
+    animation: rise var(--motion-duration-slow) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--motion-stagger) * var(--rise-index, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collectionPill {
+    transition: none;
+  }
+
+  .collectionPill:active {
+    transform: none;
+  }
+}

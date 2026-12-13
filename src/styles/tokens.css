@@ -190,4 +190,5 @@
   --motion-ease-linear: linear;
   --motion-distance-lift: 6px;
   --motion-distance-rise: 24px;
+  --motion-distance-slide: 48px;
 }
