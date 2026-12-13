@@ -104,9 +104,15 @@ export interface Product {
   description: string;
   /** Build facts from the brief's catalogue table. */
   materials: readonly string[];
+  /** Short construction facts for the Details list, taken from the build text. */
+  details: readonly string[];
   /** Materials and care paragraph. */
   care: string;
+  /** The care line for this product's sole, panel or footbed (the shared suede guide is in src/data/care.ts). */
+  careNote: string | null;
   fitNote: string;
+  /** The fit note on a three-point scale (see FitValue). */
+  fit: FitValue;
   tags: readonly ProductTag[];
   options: readonly [ProductOption, ProductOption];
   colours: readonly { name: ColourName; handle: ColourHandle }[];
@@ -115,6 +121,12 @@ export interface Product {
   /** The one "complete the look" pairing, from another collection. */
   completeTheLook: ProductHandle;
 }
+
+/**
+ * Fit on a three-point scale, matching the fit note: -1 runs small or narrow
+ * (size up), 0 true to size, 1 runs large (size down).
+ */
+export type FitValue = -1 | 0 | 1;
 
 export interface SizeConversion {
   eu: EuSize;

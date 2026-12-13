@@ -3,6 +3,7 @@ import type {
   ColourHandle,
   ColourName,
   EuSize,
+  FitValue,
   Money,
   Product,
   ProductHandle,
@@ -38,8 +39,13 @@ interface ProductSeed {
   tagline: string;
   description: string;
   materials: readonly string[];
-  care: string;
+  /** Short construction facts, from the brief's build text (no new claims). */
+  details: readonly string[];
+  /** Care for this product's sole, panel or footbed, after the shared suede care. */
+  careNote: string | null;
   fitNote: string;
+  /** The fit note on the three-point scale: -1 runs small or narrow, 0 true to size, 1 runs large. */
+  fit: FitValue;
   tags: readonly ProductTag[];
   completeTheLook: ProductHandle;
   /** Sample stock: sizes not for sale, per colour (omitted colours: all sizes for sale). */
@@ -56,8 +62,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Suede upper on a gum rubber cupsole.",
     description: "A low court shoe in soft suede on a gum rubber cupsole. A cream leather tab finishes the heel.",
     materials: ["Suede upper", "Gum rubber cupsole", "Cream leather heel tab"],
-    care: `${SUEDE_CARE} Wipe the gum sole with a damp cloth.`,
+    details: ["Low court shoe", "Gum rubber cupsole", "Cream leather tab at the heel"],
+    careNote: "Wipe the gum sole with a damp cloth.",
     fitNote: "True to size.",
+    fit: 0,
     tags: ["New"],
     completeTheLook: "ellis",
     soldOut: { Stone: ["46"], Sand: ["46"], Espresso: ["46"] },
@@ -71,8 +79,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Suede upper on a white rubber cupsole.",
     description: "A clean court shoe in suede with tonal stitching, set on a white rubber cupsole.",
     materials: ["Suede upper", "White rubber cupsole", "Tonal stitching"],
-    care: `${SUEDE_CARE} Clean the white sole with a damp cloth and mild soap.`,
+    details: ["Clean court shoe", "Tonal stitching", "White rubber cupsole"],
+    careNote: "Clean the white sole with a damp cloth and mild soap.",
     fitNote: "True to size.",
+    fit: 0,
     tags: [],
     completeTheLook: "marlo",
     soldOut: { Sand: ["40"], Espresso: ["40"] },
@@ -86,8 +96,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Suede with a cream leather side panel.",
     description: "A court shoe in suede with a cream leather panel along the side, on a gum sole.",
     materials: ["Suede upper", "Cream leather side panel", "Gum sole"],
-    care: `${SUEDE_CARE} Wipe the leather panel with a soft, dry cloth.`,
+    details: ["Court shoe", "Cream leather panel along the side", "Gum sole"],
+    careNote: "Wipe the leather panel with a soft, dry cloth.",
     fitNote: "Size up if between sizes.",
+    fit: -1,
     tags: ["Back in stock"],
     completeTheLook: "quay",
     soldOut: { Stone: ["45"] },
@@ -101,8 +113,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Suede penny loafer with a leather lining.",
     description: "A penny loafer in suede, lined in leather, on a light chunky sole.",
     materials: ["Suede upper", "Leather lining", "Light chunky sole"],
-    care: SUEDE_CARE,
+    details: ["Penny loafer", "Leather lining", "Light chunky sole"],
+    careNote: null,
     fitNote: "True to size.",
+    fit: 0,
     tags: ["Bestseller"],
     completeTheLook: "merrow",
     soldOut: { Sand: ["41", "46"], Espresso: ["46"] },
@@ -116,8 +130,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Unlined suede moc on a flexible sole.",
     description: "An unlined moc loafer in suede, with a soft leather footbed and a flexible sole.",
     materials: ["Unlined suede upper", "Soft leather footbed", "Flexible sole"],
-    care: SUEDE_CARE,
+    details: ["Unlined moc loafer", "Soft leather footbed", "Flexible sole"],
+    careNote: null,
     fitNote: "Runs slightly large, size down if between sizes.",
+    fit: 1,
     tags: ["New"],
     completeTheLook: "tobin",
     soldOut: { Espresso: ["42"] },
@@ -131,8 +147,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Suede loafer on a thick white platform sole.",
     description: "A suede loafer set on a thick white platform sole.",
     materials: ["Suede upper", "Thick white platform sole"],
-    care: `${SUEDE_CARE} Clean the white sole with a damp cloth and mild soap.`,
+    details: ["Loafer", "Thick white platform sole"],
+    careNote: "Clean the white sole with a damp cloth and mild soap.",
     fitNote: "True to size.",
+    fit: 0,
     tags: ["New"],
     completeTheLook: "calder",
     soldOut: { Stone: ["40", "44"], Espresso: ["40"] },
@@ -146,8 +164,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Two-strap suede sandal on a moulded cork footbed.",
     description: "A two-strap sandal in suede, with brass buckles and a moulded cork footbed.",
     materials: ["Suede straps", "Brass buckles", "Moulded cork footbed"],
-    care: `${SUEDE_CARE} Keep the cork footbed dry and wipe it with a slightly damp cloth.`,
+    details: ["Two-strap sandal", "Brass buckles", "Moulded cork footbed"],
+    careNote: "Keep the cork footbed dry and wipe it with a slightly damp cloth.",
     fitNote: "Runs narrow, size up for wide feet.",
+    fit: -1,
     tags: ["New"],
     completeTheLook: "ashby",
     soldOut: { Espresso: ["43"] },
@@ -161,8 +181,10 @@ const seeds: readonly ProductSeed[] = [
     tagline: "Suede buckle clog on a cork footbed.",
     description: "A buckle clog in suede, on a cork footbed with a dark rubber outsole.",
     materials: ["Suede upper with buckle", "Cork footbed", "Dark rubber outsole"],
-    care: `${SUEDE_CARE} Keep the cork footbed dry and wipe it with a slightly damp cloth.`,
+    details: ["Buckle clog", "Cork footbed", "Dark rubber outsole"],
+    careNote: "Keep the cork footbed dry and wipe it with a slightly damp cloth.",
     fitNote: "True to size.",
+    fit: 0,
     tags: ["New"],
     completeTheLook: "soren",
     soldOut: { Sand: ["46"], Stone: ["45"] },
@@ -215,8 +237,11 @@ function buildProduct(seed: ProductSeed, index: number): Product {
     tagline: seed.tagline,
     description: seed.description,
     materials: seed.materials,
-    care: seed.care,
+    details: seed.details,
+    care: seed.careNote ? `${SUEDE_CARE} ${seed.careNote}` : SUEDE_CARE,
+    careNote: seed.careNote,
     fitNote: seed.fitNote,
+    fit: seed.fit,
     tags: seed.tags,
     options: [
       { name: "Color", values: seed.colours },
