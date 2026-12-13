@@ -8,12 +8,14 @@
  * - Hides on scroll down and returns on scroll up (transform only).
  * - Reduced motion: a plain solid header that never hides (CSS and script).
  * - Phones: a menu button opens a full-height sand panel (MobileMenu).
+ * - Feedback: after an add to bag the header comes back into view and the bag
+ *   badge bounces once (transform only; none under reduced motion).
  */
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bagHref, isCurrent, primaryNav } from "@/data/navigation";
-import { useCartCount } from "@/lib/cart-store";
+import { onCartAdded, useCartCount } from "@/lib/cart-store";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { BagIcon, MenuIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
@@ -26,6 +28,7 @@ export function Header() {
   const count = useCartCount();
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const menuOpenRef = useRef(menuOpen);
@@ -70,6 +73,20 @@ export function Header() {
     };
   }, [pathname]);
 
+  // Add to bag: show the header and bounce the badge once (restarted per add).
+  useEffect(
+    () =>
+      onCartAdded(() => {
+        headerRef.current?.setAttribute("data-hidden", "false");
+        const badge = badgeRef.current;
+        if (!badge || prefersReducedMotion()) return;
+        badge.removeAttribute("data-bump");
+        void badge.offsetWidth;
+        badge.setAttribute("data-bump", "");
+      }),
+    [],
+  );
+
   // Keyboard users tabbing into a hidden header bring it back.
   const onFocusCapture = () => headerRef.current?.setAttribute("data-hidden", "false");
 
@@ -113,7 +130,13 @@ export function Header() {
               aria-current={isCurrent(pathname, bagHref) ? "page" : undefined}
             >
               <BagIcon />
-              <span className={styles.badge} aria-hidden="true">
+              <span
+                ref={badgeRef}
+                className={styles.badge}
+                aria-hidden="true"
+                data-cart-badge=""
+                onAnimationEnd={(event) => event.currentTarget.removeAttribute("data-bump")}
+              >
                 {count}
               </span>
             </Link>

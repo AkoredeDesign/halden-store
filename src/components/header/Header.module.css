@@ -145,6 +145,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Feedback: one bounce after an add to bag (set by script, transform only). */
+.badge[data-bump] {
+  animation: badge-bounce var(--motion-duration-base) var(--motion-ease-out);
+}
+
+@keyframes badge-bounce {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
 @media (min-width: 768px) {
   .nav {
     display: block;
@@ -169,6 +180,10 @@
 
   .header[data-hidden="true"] {
     transform: none;
+  }
+
+  .badge[data-bump] {
+    animation: none;
   }
 
   :global(.js) .header[data-over-hero="true"]::before {

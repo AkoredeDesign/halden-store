@@ -12,10 +12,14 @@
  * JavaScript or with reduced motion everything is in place from the start.
  * The gallery image is never faded (it is the LCP); it only moves.
  */
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
+import { addToCart } from "@/lib/cart-store";
+import { motionScene } from "@/lib/motion";
 import type { ProductView as View } from "@/lib/product-view";
+import { prefersReducedMotion } from "@/lib/reveal";
 import type { ColourHandle, EuSize } from "@/types";
+import { AddButton } from "./AddToBag";
 import { ColourPicker } from "./ColourPicker";
 import { FitScale } from "./FitScale";
 import { Gallery } from "./Gallery";
@@ -36,7 +40,9 @@ export function ProductView({ view }: ProductViewProps) {
   const [size, setSize] = useState<EuSize | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [guideOpen, setGuideOpen] = useState(false);
-  const [attention] = useState(0);
+  const [attention, setAttention] = useState(0);
+  const [added, setAdded] = useState(false);
+  const addedTimer = useRef(0);
   const guideButtonRef = useRef<HTMLButtonElement>(null);
   const sizePickerRef = useRef<HTMLDivElement>(null);
   const closeGuide = useCallback(() => setGuideOpen(false), []);
@@ -45,6 +51,33 @@ export function ProductView({ view }: ProductViewProps) {
   const announce = useCallback((text: string) => {
     setAnnouncement((previous) => (previous === text ? `${text}\u00a0` : text));
   }, []);
+
+  useEffect(() => () => window.clearTimeout(addedTimer.current), []);
+
+  /** "Select a size": bring the picker into view, highlight it, say why, and put focus on a size. */
+  const askForSize = () => {
+    const picker = sizePickerRef.current;
+    if (!picker) return;
+    picker.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    picker.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus({ preventScroll: true });
+    setAttention((count) => count + 1);
+    announce("Choose a size to continue");
+  };
+
+  const buy = () => {
+    if (!size) {
+      askForSize();
+      return;
+    }
+    const variant = view.variants.find((item) => item.colour === colour && item.size === size && item.available);
+    if (!variant) return;
+    addToCart({ variantId: variant.id, handle: view.handle, colour, size, unitPrice: view.priceMoney });
+    const name = view.colours.find((item) => item.handle === colour)?.name ?? colour;
+    announce(`Added to bag: ${view.title}, ${name}, EU ${size}.`);
+    setAdded(true);
+    window.clearTimeout(addedTimer.current);
+    addedTimer.current = window.setTimeout(() => setAdded(false), motionScene.product.addedHoldMs);
+  };
 
   const changeColour = (next: ColourHandle) => {
     setColour(next);
@@ -115,6 +148,12 @@ export function ProductView({ view }: ProductViewProps) {
               onOpenGuide={() => setGuideOpen(true)}
             />
               <FitScale fit={view.fit} fitNote={view.fitNote} />
+              <div className={styles.purchase} data-js-only="">
+                <AddButton hasSize={size !== null} added={added} onPress={buy} />
+                <Link href="/cart" className={styles.viewBag}>
+                  View bag
+                </Link>
+              </div>
             </div>
           </div>
         </div>

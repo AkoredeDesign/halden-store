@@ -44,6 +44,21 @@
   margin-block-start: var(--space-3);
 }
 
+.purchase {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.viewBag {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-sm);
+  text-underline-offset: var(--space-1);
+}
+
 .info {
   grid-area: info;
   min-inline-size: 0;

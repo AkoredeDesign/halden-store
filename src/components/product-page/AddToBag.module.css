@@ -1,0 +1,84 @@
+/*
+ * Add to bag: the cognac pill. Both labels share one grid cell, so the button
+ * never changes size; the morph is opacity and transform only.
+ */
+.add {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: var(--space-12);
+  padding-inline: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.add:active {
+  transform: scale(0.98);
+}
+
+.add:focus-visible {
+  outline-color: var(--color-text);
+}
+
+.compact {
+  inline-size: auto;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-5);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.label,
+.done {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition:
+    opacity var(--motion-duration-base) var(--motion-ease-out),
+    transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.done {
+  opacity: 0;
+  transform: translate3d(0, var(--space-2), 0);
+}
+
+.check {
+  transform: scale(0.6);
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.add[data-state="added"] .label {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--space-2) * -1), 0);
+}
+
+.add[data-state="added"] .done {
+  opacity: 1;
+  transform: none;
+}
+
+.add[data-state="added"] .check {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add,
+  .label,
+  .done,
+  .check {
+    transition: none;
+  }
+
+  .add:active {
+    transform: none;
+  }
+}
