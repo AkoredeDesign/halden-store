@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/data/products";
 import { isProductHandle, productHandles } from "@/data/handles";
-import { toProductView } from "@/lib/product-view";
+import { allCards, pairedCard, toProductView } from "@/lib/product-view";
 import { ProductView } from "@/components/product-page/ProductView";
 
 export function generateStaticParams() {
@@ -28,5 +28,5 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {
   const product = find((await params).handle);
   if (!product) notFound();
-  return <ProductView view={toProductView(product)} />;
+  return <ProductView view={toProductView(product)} paired={pairedCard(product)} cards={allCards()} />;
 }

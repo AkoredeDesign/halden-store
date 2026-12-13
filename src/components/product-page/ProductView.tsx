@@ -16,26 +16,103 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { addToCart } from "@/lib/cart-store";
 import { motionScene } from "@/lib/motion";
-import type { ProductView as View } from "@/lib/product-view";
+import { suedeCareGuide } from "@/data/care";
+import type { CardProduct } from "@/lib/card-product";
+import { listNames, type ProductView as View } from "@/lib/product-view";
 import { prefersReducedMotion } from "@/lib/reveal";
 import type { ColourHandle, EuSize } from "@/types";
+import { Accordions, type AccordionSection } from "./Accordions";
 import { AddButton } from "./AddToBag";
 import { ColourPicker } from "./ColourPicker";
 import { FitScale } from "./FitScale";
 import { Gallery } from "./Gallery";
 import { SizeGuideDrawer } from "./SizeGuideDrawer";
+import { CompleteTheLook, RecentlyViewed } from "./ProductRows";
 import { StickyBuyBar } from "./StickyBuyBar";
+import accordionStyles from "./Accordions.module.css";
 import { isAvailable, SizePicker } from "./SizePicker";
 import { useProductColour } from "./use-product-colour";
 import styles from "./ProductView.module.css";
 
 interface ProductViewProps {
   view: View;
+  /** The "complete the look" pairing. */
+  paired: CardProduct;
+  /** Every product as a card, for "Recently viewed". */
+  cards: readonly CardProduct[];
 }
+
+function sectionsFor(view: View): AccordionSection[] {
+  const sizes = `EU ${view.sizes[0]} to ${view.sizes[view.sizes.length - 1]}`;
+  return [
+    {
+      id: "details",
+      title: "Details",
+      content: (
+        <>
+          <p>{view.description}</p>
+          <ul>
+            {view.details.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className={accordionStyles.muted}>
+            In {listNames(view.colours.map((item) => item.name))}, sizes {sizes}. Fit: {view.fitNote}
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "materials",
+      title: "Materials",
+      content: (
+        <ul>
+          {view.materials.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: "care",
+      title: "Care",
+      content: (
+        <>
+          <p>Suede lasts when it is kept dry, brushed and protected.</p>
+          {suedeCareGuide.map((step) => (
+            <div key={step.title}>
+              <h4>{step.title}</h4>
+              <p>{step.text}</p>
+            </div>
+          ))}
+          {view.careNote ? (
+            <div>
+              <h4>For this pair</h4>
+              <p>{view.careNote}</p>
+            </div>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      id: "shipping",
+      title: "Shipping and returns",
+      content: (
+        <ul>
+          {view.shipping.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      ),
+    },
+  ];
+}
+
+const INITIALLY_OPEN = ["details"] as const;
 
 const rise = (index: number) => ({ "--rise-index": index }) as CSSProperties;
 
-export function ProductView({ view }: ProductViewProps) {
+export function ProductView({ view, paired, cards }: ProductViewProps) {
   const collectionHref = `/collections/${view.collection.handle}`;
   const [colour, setColour] = useProductColour(view);
   const [size, setSize] = useState<EuSize | null>(null);
@@ -160,7 +237,20 @@ export function ProductView({ view }: ProductViewProps) {
           </div>
         </div>
 
-        <div className={styles.info} />
+        <section className={styles.info} aria-labelledby="product-details">
+          <h2 id="product-details" className="visually-hidden">
+            Product details
+          </h2>
+          <Accordions sections={sectionsFor(view)} initiallyOpen={INITIALLY_OPEN} />
+        </section>
+      </div>
+
+      {/* Reviews come in Phase 5: an empty slot, no visible placeholder. */}
+      <div id="reviews" className={styles.reviewsSlot} data-reviews-slot="" />
+
+      <div className="container">
+        <CompleteTheLook card={paired} />
+        <RecentlyViewed current={view.handle} cards={cards} />
       </div>
 
       <p className="visually-hidden" role="status" data-product-status="">
