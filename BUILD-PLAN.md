@@ -16,7 +16,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **3. Product page** (built on branch `phase-3/product`, approved by the owner on a phone and merged into `main` on 2026-12-13): gallery with zoom, colour dots, size picker, size guide, fit note, materials and care, sticky buy bar.
   - Owner checks: swiping the gallery, size pop, sticky bar.
   - Needs: Batch 2 images (can arrive later).
-- [x] **4. Cart and checkout** (built on branch `phase-4/cart`, waiting for the owner's phone check and "merge"): cart drawer, fly-to-cart, cart page, free-shipping bar, 3-step concept checkout, confirmation.
+- [x] **4. Cart and checkout** (built on branch `phase-4/cart`, approved by the owner and merged into `main` on 2026-12-13): cart drawer, fly-to-cart, cart page, free-shipping bar, 3-step concept checkout, confirmation.
   - Owner checks: add to bag feel, drawer, checkout on a small phone.
   - Needs: none.
 - [ ] **5. Reviews**: rating summary, list, sort, filter, fit meter, review form, sample reviews for all 8 products, sample label.
@@ -50,7 +50,7 @@ Done and merged into `main` (fast-forward) on 2026-12-13, after the owner approv
 
 ### Phase 4 status
 
-Built on `phase-4/cart`, not merged. Cart store with quantity (1 to 10), remove, clear, totals and free-shipping progress, checked against a compact server-built catalogue on load (`src/lib/cart.ts`, `cart-store.ts`, `cart-catalogue.ts`, `components/cart/CartProvider.tsx`). Cart drawer from the header bag button and after every add, with fly-to-cart (`components/cart/`). `/cart` page (temporary route removed). Three-step concept checkout `/checkout?step=contact|delivery|review` and `/checkout/confirmation` (`components/checkout/`, `src/lib/checkout.ts`, `checkout-store.ts`). Playwright: `tests/e2e/cart.spec.ts` (35 tests, 3 of them `@smoke`). Screenshots: `docs/screenshots/phase-4/`.
+Done and merged into `main` (fast-forward) on 2026-12-13. Built on `phase-4/cart`. Cart store with quantity (1 to 10), remove, clear, totals and free-shipping progress, checked against a compact server-built catalogue on load (`src/lib/cart.ts`, `cart-store.ts`, `cart-catalogue.ts`, `components/cart/CartProvider.tsx`). Cart drawer from the header bag button and after every add, with fly-to-cart (`components/cart/`). `/cart` page (temporary route removed). Three-step concept checkout `/checkout?step=contact|delivery|review` and `/checkout/confirmation` (`components/checkout/`, `src/lib/checkout.ts`, `checkout-store.ts`). Playwright: `tests/e2e/cart.spec.ts` (35 tests, 3 of them `@smoke`). Screenshots: `docs/screenshots/phase-4/`.
 
 ## Temporary routes to replace
 
@@ -136,6 +136,7 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-13 (Phase 4): the brief's Marlo and Soren fit lines now match the live wording ("Runs narrow. Size up for wide feet." and "Runs slightly large. Size down if between sizes."). This replaces "The brief keeps the older comma wording" in the Phase 3 close-out line.
 - 2026-12-13 (Phase 4): shots config takes per-shot size, storage and an action (drawer open, the steps, placing the order), still at most 6 files.
 - 2026-12-13 (Phase 4): `npm run measure:cls` (Slow 4G, cache off, 3 runs; no bag in storage): `/`, `/products/ashby`, `/cart`, `/checkout` 0 at 320 and 390; 1440 0 to 0.0000672 (the desktop nav, as before).
+- 2026-12-13 (Phase 4 close-out): merged into `main` by fast-forward (head 9bafa08) after lint, typecheck, check:tokens and build, and one full Playwright production run (189 passed, 3 dev-only skipped, none failed). Production verified with `verify:prod` on /, /collections/all, /products/ashby, /cart, /checkout and /checkout/confirmation (21 command-line checks and 18 axe and overflow runs, all pass; /dev/tokens and /dev/fonts 404), plus a browser check on production with a seeded bag: every checkout step shows both concept notes, has no card or payment input, axe 0 and no overflow at 390; the confirmation shows a sample number, axe 0, no details in localStorage; /products/halden 404. Rollback commit: 16d1bd3 (Phase 3 close-out).
 
 ## Open items
 
