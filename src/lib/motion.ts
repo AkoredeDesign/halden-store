@@ -205,4 +205,13 @@ export const motionScene = {
     /** Phones: capped by rule 8. */
     bannerDriftPhonePx: motionLimits.phoneParallaxMaxPx,
   },
+  /** Phase 3: product page. */
+  product: {
+    /** Pointer devices: the gallery image zooms by this factor and follows the cursor. */
+    zoomScale: 2,
+    /** Touch: the full-screen lightbox shows the image at this factor, dragged to pan. */
+    lightboxScale: 2,
+    /** The add-to-bag button shows the check and "Added" for this long, in ms. */
+    addedHoldMs: 1600,
+  },
 } as const;

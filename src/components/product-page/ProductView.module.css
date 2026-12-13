@@ -23,14 +23,6 @@
   min-inline-size: 0;
 }
 
-.stillImage {
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
-
 .buy {
   grid-area: buy;
   min-inline-size: 0;
@@ -86,14 +78,12 @@
   text-underline-offset: var(--space-1);
 }
 
-/* Fixed minimum widths, wider than the words, so the crumbs after them never
+/* A fixed minimum width, wider than "Home" and every collection name in both
+ * the web font and its fallback (at most 41 px), so the crumbs after them never
  * move when the web font swaps in (layout shift 0 on phones). */
-.crumbHome {
-  min-inline-size: var(--tap-target-min);
-}
-
+.crumbHome,
 .crumbCollection {
-  min-inline-size: calc(var(--tap-target-min) + var(--space-3));
+  min-inline-size: var(--tap-target-min);
 }
 
 .crumbCurrent {

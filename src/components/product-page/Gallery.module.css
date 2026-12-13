@@ -1,0 +1,190 @@
+/*
+ * Product gallery. Feedback layer: transform and opacity only. Every frame
+ * reserves a 4:5 box, so loading, colour changes and zoom never shift layout.
+ */
+.gallery {
+  --thumb-size: var(--space-16);
+  --thumb-gap: var(--space-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* ---------------------------------------------------------------------
+ * Track: native scroll-snap (phones swipe it; desktop thumbnails drive it)
+ * ------------------------------------------------------------------- */
+.track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+/* With script the dots and thumbnails show the position, so the bar goes. */
+:global(.js) .track {
+  scrollbar-width: none;
+}
+
+:global(.js) .track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  background: var(--color-surface);
+  cursor: zoom-in;
+}
+
+.frame:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -2);
+}
+
+/* Zoom: scale about the centre, shifted so the point under the cursor stays put. */
+.zoom {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(var(--zoom-x, 0), var(--zoom-y, 0), 0) scale(var(--zoom-scale, 1));
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.frame[data-zoomed] .zoom {
+  --zoom-scale: var(--zoom-scale-on);
+}
+
+/* ---------------------------------------------------------------------
+ * Colour layers: the gallery's data-colour picks the visible one
+ * ------------------------------------------------------------------- */
+.layer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.gallery[data-colour="stone"] .layer[data-colour-layer="stone"],
+.gallery[data-colour="sand"] .layer[data-colour-layer="sand"],
+.gallery[data-colour="espresso"] .layer[data-colour-layer="espresso"] {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------
+ * Dots (below 1024 px)
+ * ------------------------------------------------------------------- */
+.dots {
+  display: flex;
+  justify-content: center;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap-target-min);
+  block-size: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: "";
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+  opacity: 0.45;
+  transition:
+    transform var(--motion-duration-fast) var(--motion-ease-out),
+    opacity var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.dot[aria-current="true"]::before {
+  background: var(--color-text);
+  opacity: 1;
+  transform: scale(1.5);
+}
+
+/* ---------------------------------------------------------------------
+ * Thumbnail rail (from 1024 px)
+ * ------------------------------------------------------------------- */
+.rail {
+  position: relative;
+  display: none;
+  align-content: start;
+  gap: var(--thumb-gap);
+}
+
+.thumb {
+  position: relative;
+  inline-size: var(--thumb-size);
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  border-radius: var(--space-3);
+  overflow: clip;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+/* The active frame slides between thumbnails (transform only). */
+.railFrame {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-raised);
+  inline-size: var(--thumb-size);
+  aspect-ratio: 4 / 5;
+  border: calc(var(--border-hairline) * 2) solid var(--color-text);
+  border-radius: var(--space-3);
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--slide-index, 0) * (var(--thumb-size) * 1.25 + var(--thumb-gap))), 0);
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+@media (min-width: 1024px) {
+  .gallery {
+    grid-template-columns: var(--thumb-size) minmax(0, 1fr);
+    column-gap: var(--space-4);
+  }
+
+  .rail {
+    display: grid;
+  }
+
+  .dots {
+    display: none;
+  }
+}
+
+/* No zoom cursor where there is no hover pointer (taps open the lightbox). */
+@media not ((hover: hover) and (pointer: fine)) {
+  .frame {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom,
+  .layer,
+  .dot::before,
+  .railFrame {
+    transition: none;
+  }
+}

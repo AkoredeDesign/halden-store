@@ -1,0 +1,92 @@
+/*
+ * Full-screen lightbox. Feedback layer: fades in (opacity), the image pans
+ * with transform only.
+ */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--color-page);
+  color: var(--color-text);
+  animation: lightbox-in var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.bar,
+.nav {
+  position: relative;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--container-gutter);
+  background: var(--color-page);
+}
+
+.nav {
+  padding-block-end: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+}
+
+.counter {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--tap-target-min);
+  min-block-size: var(--tap-target-min);
+  padding: 0;
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-page);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* The stage measures itself (container units), so the image fits it at 1x
+ * before the 2x scale is applied. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  container-type: size;
+  touch-action: none;
+  cursor: grab;
+  background: var(--color-surface);
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.image {
+  inline-size: min(100cqw, 80cqh);
+  aspect-ratio: 4 / 5;
+  will-change: transform;
+}
+
+.image img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox {
+    animation: none;
+  }
+}

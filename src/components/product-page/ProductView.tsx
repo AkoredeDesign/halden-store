@@ -12,10 +12,11 @@
  * JavaScript or with reduced motion everything is in place from the start.
  * The gallery image is never faded (it is the LCP); it only moves.
  */
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import type { ProductView as View } from "@/lib/product-view";
+import { Gallery } from "./Gallery";
+import { useProductColour } from "./use-product-colour";
 import styles from "./ProductView.module.css";
 
 interface ProductViewProps {
@@ -26,23 +27,13 @@ const rise = (index: number) => ({ "--rise-index": index }) as CSSProperties;
 
 export function ProductView({ view }: ProductViewProps) {
   const collectionHref = `/collections/${view.collection.handle}`;
-  const first = view.colours[0].images[0];
+  const [colour] = useProductColour(view);
 
   return (
     <div className={styles.page}>
       <div className={`container ${styles.layout}`}>
         <div className={styles.gallery}>
-          <Image
-            className={styles.stillImage}
-            src={first.src}
-            alt={first.alt}
-            width={first.width}
-            height={first.height}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            preload
-            loading="eager"
-            fetchPriority="high"
-          />
+          <Gallery title={view.title} colours={view.colours} colour={colour} />
         </div>
 
         <div className={styles.buy}>
