@@ -8,14 +8,19 @@
  * - Hides on scroll down and returns on scroll up (transform only).
  * - Reduced motion: a plain solid header that never hides (CSS and script).
  * - Phones: a menu button opens a full-height sand panel (MobileMenu).
- * - Feedback: after an add to bag the header comes back into view and the bag
- *   badge bounces once (transform only; none under reduced motion).
+ * - Feedback: after an add to bag the header comes back into view; the bag
+ *   badge bounces once when the fly-to-cart flight lands (transform only;
+ *   none under reduced motion). While the cart drawer is open or a flight is
+ *   on its way (src/lib/cart-ui.ts) the header does not hide.
+ * - The bag button opens the cart drawer (Phase 4). It stays a real link to
+ *   /cart, so modifier-clicks, no JavaScript and the /cart page itself use it.
  */
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { bagHref, isCurrent, primaryNav } from "@/data/navigation";
 import { onCartAdded, useCartCount } from "@/lib/cart-store";
+import { isHeaderHeld, onBadgeBump, onCartUiChange, openCartDrawer, useCartDrawerOpen } from "@/lib/cart-ui";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { BagIcon, MenuIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
@@ -26,6 +31,7 @@ export const HERO_SELECTOR = "[data-hero]";
 export function Header() {
   const pathname = usePathname();
   const count = useCartCount();
+  const drawerOpen = useCartDrawerOpen();
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
@@ -53,7 +59,7 @@ export function Header() {
       const hero = document.querySelector<HTMLElement>(HERO_SELECTOR);
       const heroBottom = hero ? hero.getBoundingClientRect().bottom + y : 0;
       header.setAttribute("data-over-hero", String(Boolean(hero) && y + height < heroBottom));
-      if (!reduced && !menuOpenRef.current) {
+      if (!reduced && !menuOpenRef.current && !isHeaderHeld()) {
         if (y > lastY && y > height) header.setAttribute("data-hidden", "true");
         else if (y < lastY) header.setAttribute("data-hidden", "false");
       }
@@ -73,11 +79,30 @@ export function Header() {
     };
   }, [pathname]);
 
-  // Add to bag: show the header and bounce the badge once (restarted per add).
+  // Add to bag, an open drawer or a flight on its way: the header is shown.
+  useEffect(() => {
+    const show = () => headerRef.current?.setAttribute("data-hidden", "false");
+    const offAdded = onCartAdded(show);
+    const offUi = onCartUiChange(() => {
+      if (isHeaderHeld()) show();
+    });
+    return () => {
+      offAdded();
+      offUi();
+    };
+  }, []);
+
+  const onBagClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+    if (pathname === bagHref || modified) return;
+    event.preventDefault();
+    openCartDrawer(event.currentTarget);
+  };
+
+  // The badge bounces once per landing (restarted each time).
   useEffect(
     () =>
-      onCartAdded(() => {
-        headerRef.current?.setAttribute("data-hidden", "false");
+      onBadgeBump(() => {
         const badge = badgeRef.current;
         if (!badge || prefersReducedMotion()) return;
         badge.removeAttribute("data-bump");
@@ -128,6 +153,10 @@ export function Header() {
               className={styles.iconButton}
               aria-label={bagLabel}
               aria-current={isCurrent(pathname, bagHref) ? "page" : undefined}
+              aria-haspopup={pathname === bagHref ? undefined : "dialog"}
+              aria-expanded={pathname === bagHref ? undefined : drawerOpen}
+              data-cart-target=""
+              onClick={onBagClick}
             >
               <BagIcon />
               <span

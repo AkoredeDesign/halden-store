@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { Footer } from "@/components/footer/Footer";
 import { buildCartCatalogue } from "@/lib/cart-catalogue";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
+          <CartDrawer />
           <PageWipe />
         </CartProvider>
       </body>
