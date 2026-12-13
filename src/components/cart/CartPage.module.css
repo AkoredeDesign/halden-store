@@ -1,0 +1,91 @@
+/*
+ * /cart. The view keeps at least a screen of height in the server HTML and
+ * once the bag shows, so the footer never sits in the first screen and never
+ * moves (layout shift 0). Phones: one column; from 1024 px the summary sits
+ * on the right and stays in view.
+ */
+.view {
+  min-block-size: 100svh;
+  padding-block: calc(var(--header-height) + var(--space-8)) var(--space-16);
+}
+
+.title {
+  margin-block-end: var(--space-6);
+  font-size: var(--font-size-3xl);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.summaryTitle {
+  font-size: var(--font-size-xl);
+}
+
+.checkout {
+  inline-size: 100%;
+}
+
+.policies {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.emptyTitle {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+}
+
+.muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.noscript {
+  max-inline-size: 36rem;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: start;
+    gap: var(--space-16);
+  }
+
+  .summary {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-4));
+  }
+}
