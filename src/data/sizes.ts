@@ -33,7 +33,7 @@ export const fitGuides: readonly FitGuide[] = [
     summary: "Ellis and Quay are true to size. The unlined Soren runs slightly large.",
     notes: [
       { product: "ellis", fit: "True to size." },
-      { product: "soren", fit: "Runs slightly large, size down if between sizes." },
+      { product: "soren", fit: "Runs slightly large. Size down if between sizes." },
       { product: "quay", fit: "True to size." },
     ],
   },
@@ -41,7 +41,7 @@ export const fitGuides: readonly FitGuide[] = [
     collection: "cork",
     summary: "Tobin is true to size. Marlo runs narrow.",
     notes: [
-      { product: "marlo", fit: "Runs narrow, size up for wide feet." },
+      { product: "marlo", fit: "Runs narrow. Size up for wide feet." },
       { product: "tobin", fit: "True to size." },
     ],
   },

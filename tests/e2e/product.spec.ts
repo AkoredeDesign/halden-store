@@ -175,8 +175,22 @@ test.describe("product pages", () => {
   test("choosing a size shows the fit hint", async ({ page }) => {
     await open(page, "/products/soren");
     await sizeRadio(page, "43").check();
-    await expect(page.locator("[data-fit-hint]")).toHaveText("EU 43 is about UK 9 and US 10. Runs slightly large, size down if between sizes.");
+    await expect(page.locator("[data-fit-hint]")).toHaveText("EU 43 is about UK 9 and US 10. Runs slightly large. Size down if between sizes.");
     await expect(page.locator("[data-fit-scale]")).toHaveAttribute("data-fit", "1");
+  });
+
+  test("fit lines state the fit once", async ({ page }) => {
+    const lines = {
+      ashby: ["0", "True to size."],
+      merrow: ["-1", "Runs small. Size up if between sizes."],
+      soren: ["1", "Runs slightly large. Size down if between sizes."],
+      marlo: ["-1", "Runs narrow. Size up for wide feet."],
+    } as const;
+    for (const [handle, [fit, text]] of Object.entries(lines)) {
+      await open(page, `/products/${handle}`);
+      await expect(page.locator("[data-fit-scale]")).toHaveAttribute("data-fit", fit);
+      await expect(page.locator("[data-fit-text]")).toHaveText(text);
+    }
   });
 
   test('"Select a size" scrolls to the picker, highlights it and announces', async ({ page }) => {
@@ -313,7 +327,7 @@ test.describe("product pages", () => {
     await expect(dialog).toContainText("UK and US sizes are approximate equivalents");
     await expect(dialog).toContainText("How to measure");
     await expect(dialog).toContainText("Fit in the Cork collection");
-    await expect(dialog).toContainText("Runs narrow, size up for wide feet.");
+    await expect(dialog).toContainText("Runs narrow. Size up for wide feet.");
     for (let i = 0; i < 3; i += 1) {
       await page.keyboard.press("Tab");
       expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);

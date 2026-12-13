@@ -19,10 +19,15 @@ export const FIT_LABELS: Record<FitValue, string> = {
 
 const POINTS: readonly FitValue[] = [-1, 0, 1];
 
-/** The fit as text: "True to size." or "Runs small. Size up if between sizes." */
+/**
+ * The fit as text: "True to size.", "Runs small. Size up if between sizes." or,
+ * when the note already says how the shoe runs ("Runs narrow. ..."), the note alone.
+ */
 export function fitText(fit: FitValue, fitNote: string): string {
   const label = FIT_LABELS[fit];
-  return fitNote.toLowerCase().startsWith(label.toLowerCase()) ? fitNote : `${label}. ${fitNote}`;
+  const note = fitNote.toLowerCase();
+  const statesFit = note.startsWith(label.toLowerCase()) || note.startsWith("runs ");
+  return statesFit ? fitNote : `${label}. ${fitNote}`;
 }
 
 export function FitScale({ fit, fitNote }: { fit: FitValue; fitNote: string }) {
