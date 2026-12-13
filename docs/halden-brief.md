@@ -244,7 +244,7 @@ Loafer
 185
 Sand, Stone, Espresso
 Unlined suede moc loafer, soft leather footbed, flexible sole
-Runs slightly large, size down if between sizes
+Runs slightly large. Size down if between sizes.
 Quay
 Loafer
 199
@@ -256,7 +256,7 @@ Cork
 109
 Sand, Espresso
 Two-strap suede sandal, brass buckles, moulded cork footbed
-Runs narrow, size up for wide feet
+Runs narrow. Size up for wide feet.
 Tobin
 Cork
 119

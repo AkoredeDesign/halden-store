@@ -54,7 +54,6 @@ Added in Phase 1 so no link on the site 404s. Each is a branded "This page is be
 
 | Route | File | Replaced in |
 | --- | --- | --- |
-| `/cart` | `src/app/cart/page.tsx` | Phase 4. Cart and checkout |
 | `/about` | `src/app/about/page.tsx` | Phase 6. Signature scenes (about and craft) |
 | `/size-guide` (also `#fit-notes` from the footer) | `src/app/size-guide/page.tsx` | Phase 6. Signature scenes (size guide) |
 
