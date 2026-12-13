@@ -24,7 +24,7 @@ interface StickyBuyBarProps {
   sizeLabel: string | null;
   price: string;
   added: boolean;
-  onPress: () => void;
+  onPress: (button: HTMLButtonElement) => void;
 }
 
 export function StickyBuyBar({ targetRef, title, colourName, sizeLabel, price, added, onPress }: StickyBuyBarProps) {

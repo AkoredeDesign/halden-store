@@ -18,7 +18,8 @@ interface AddButtonProps {
   ref?: Ref<HTMLButtonElement>;
   hasSize: boolean;
   added: boolean;
-  onPress: () => void;
+  /** Receives the pressed button (the fly-to-cart flight and focus return start there). */
+  onPress: (button: HTMLButtonElement) => void;
   compact?: boolean;
 }
 
@@ -31,7 +32,7 @@ export function AddButton({ ref, hasSize, added, onPress, compact = false }: Add
       className={`${styles.add} ${compact ? styles.compact : ""}`}
       data-state={added ? "added" : hasSize ? "ready" : "empty"}
       data-add-button=""
-      onClick={onPress}
+      onClick={(event) => onPress(event.currentTarget)}
     >
       <span className={styles.label} aria-hidden={added || undefined}>
         {label}

@@ -17,6 +17,7 @@ import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { fromCents, MAX_QUANTITY, MIN_QUANTITY, type CartItem } from "@/lib/cart";
 import { removeLine, setQuantity } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
+import { motionScene } from "@/lib/motion";
 import styles from "./CartLines.module.css";
 
 interface CartLinesProps {
@@ -70,7 +71,7 @@ export function CartLines({ items, announce, emptyFocusRef, onNavigate, variant 
           className={styles.item}
           data-cart-line={item.line.variantId}
           data-available={item.available}
-          style={{ "--item-index": Math.min(index, 6) } as CSSProperties}
+          style={{ "--item-index": Math.min(index, motionScene.cart.maxStaggerSteps) } as CSSProperties}
         >
           <div className={styles.thumb}>
             <Image src={item.image.src} alt="" width={item.image.width} height={item.image.height} sizes="96px" />

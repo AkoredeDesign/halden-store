@@ -214,4 +214,21 @@ export const motionScene = {
     /** The add-to-bag button shows the check and "Added" for this long, in ms. */
     addedHoldMs: 1600,
   },
+  /** Phase 4: fly-to-cart and the cart drawer. */
+  cart: {
+    /** The flying image lands at this share of the bag button's width. */
+    landingShare: 0.5,
+    /** The curve's control point: this share of the way across (x) and up (y), so it rises first, then glides over. */
+    curveXShare: 0.3,
+    curveYShare: 0.9,
+    /** Points sampled along the curve (keyframes; the slow token's ease-out runs over all of them). */
+    curveSamples: 12,
+    /** Opacity starts to drop after this share of the flight, down to endOpacity. */
+    fadeFrom: 0.7,
+    endOpacity: 0.35,
+    /** When the gallery image is off screen (sticky bar), a square this size flies from the pressed button, in px. */
+    fallbackSizePx: 96,
+    /** Drawer lines stagger in; lines past this index start together. */
+    maxStaggerSteps: 6,
+  },
 } as const;

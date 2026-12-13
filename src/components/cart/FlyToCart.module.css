@@ -1,0 +1,14 @@
+/* The flying product image (fly-to-cart.ts). Moved by transform only; never takes pointer events. */
+.clone {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-flight);
+  margin: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  object-fit: cover;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}

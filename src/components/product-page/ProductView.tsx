@@ -14,7 +14,8 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
-import { addToCart } from "@/lib/cart-store";
+import { playAddFeedback } from "@/components/cart/fly-to-cart";
+import { addToCart, cartStore, MAX_QUANTITY } from "@/lib/cart-store";
 import { motionScene } from "@/lib/motion";
 import { suedeCareGuide } from "@/data/care";
 import type { CardProduct } from "@/lib/card-product";
@@ -148,19 +149,36 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
     announce("Choose a size to continue");
   };
 
-  const buy = () => {
+  /** The gallery image on show (current slide, current colour): the one that flies to the bag. */
+  const currentImage = (): HTMLImageElement | null => {
+    const track = rootRef.current?.querySelector<HTMLElement>("[data-gallery-track]");
+    if (!track) return null;
+    const frames = track.querySelectorAll<HTMLElement>("[data-frame]");
+    const slide = track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
+    const frame = frames[Math.min(Math.max(slide, 0), frames.length - 1)];
+    return frame?.querySelector<HTMLImageElement>(`img[data-colour-layer="${colour}"]`) ?? null;
+  };
+
+  const buy = (button: HTMLButtonElement) => {
     if (!size) {
       askForSize();
       return;
     }
     const variant = view.variants.find((item) => item.colour === colour && item.size === size && item.available);
     if (!variant) return;
-    addToCart({ variantId: variant.id, handle: view.handle, colour, size, unitPrice: view.priceMoney });
+    const before = cartStore.get().find((line) => line.variantId === variant.id)?.quantity ?? 0;
+    // The pair goes into the bag first; the flight and the drawer follow and never hold it up.
+    const quantity = addToCart({ variantId: variant.id, handle: view.handle, colour, size, unitPrice: view.priceMoney });
     const name = view.colours.find((item) => item.handle === colour)?.name ?? colour;
-    announce(`Added to bag: ${view.title}, ${name}, EU ${size}.`);
+    announce(
+      quantity === before
+        ? `The bag holds up to ${MAX_QUANTITY} of each pair. ${view.title}, ${name}, EU ${size} is already at ${MAX_QUANTITY}.`
+        : `Added to bag: ${view.title}, ${name}, EU ${size}.`,
+    );
     setAdded(true);
     window.clearTimeout(addedTimer.current);
     addedTimer.current = window.setTimeout(() => setAdded(false), motionScene.product.addedHoldMs);
+    void playAddFeedback({ image: currentImage(), button });
   };
 
   const changeColour = (next: ColourHandle) => {

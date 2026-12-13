@@ -166,6 +166,7 @@
   --z-sticky: 100;
   --z-header: 200;
   --z-overlay: 300;
+  --z-flight: 350; /* fly-to-cart image: above the header and sticky bar (Phase 4) */
   --z-drawer: 400;
   --z-modal: 500;
   --z-toast: 600;
