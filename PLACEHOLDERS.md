@@ -31,7 +31,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Temporary routes
 
-- `/cart`, `/about`, `/size-guide` are "This page is being built" pages (the collection pages are real since Phase 2, the product pages since Phase 3). The product page's "View bag" link goes to the temporary `/cart`. The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
+- `/about` and `/size-guide` are "This page is being built" pages (the collection pages are real since Phase 2, the product pages since Phase 3, `/cart` since Phase 4). The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
 
 ## Home page (Phase 1)
 
@@ -39,7 +39,7 @@ What is not final yet. Remove an entry when the real thing lands.
 - The New arrivals row shows the products with the sample tags New or Back in stock, in catalogue order: Ashby, Merrow, Soren, Quay, Marlo, Tobin (6 cards). Changing a tag in `src/data/products.ts` changes the row.
 - "Shop all" in New arrivals, the desktop nav, the phone menu and the footer links to `/collections/all` (Phase 2).
 - The newsletter form validates and thanks inline, but nothing is sent or stored. A real list needs a provider and a privacy notice.
-- Favourites are saved in the browser (`halden:favourites`) but there is no favourites page yet (Phase 6). The bag badge reads `halden:cart`, always 0 until Phase 4.
+- Favourites are saved in the browser (`halden:favourites`) but there is no favourites page yet (Phase 6). The bag badge reads `halden:cart` (real since Phase 4).
 - Copy written for Phase 1 (hero, section intros, promises, newsletter, "being built" pages) is first draft in the brief's voice.
 
 ## Collection pages (Phase 2)
@@ -55,6 +55,13 @@ What is not final yet. Remove an entry when the real thing lands.
 - Every gallery image is a placeholder (side, pair, detail per colour).
 - The suede care guide (`src/data/care.ts`), the "How to measure" steps in the size guide and the product `details` lists are first drafts in the brief's voice. The care guide is general suede care, not tested on a real Halden material.
 - Reviews: `#reviews` is an empty slot until Phase 5.
+
+## Cart and checkout (Phase 4)
+
+- Shipping rates are sample values: Standard free at or over $200, otherwise $12 (`STANDARD_SHIPPING_RATE`); Express $25 (`EXPRESS_SHIPPING_RATE`), in `src/data/store.ts`. Taxes are not calculated, and the pages say so.
+- The country list in the checkout (`COUNTRIES` in `src/lib/checkout.ts`) is a short sample list.
+- Order numbers are samples (`HLD-SAMPLE-` and four random digits), labelled as such. No order exists anywhere.
+- Cart, checkout and confirmation copy is first draft in the brief's voice.
 
 ## Copy
 

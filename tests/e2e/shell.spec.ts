@@ -6,7 +6,6 @@ import { horizontalOverflow, mode, watchConsole, widths } from "./helpers";
 // home.spec.ts, collections.spec.ts, product.spec.ts).
 const pages = [
   { path: "/404", name: "404", status: 404, heading: "Page not found" },
-  { path: "/cart", name: "cart", status: 200, heading: "This page is being built" },
   { path: "/about", name: "about", status: 200, heading: "This page is being built" },
   { path: "/size-guide", name: "size-guide", status: 200, heading: "This page is being built" },
 ];

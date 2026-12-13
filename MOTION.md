@@ -62,7 +62,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 
 1. Every reveal plays once, the first time the element enters the screen, never on every scroll.
 2. Price, size picker and the buy button are never hidden for more than 600 ms by an animation.
-3. Animate transform and opacity only. Nothing animates width, height, top or left. One exception since Phase 3: the product page accordion panels animate their height (see "Built in Phase 3").
+3. Animate transform and opacity only. Nothing animates width, height, top or left. Two named exceptions: the product page accordion panels animate their height (Phase 3), and the confirmation tick is an SVG stroke draw (Phase 4); see "Built in Phase 3" and "Built in Phase 4".
 4. The hero image (the largest paint on the page) is never faded in from zero opacity; it slides or scales only, so loading speed is not hurt.
 5. Reserve space for everything that moves, so layout shift stays at 0.
 6. Reduced motion: no parallax, no pinning, no flying image; reveals become a 150 ms fade.
@@ -182,7 +182,36 @@ No GSAP on product pages: CSS transitions and keyframes, a few passive listeners
 
 ### What changed from the plan, and why
 
-- **Add to bag has no flying image and no drawer yet**: Phase 4 adds fly-to-cart and the cart drawer, as planned in the phase prompt.
+- **Add to bag has no flying image and no drawer yet**: Phase 4 adds fly-to-cart and the cart drawer, as planned in the phase prompt (done, see "Built in Phase 4").
 - **The lightbox opens on click and Enter too**, not only on tap, so keyboard and desktop users reach the full-screen view.
 - **The sticky bar watches scroll per frame**, not with an IntersectionObserver, because a fast jump past the button never changes its intersection.
 
+
+## Built in Phase 4 (cart and checkout)
+
+No GSAP: CSS transitions and keyframes, and the Web Animations API for the flight. Script values in `motionScene.cart` (landing share, curve control point, samples, fade, 96 px fallback, 6 stagger steps).
+
+### Scenes, by layer
+
+| Where | Layer | How |
+| --- | --- | --- |
+| Add to bag: label morphs to a check (Phase 3), the current gallery image flies to the bag button along a gentle curve, the badge bounces when it lands, the drawer opens | Feedback | `src/components/cart/fly-to-cart.ts`. The pair is in the bag before anything moves. A clone (`data-cart-flight`) is animated with transform and opacity only: a quadratic curve sampled into 13 keyframes, slow token (600 ms) with the ease-out curve over the whole flight, shrinking to half the bag button's width and fading to 0.35 over the last 30 percent. The header is held in view for the flight and the landing point is the bag button's resting position, so the clone lands where the header ends up while it slides back (the header is fixed: no layout change). The sticky bar's add starts from the pressed button (96 px square) when the gallery is off screen. No measurable bag button: no flight, the badge bounces, the drawer opens. |
+| Cart drawer: backdrop fades, panel slides in from the right | Feedback | CSS, base token, ease-out (transform and opacity), as the size guide drawer. Up to 420 px wide (`--cart-drawer-width`), full width below that. |
+| Drawer lines stagger in | Feedback | CSS keyframes each time the drawer opens: 24 px from the right plus fade, slow token, 70 ms stagger after a 180 ms lead, capped at 6 steps. |
+| Free-shipping bar fills | Feedback | `scaleX` transition, slow token, ease-out; fills from empty when the drawer opens or `/cart` loads, and follows every quantity change. |
+| Stepper press | Feedback | Scale 0.92, fast token. |
+| Checkout step change | Feedback | The new step slides 24 px and fades in (from the right going on, from the left going back), base token, ease-out; focus moves to its heading. |
+| Checkout progress bar | Feedback | `scaleX` transition, slow token, ease-out, one third per step; fills from empty on load. |
+| Phone order summary opens | Feedback | Opacity, base token; the chevron turns (transform). |
+| Confirmation check | Feedback | The ring scales 0.6 to 1 and fades in (slow token); the tick then draws itself (`stroke-dashoffset`, slow token, after the base token). |
+
+### Reduced motion and no JavaScript
+
+- Reduced motion: no flight (the badge count updates), the drawer fades in and out (150 ms reduced token) without sliding, no line stagger, the shipping and progress bars jump, steps change without a slide, the confirmation check is drawn from the start.
+- No JavaScript: the bag button is a link to `/cart`; the drawer is never shown (`data-js-only`). `/cart`, `/checkout` and the confirmation show their heading and a calm message that the bag needs JavaScript (the bag and the details live in browser storage).
+
+### What changed from the plan, and why
+
+- **The confirmation tick uses `stroke-dashoffset`**, the second named exception to rule 3. The Phase 4 brief asks for an SVG stroke draw; it is paint-only (no layout), runs once on a 64 px icon, and the ring around it uses transform and opacity.
+- **The badge bounces when the flight lands**, not on the add itself, so the three beats read in order: fly, bounce, drawer.
+- **Reduced motion keeps a 150 ms fade on the drawer**, as the brief allows ("fade at most"); nothing else in the cart moves.

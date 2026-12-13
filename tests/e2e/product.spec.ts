@@ -218,6 +218,10 @@ test.describe("product pages", () => {
     await expect(add).toHaveAccessibleName("Added");
     await expect(badge).toHaveText("1");
     await expect(page.locator("[data-product-status]")).toHaveText("Added to bag: Ashby, Stone, EU 42.");
+    // Phase 4: the cart drawer opens after an add; close it to add again.
+    await expect(page.locator("[data-cart-drawer]")).toHaveAttribute("data-open", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-cart-drawer]")).toHaveAttribute("data-open", "false");
     await add.click();
     await expect(badge).toHaveText("2");
     await expect(add).toHaveAttribute("data-state", "ready", { timeout: 4000 });
