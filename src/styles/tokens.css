@@ -152,6 +152,7 @@
   --hero-safe-bottom: var(--space-20); /* nothing important in the bottom 80 px on phones */
   --hero-shoe-angle: -6deg;
   --hero-cue-bob-count: 4; /* bobs at most 4 x 1200 ms, under 5 s (WCAG 2.2.2) */
+  --buy-bar-height: 72px; /* sticky buy bar on product pages, below 1024 px (Phase 3) */
   --border-hairline: 1px;
   --focus-ring-width: 2px;
   --focus-ring-offset: 3px;

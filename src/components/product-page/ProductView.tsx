@@ -24,6 +24,7 @@ import { ColourPicker } from "./ColourPicker";
 import { FitScale } from "./FitScale";
 import { Gallery } from "./Gallery";
 import { SizeGuideDrawer } from "./SizeGuideDrawer";
+import { StickyBuyBar } from "./StickyBuyBar";
 import { isAvailable, SizePicker } from "./SizePicker";
 import { useProductColour } from "./use-product-colour";
 import styles from "./ProductView.module.css";
@@ -45,6 +46,7 @@ export function ProductView({ view }: ProductViewProps) {
   const addedTimer = useRef(0);
   const guideButtonRef = useRef<HTMLButtonElement>(null);
   const sizePickerRef = useRef<HTMLDivElement>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
   const closeGuide = useCallback(() => setGuideOpen(false), []);
 
   // A trailing no-break space alternates, so the same message is read again.
@@ -149,7 +151,7 @@ export function ProductView({ view }: ProductViewProps) {
             />
               <FitScale fit={view.fit} fitNote={view.fitNote} />
               <div className={styles.purchase} data-js-only="">
-                <AddButton hasSize={size !== null} added={added} onPress={buy} />
+                <AddButton ref={addButtonRef} hasSize={size !== null} added={added} onPress={buy} />
                 <Link href="/cart" className={styles.viewBag}>
                   View bag
                 </Link>
@@ -164,6 +166,15 @@ export function ProductView({ view }: ProductViewProps) {
       <p className="visually-hidden" role="status" data-product-status="">
         {announcement}
       </p>
+      <StickyBuyBar
+        targetRef={addButtonRef}
+        title={view.title}
+        colourName={view.colours.find((item) => item.handle === colour)?.name ?? view.colours[0].name}
+        sizeLabel={size ? `EU ${size}` : null}
+        price={view.price}
+        added={added}
+        onPress={buy}
+      />
       <SizeGuideDrawer open={guideOpen} onClose={closeGuide} returnFocusRef={guideButtonRef} view={view} size={size} />
     </div>
   );

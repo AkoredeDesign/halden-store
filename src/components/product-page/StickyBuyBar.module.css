@@ -1,0 +1,98 @@
+/*
+ * Sticky buy bar (below 1024 px). Slides with transform; visibility switches
+ * at once on show and after the slide on hide, like the filter sheet.
+ */
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  min-block-size: calc(var(--buy-bar-height) + env(safe-area-inset-bottom, 0px));
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  border-block-start: var(--border-hairline) solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  visibility: hidden;
+  transform: translate3d(0, 100%, 0);
+  transition:
+    transform var(--motion-duration-base) var(--motion-ease-out),
+    visibility var(--motion-duration-base) var(--motion-ease-linear);
+}
+
+.bar[data-visible="true"] {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.summary {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.line,
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-snug);
+}
+
+.price {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* While the bar shows, focus never scrolls a control under it. */
+:global(html):has(.bar[data-visible="true"]) {
+  scroll-padding-block-end: calc(var(--buy-bar-height) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Room at the end of the page, so the bar never covers the footer's last line. */
+:global(body):has(.bar) {
+  padding-block-end: calc(var(--buy-bar-height) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+
+  :global(body):has(.bar) {
+    padding-block-end: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .bar[data-visible="true"] {
+    transition: none;
+  }
+}
