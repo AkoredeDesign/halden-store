@@ -65,6 +65,8 @@ export const semanticContrastPairs: readonly { foreground: string; background: s
   { foreground: "--color-text-muted", background: "--color-hero-from", use: "text" },
   { foreground: "--color-text", background: "--color-tile-loafer", use: "text" },
   { foreground: "--color-text", background: "--color-tile-cork", use: "text" },
+  { foreground: "--color-error", background: "--color-page", use: "text" },
+  { foreground: "--color-input-border", background: "--color-page", use: "icon" },
   { foreground: "--color-focus-ring", background: "--color-page", use: "icon" },
   { foreground: "--color-focus-ring", background: "--color-surface", use: "icon" },
   { foreground: "--color-focus-ring-on-dark", background: "--color-dark-bg", use: "icon" },

@@ -9,7 +9,7 @@ import { formatPrice } from "@/lib/format";
 import styles from "./OrderTotals.module.css";
 
 interface OrderTotalsProps {
-  totals: CartTotals;
+  totals: Pick<CartTotals, "subtotalCents" | "shippingCents" | "totalCents">;
   /** e.g. "Standard" or "Express (sample)". */
   shippingLabel: string;
 }

@@ -1,0 +1,263 @@
+/*
+ * Checkout. Phones: one column, the collapsible summary first. From 1024 px:
+ * the steps on the left, the summary sticky on the right. The view keeps at
+ * least a screen of height, so the footer never sits in the first screen and
+ * never moves when the browser-only view replaces the server HTML.
+ * Step change: the new step slides 24 px and fades in (transform and
+ * opacity, base token, ease-out), from the right going on, from the left
+ * going back. Reduced motion: no slide, no fade.
+ */
+.view {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  min-block-size: 100svh;
+  padding-block: calc(var(--header-height) + var(--space-8)) var(--space-16);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-6);
+  overflow-x: clip;
+}
+
+.panel[data-direction="forward"],
+.panel[data-direction="back"] {
+  animation: step-in var(--motion-duration-base) var(--motion-ease-out) backwards;
+}
+
+.panel[data-direction="back"] {
+  --step-from: calc(var(--motion-distance-rise) * -1);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--step-from, var(--motion-distance-rise)), 0, 0);
+  }
+}
+
+.stepTitle {
+  font-size: var(--font-size-2xl);
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-6));
+}
+
+.stepTitle:focus {
+  outline: none;
+}
+
+.form,
+.review {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+}
+
+.pair {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.methods {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.method {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  min-block-size: var(--tap-target-min);
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--color-input-border);
+  border-radius: var(--space-3);
+  cursor: pointer;
+}
+
+.method:has(input:checked) {
+  border-color: var(--color-text);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-text);
+}
+
+.method input {
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  margin: var(--space-1) 0 0;
+  accent-color: var(--color-text);
+}
+
+.methodText {
+  display: grid;
+}
+
+.methodName {
+  font-weight: var(--font-weight-medium);
+}
+
+.methodPrice {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--space-12);
+  padding-inline: var(--space-8);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-page);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.primary:active {
+  transform: scale(0.98);
+}
+
+.back,
+.change {
+  min-block-size: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.block {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-end: var(--space-5);
+  border-block-end: var(--border-hairline) solid var(--color-border);
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.blockTitle {
+  font-size: var(--font-size-lg);
+}
+
+.address {
+  font-style: normal;
+}
+
+.payment {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-hairline) solid var(--color-input-border);
+  border-radius: var(--radius-card);
+}
+
+.muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.empty {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.emptyTitle {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+}
+
+.noscript {
+  max-inline-size: 36rem;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    gap: var(--space-16);
+  }
+
+  .side {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+  }
+
+  .main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-direction="forward"],
+  .panel[data-direction="back"] {
+    animation: none;
+  }
+
+  .primary {
+    transition: none;
+  }
+
+  .primary:active {
+    transform: none;
+  }
+}

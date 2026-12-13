@@ -1,0 +1,115 @@
+/*
+ * Checkout summary: a collapsible sand panel on phones and tablets; from
+ * 1024 px always open and sticky. Opening fades the panel (opacity only).
+ */
+.summary {
+  display: grid;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: var(--space-12);
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.chevron {
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.summary[data-open="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.toggleTotal {
+  font-size: var(--font-size-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  display: none;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-5) var(--space-5);
+}
+
+.summary[data-open="true"] .panel {
+  display: grid;
+  animation: panel-in var(--motion-duration-base) var(--motion-ease-out);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Phones and tablets: the toggle names the panel. */
+.title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .summary {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-4));
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .panel,
+  .summary[data-open="true"] .panel {
+    display: grid;
+    padding: var(--space-6);
+    animation: none;
+  }
+
+  .title {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-size: var(--font-size-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+
+  .summary[data-open="true"] .panel {
+    animation: none;
+  }
+}

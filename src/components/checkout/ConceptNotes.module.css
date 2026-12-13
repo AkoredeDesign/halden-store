@@ -1,0 +1,11 @@
+.notes {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: var(--focus-ring-width) solid var(--color-accent);
+  font-size: var(--font-size-sm);
+}
+
+.notice {
+  color: var(--color-text-muted);
+}

@@ -72,6 +72,11 @@
   /* Behind the filter sheet (Phase 2): translucent espresso. */
   --color-backdrop: rgb(42 32 26 / 0.4);
 
+  /* Checkout form (Phase 4): field borders meet 3:1 against the page (umber,
+   * 5.6), and error text is cognac on oatmeal (4.6), never on sand. */
+  --color-input-border: var(--palette-umber);
+  --color-error: var(--palette-cognac);
+
   --color-focus-ring: var(--palette-espresso);
   --color-focus-ring-on-dark: var(--palette-oatmeal);
 

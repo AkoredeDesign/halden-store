@@ -4,6 +4,8 @@ Halden is an invented men's footwear brand: mature casual suede shoes in warm ne
 
 > **Concept store by Ecom Elevate. No real orders.** Halden is not a real brand and this is not a real shop. No real orders are taken and no payment is collected. Reviews are sample content. All names are invented; no real brand names, logos or photos are used. The site is set to noindex.
 
+**Bag and checkout:** the bag is kept in this browser's localStorage (product, colour, size and quantity only). The three-step checkout has no payment step and no card fields. Contact and delivery details are kept in the tab's sessionStorage only, so a refresh keeps them; they are cleared when the concept order is placed, and the browser drops them when the tab closes. "Place concept order" saves a sample confirmation in the same sessionStorage and empties the bag. Nothing is sent anywhere: no request, no order system, no payment.
+
 **Newsletter form:** the footer sign-up checks the email address in the browser and shows an inline thank-you. Nothing is sent and nothing is stored (no request, no localStorage, no cookie).
 
 ## Stack
