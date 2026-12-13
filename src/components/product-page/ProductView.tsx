@@ -131,7 +131,12 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
     setAnnouncement((previous) => (previous === text ? `${text}\u00a0` : text));
   }, []);
 
-  useEffect(() => () => window.clearTimeout(addedTimer.current), []);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Marks the page as interactive (tests wait for it).
+    rootRef.current?.setAttribute("data-product-ready", "");
+    return () => window.clearTimeout(addedTimer.current);
+  }, []);
 
   /** "Select a size": bring the picker into view, highlight it, say why, and put focus on a size. */
   const askForSize = () => {
@@ -168,7 +173,7 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
   };
 
   return (
-    <div className={styles.page}>
+    <div ref={rootRef} className={styles.page}>
       <div className={`container ${styles.layout}`}>
         <div className={styles.gallery}>
           <Gallery title={view.title} colours={view.colours} colour={colour} />

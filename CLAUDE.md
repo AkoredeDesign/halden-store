@@ -27,7 +27,7 @@ Companion docs: `DESIGN.md` (tokens, type, shape, components, voice), `MOTION.md
 | `npm run check:images` | Lists Batch 1 and Batch 2 images as present or missing. Informational, never fails. |
 | `npm run generate:placeholders` | Rewrites the SVG placeholders in `public/placeholders/`. |
 | `npm run test:smoke` | Playwright `@smoke` tests on the existing production build (run `npm run build` first; target under 3 minutes): axe at 390 and 1440 and overflow at 320 and 390 on `/`, `/collections/all` and `/products/ashby`, layout shift on `/`, console errors, noindex header and robots.txt, `/dev/*` 404. |
-| `npm run test:area -- <area>` | Only the specs for one area: `home`, `collections`, `shell`, `data` (a file in `tests/e2e/`), a path, or a tag such as `@smoke`. |
+| `npm run test:area -- <area>` | Only the specs for one area: `home`, `collections`, `product`, `shell`, `data` (a file in `tests/e2e/`), a path, or a tag such as `@smoke`. |
 | `npm run test:full` | Every Playwright test in `tests/e2e/` (axe, overflow, layout shift, console, reduced motion, no-JS, filters, wipe, robots, 404s). Once before a merge. |
 | `npm run shots -- phase-N [--video]` | Opt-in screenshots: at most 6 (the pages in `tests/shots/shots.ts` at 390 and 1440) into `docs/screenshots/phase-N/`; videos only with `--video` (needs `npx playwright install ffmpeg` once). Refuses a phase already ticked in BUILD-PLAN.md. |
 | `npm run measure:cls -- [path ...]` | Layout shift under Slow 4G, cache off, 3 runs at 320, 390 and 1440 (starts and stops its own server). Only when the Fast workflow says so. |
@@ -126,8 +126,8 @@ Reports
 - `src/lib/images.ts`: `getProductImage(handle, colour, view)`; real file in `public/products/` wins, else `public/placeholders/`.
 - `src/lib/reveal.ts`: IntersectionObserver reveals (used where GSAP is not loaded, e.g. the footer wordmark), `useReducedMotion`, `prefersReducedMotion`.
 - `src/lib/gsap.ts`, `src/lib/use-gsap-context.ts`, `src/lib/motion-reveal.tsx`: GSAP entry point, context hook, `Reveal` (left, right, up, none; once only). `src/lib/no-flash.ts`: the head script that adds `html.js` (4 s failsafe). `src/lib/motion-pause.ts`: the shared pause-motion state.
-- `src/lib/storage.ts`, `cart-store.ts`, `favourites-store.ts`: localStorage stores with in-memory fallback.
-- `src/components/`: `header/`, `footer/`, `home/`, `product/ProductCard`, `ui/PillLink`, `coming-soon/` (temporary routes, listed in BUILD-PLAN.md).
+- `src/lib/storage.ts`, `cart-store.ts`, `favourites-store.ts`, `recently-viewed-store.ts`: localStorage stores with in-memory fallback. `src/lib/product-view.ts`: the server-built product page view.
+- `src/components/`: `header/`, `footer/`, `home/`, `product/ProductCard`, `product-page/` (the product page, Phase 3), `ui/PillLink`, `coming-soon/` (temporary routes, listed in BUILD-PLAN.md).
 - `src/app/dev/*/page.dev.tsx`: development-only pages (enabled by `pageExtensions` under `next dev` only).
 - `tests/e2e/`: Playwright specs (`@smoke` tags mark the quick gate); `tests/shots/`: opt-in screenshots (`npm run shots`); `tests/verify/`: the post-merge browser check. `scripts/`: test-area, shots, measure-cls, measure-bundle, verify-production (`scripts/lib/prod-server.mjs` starts and stops their server). `docs/screenshots/`: review screenshots per phase.
 

@@ -4,9 +4,9 @@
  * reviewed (the pages it changed); keep it to 3 pages.
  */
 export const SHOT_PAGES: readonly { name: string; path: string }[] = [
-  { name: "home", path: "/" },
-  { name: "collection", path: "/collections/court" },
-  { name: "product", path: "/products/ashby" },
+  { name: "product-ashby", path: "/products/ashby" },
+  { name: "product-soren-espresso", path: "/products/soren?colour=espresso" },
+  { name: "product-marlo", path: "/products/marlo" },
 ];
 
 export const SHOT_SIZES = [

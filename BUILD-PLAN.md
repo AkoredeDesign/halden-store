@@ -13,7 +13,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **2. Collections** (built on branch `phase-2/collections`, approved by the owner on a phone and merged into `main` on 2026-12-12): collection pages, product card system, side-in grid, filters, sort, mobile filter sheet, page-change wipe.
   - Owner checks: filters and sorting, cards animate once, wipe feels quick.
   - Needs: none.
-- [ ] **3. Product page**: gallery with zoom, colour dots, size picker, size guide, fit note, materials and care, sticky buy bar.
+- [x] **3. Product page** (built on branch `phase-3/product`, waiting for the owner's review on a phone; not merged): gallery with zoom, colour dots, size picker, size guide, fit note, materials and care, sticky buy bar.
   - Owner checks: swiping the gallery, size pop, sticky bar.
   - Needs: Batch 2 images (can arrive later).
 - [ ] **4. Cart and checkout**: cart drawer, fly-to-cart, cart page, free-shipping bar, 3-step concept checkout, confirmation.
@@ -44,13 +44,16 @@ Done and merged into `main` (fast-forward) on 2026-12-12, after the owner approv
 
 Done and merged into `main` (fast-forward) on 2026-12-12, after the owner approved the preview on a phone and asked for three fixes (home hero layout shift at 320, filtered URLs, sample stock). Built on `phase-2/collections`: fonts back to `display: swap`; `/collections/court`, `loafer`, `cork` and `all` prerendered, with a real 404 status for unknown handles (`src/proxy.ts`); "Shop all" links; collection header banner; toolbar with sort, inline filters (desktop) and a filter sheet (phones and tablets), chips, URL state and a live count; the product grid with side-in and rise reveals and the filtered fade-up; the page-change wipe with focus management. Playwright: `tests/e2e/collections.spec.ts`. Screenshots and videos: `docs/screenshots/phase-2/`.
 
+### Phase 3 status
+
+Built on `phase-3/product` (not merged): `/products/[handle]` for the 8 products, prerendered, real 404 for other handles (the Phase 2 proxy), "Ashby | Halden" titles, noindex, no structured data. Product data gains `fit` (-1, 0, 1), `details` and `careNote`; the suede care guide is `src/data/care.ts`. Page: gallery (swipe and dots on phones, thumbnail rail from 1024 px, cursor zoom on pointer devices, full-screen lightbox), named colour swatches with `?colour=`, size picker with sold-out sizes, size guide drawer, fit scale, add to bag into the cart store with a check morph and a badge bounce, "View bag" link, sticky buy bar below 1024 px, accordions (Details, Materials, Care, Shipping and returns), Complete the look, Recently viewed, and an empty `#reviews` slot for Phase 5. Code in `src/components/product-page/`. Playwright: `tests/e2e/product.spec.ts` (39 tests; the product page's smoke coverage moved there from `shell.spec.ts`). Screenshots: `docs/screenshots/phase-3/`.
+
 ## Temporary routes to replace
 
 Added in Phase 1 so no link on the site 404s. Each is a branded "This page is being built" page (`src/components/coming-soon/ComingSoon.tsx`) with a link home, real title and description, noindex, and status 200. Replace each in the phase named, then delete its row.
 
 | Route | File | Replaced in |
 | --- | --- | --- |
-| `/products/[handle]` (the 8 products; others a real 404 from `src/proxy.ts` since Phase 2) | `src/app/products/[handle]/page.tsx` | Phase 3. Product page |
 | `/cart` | `src/app/cart/page.tsx` | Phase 4. Cart and checkout |
 | `/about` | `src/app/about/page.tsx` | Phase 6. Signature scenes (about and craft) |
 | `/size-guide` (also `#fit-notes` from the footer) | `src/app/size-guide/page.tsx` | Phase 6. Signature scenes (size guide) |
@@ -105,6 +108,16 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-12 (Phase 2 close-out): merged into `main` by fast-forward after lint, typecheck, check:tokens, check:images and build, and two full Playwright production runs (133 passed and 3 dev-only skipped in each, none failed). Rollback commit: 82ceb12 (Phase 1 close-out).
 
 - 2026-12-12 (workflow): fast workflow (CLAUDE.md, "Fast workflow"). Tests tagged and run in layers: `test:smoke` (22 `@smoke` tests), `test:area -- <area>`, `test:full` (once before a merge); Playwright fully parallel on half the CPU cores (2 of 4 here), one build and one server per run; fixed sleeps replaced by condition waits where one works. Screenshots and videos moved out of the test runs into opt-in `npm run shots -- phase-N` (at most 6, own phase folder, video only with `--video`). Throttled layout shift (`measure:cls`, 3 runs per size) and bundle size (`measure:bundle`) only when the rules say so; post-merge check is `verify:prod` (HTTP checks plus one axe and overflow run), not the full suite on production. Times on this machine: smoke checks 106 s serial before, 60 s now (64 s wall with the server start); full suite 7.6 to 9.8 min before, 3.8 min now (no screenshots or videos in it).
+
+- 2026-12-13 (Phase 3): product data. `fit` per product matches the fit notes: Merrow and Marlo -1 (runs small or narrow), Soren 1 (runs large), the others 0. `details` are short construction facts from the brief's build text; `careNote` is the product's existing sole, panel or footbed care line (no new claims). The fit scale reads "Runs small, True to size, Runs large"; its text line uses the fit note (and the scale label when the note does not start with it).
+- 2026-12-13 (Phase 3): load motion is CSS only (no GSAP on product pages): the gallery slides 48 px (new token `--motion-distance-slide`), the title, price and material rise with the stagger token. The price is fully shown by 740 ms and visible from the first frames (opacity rising), within rule 2.
+- 2026-12-13 (Phase 3): one scroll-snap track for the gallery at every width; phones swipe it with dots, desktop drives it from the thumbnail rail. Every colour's image sits in each frame as a layer, so a colour change is a pure 320 ms crossfade; a valid `?colour=` is applied before first paint by an inline script right after the gallery (no first-colour flash), and an invalid one is removed from the address. The detail view is per colour (each colour has its own detail file name), which settles the PLACEHOLDERS question.
+- 2026-12-13 (Phase 3): the lightbox also opens on a mouse click and on Enter, not only on touch, so keyboard and desktop users can reach the full-screen view; hover zoom stays the pointer-device behaviour. It opens at 2x with drag to pan (pointer events, no pinch).
+- 2026-12-13 (Phase 3): sizes are native radios in a labelled radio group (arrow keys skip sold-out sizes). "Select a size" scrolls the picker to the centre, fades a cognac ring twice (opacity), focuses the first size for sale and announces "Choose a size to continue".
+- 2026-12-13 (Phase 3): cart lines now hold `variantId`, `handle`, `colour`, `size`, `quantity` and `unitPrice` (`handle` added for Phase 4's cart). Older line shapes fail validation and read as an empty bag (nothing could add lines before Phase 3). After an add the header comes back into view and the badge bounces (header change; throttled layout shift re-measured, see below).
+- 2026-12-13 (Phase 3): the sticky bar uses a per-frame passive scroll check, not an IntersectionObserver: a jump from below the screen to above it never changes the intersection. It shows only once the main button has left through the top. The body has permanent bottom room for it below 1024 px (no shift when it appears) and `scroll-padding-block-end` while it shows. The safe-area inset is respected through `env()`; the viewport meta was not changed to `viewport-fit=cover`, so on iOS the inset is 0 and Safari keeps the bar above its own toolbar.
+- 2026-12-13 (Phase 3): Details starts open; Materials, Care and Shipping and returns start closed. Closed panels hide only under `html.js`, so without JavaScript every panel is open. Without JavaScript the buying controls (swatches, sizes, size guide, add to bag, sticky bar, gallery dots and thumbnails) are hidden with `data-js-only`; name, price, details, all accordion text and the first colour's three images show.
+- 2026-12-13 (Phase 3): layout shift. Under Slow 4G the breadcrumb's slash (6.2 px in Instrument Sans, 4 px in its fallback) moved the current crumb 2 to 4 px as the font swapped (0.00003 at 390, 0.00007 at 320); the separator now has a fixed 8 px box and the crumb links a 44 px minimum. `npm run measure:cls` (Slow 4G, cache off, 3 runs): `/`, `/products/ashby`, `/products/soren` 0 at 320 and 390, 0.0000672 at 1440 (the desktop nav, as before).
 
 ## Open items
 

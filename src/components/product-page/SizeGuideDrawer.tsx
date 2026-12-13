@@ -50,7 +50,8 @@ export function SizeGuideDrawer({ open, onClose, returnFocusRef, view, size }: S
           </button>
         </div>
 
-        <div className={styles.body}>
+        {/* Focusable, so keyboard users can scroll the guide (axe scrollable-region-focusable). */}
+        <div className={styles.body} tabIndex={0} role="group" aria-labelledby="size-guide-title">
           <section className={styles.section} aria-labelledby="size-guide-chart">
             <h3 id="size-guide-chart" className={styles.subtitle}>
               Size chart

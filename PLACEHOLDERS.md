@@ -8,7 +8,7 @@ What is not final yet. Remove an entry when the real thing lands.
 - Real images drop in with no code change: save them as `public/products/<handle>-<colour>-<view>.<ext>` (views: `side`, `pair`, `detail`, and `ashby-stone-hero` for the hero cut-out), `public/collections/<court|loafer|cork>.<ext>`, `public/materials/<suede|stitching|sole>.<ext>`. Formats: avif, webp, png, jpg. The file list refreshes on `npm run dev` and `npm run build`.
 - `npm run check:images` shows which Batch 1 (12) and Batch 2 (39) images exist and which are missing.
 - Real images are assumed to be 4:5 at 1600 x 2000 for layout until Phase 7 sets exact sizes.
-- Detail close-ups are planned per product (primary colour) in the brief; other colours show their own placeholder until Phase 3 decides how detail shots are shared between colours.
+- Detail close-ups are planned per product (primary colour) in the brief. Phase 3 shows a detail view per colour (`<handle>-<colour>-detail`), so each colour needs its own detail file; until then each shows its own placeholder.
 
 ## Sample tags
 
@@ -18,7 +18,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 - Stock is sample data, not real inventory (set 2026-12-12). Each product seed in `src/data/products.ts` lists its sold-out sizes per colour (`soldOut`), written out explicitly, never random: 16 of the 126 variants (about one in eight). Ashby EU 46 (all colours); Calder EU 40 (both colours); Merrow EU 45 in Stone only; Ellis EU 41 in Sand and EU 46 (both colours); Soren EU 42 in Espresso; Quay EU 40 (both colours) and EU 44 in Stone; Marlo EU 43 in Espresso; Tobin EU 46 in Sand and EU 45 in Stone.
 - Rules (checked by `tests/e2e/data.spec.ts`): every colour of every product keeps at least 5 sizes for sale, no product is sold out, and some sizes are sold out in only one colour.
-- The size filter matches a product when at least one variant in that size is for sale, in a selected colour if a colour filter is on. Cards still show the full run offered ("EU 40–46"); sold-out sizes are shown on the product page from Phase 3.
+- The size filter matches a product when at least one variant in that size is for sale, in a selected colour if a colour filter is on. Cards still show the full run offered ("EU 40–46"); the product page shows sold-out sizes as disabled and struck through (Phase 3).
 
 ## Size conversion
 
@@ -31,7 +31,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Temporary routes
 
-- `/products/[handle]`, `/cart`, `/about`, `/size-guide` are "This page is being built" pages (the collection pages are real since Phase 2). The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
+- `/cart`, `/about`, `/size-guide` are "This page is being built" pages (the collection pages are real since Phase 2, the product pages since Phase 3). The product page's "View bag" link goes to the temporary `/cart`. The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
 
 ## Home page (Phase 1)
 
@@ -49,6 +49,12 @@ What is not final yet. Remove an entry when the real thing lands.
 - Price bands come from the sample prices (under $120, $120 to $179, $180 and over); they change by themselves if prices change.
 - Every product is offered in EU 40 to 46; the size filter narrows the list through the sample stock (see "Sample stock" above).
 - The Newest sort uses the sample "New" tag, not a real date.
+
+## Product pages (Phase 3)
+
+- Every gallery image is a placeholder (side, pair, detail per colour).
+- The suede care guide (`src/data/care.ts`), the "How to measure" steps in the size guide and the product `details` lists are first drafts in the brief's voice. The care guide is general suede care, not tested on a real Halden material.
+- Reviews: `#reviews` is an empty slot until Phase 5.
 
 ## Copy
 

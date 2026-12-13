@@ -88,9 +88,14 @@
   gap: var(--space-2);
 }
 
+/* Fixed width: the slash is 6 px in the web font and 4 px in its fallback, so
+ * a free-width slash would move the crumbs after it as the font swaps in. */
 .crumbs li + li::before {
   content: "/";
   content: "/" / "";
+  display: inline-block;
+  inline-size: var(--space-2);
+  text-align: center;
   color: var(--color-text-muted);
 }
 

@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { horizontalOverflow, mode, watchConsole, widths } from "./helpers";
 
-// Pages other than home and the collection pages (own specs: home.spec.ts, collections.spec.ts).
+// Pages other than home, the collection pages and the product pages (own specs:
+// home.spec.ts, collections.spec.ts, product.spec.ts).
 const pages = [
   { path: "/404", name: "404", status: 404, heading: "Page not found" },
-  { path: "/products/ashby", name: "product-ashby", status: 200, heading: "This page is being built" },
   { path: "/cart", name: "cart", status: 200, heading: "This page is being built" },
   { path: "/about", name: "about", status: 200, heading: "This page is being built" },
   { path: "/size-guide", name: "size-guide", status: 200, heading: "This page is being built" },
@@ -13,7 +13,7 @@ const pages = [
 
 for (const target of pages) {
   test.describe(`${target.name} (${target.path})`, () => {
-    test("loads with the expected status and no console errors", { tag: target.path === "/products/ashby" ? "@smoke" : [] }, async ({ page }) => {
+    test("loads with the expected status and no console errors", async ({ page }) => {
       const errors = watchConsole(page, target.status);
       const response = await page.goto(target.path, { waitUntil: "networkidle" });
       expect(response?.status()).toBe(target.status);
@@ -22,7 +22,7 @@ for (const target of pages) {
     });
 
     for (const width of [390, 1440]) {
-      test(`axe finds 0 violations at ${width}`, { tag: target.path === "/products/ashby" ? "@smoke" : [] }, async ({ page }) => {
+      test(`axe finds 0 violations at ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(target.path, { waitUntil: "networkidle" });
         const results = await new AxeBuilder({ page }).analyze();
@@ -33,9 +33,9 @@ for (const target of pages) {
   });
 }
 
-for (const target of pages.slice(0, 2)) {
+for (const target of pages.slice(0, 1)) {
   for (const width of widths) {
-    test(`${target.name}: no horizontal overflow at ${width}`, { tag: target.path === "/products/ashby" && width <= 390 ? "@smoke" : [] }, async ({ page }) => {
+    test(`${target.name}: no horizontal overflow at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(target.path, { waitUntil: "networkidle" });
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);

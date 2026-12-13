@@ -28,6 +28,7 @@ One shared timing file: `src/lib/motion.ts`, mirrored by name and value in `src/
 | `--motion-duration-marquee` | 48000 ms | One loop of the materials marquee (Phase 1) |
 | `--motion-distance-lift` | 6 px | Card and tile lift on hover or tap (Phase 1) |
 | `--motion-distance-rise` | 24 px | Rise distance for "up" reveals and chips (Phase 1) |
+| `--motion-distance-slide` | 48 px | Product gallery slide-in on load (Phase 3) |
 | `--motion-ease-out` | cubic-bezier(0.22, 1, 0.36, 1) | Reveals, drawers |
 | `--motion-ease-in-out` | cubic-bezier(0.65, 0, 0.35, 1) | Page wipes, pinned sections |
 | `--motion-ease-linear` | linear | Reduced-motion fade, marquee |
@@ -61,7 +62,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 
 1. Every reveal plays once, the first time the element enters the screen, never on every scroll.
 2. Price, size picker and the buy button are never hidden for more than 600 ms by an animation.
-3. Animate transform and opacity only. Nothing animates width, height, top or left.
+3. Animate transform and opacity only. Nothing animates width, height, top or left. One exception since Phase 3: the product page accordion panels animate their height (see "Built in Phase 3").
 4. The hero image (the largest paint on the page) is never faded in from zero opacity; it slides or scales only, so loading speed is not hurt.
 5. Reserve space for everything that moves, so layout shift stays at 0.
 6. Reduced motion: no parallax, no pinning, no flying image; reveals become a 150 ms fade.
@@ -152,3 +153,36 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 - **The banner image drift is scroll-linked**, not a looping ambient drift, so it needs no pause button.
 - **Reduced motion** shows the grid, the heading and the banner at once, with no wipe; the filter sheet appears without sliding.
 - **Filtered or sorted URLs on load** (`?colour=`, `size`, `price`, `sort`): the static HTML holds the default view, so the head script (`src/lib/no-flash.ts`) sets `data-view-pending` on `<html>` before first paint and the collection browser (toolbar, count, chips, grid) is hidden with `visibility` (its space kept). The browser removes the attribute in the same layout effect that applies the URL state; failsafe: the head script removes it after 600 ms (`motionLimits.maxHiddenMs`) whatever happens. Hydration often comes later than 600 ms (1 to 3 s on Slow 4G), so the switch itself must not shift: the cards are still held by their reveal pre-hide until the script runs, and the Filter button's count is a corner badge (like the bag count) so it never widens the button and wraps the sort. Limit: under reduced motion the cards are not pre-hidden, so if the script arrives after 600 ms a sorted URL shows the default order first and then reorders (measured 0.054 at 390).
+
+## Built in Phase 3 (product page)
+
+No GSAP on product pages: CSS transitions and keyframes, a few passive listeners, one IntersectionObserver (fit scale). Script values in `motionScene.product` (zoom 2x, lightbox 2x, "Added" hold 1600 ms).
+
+### Scenes, by layer
+
+| Where | Layer | How |
+| --- | --- | --- |
+| Load: gallery slides in 48 px; title, price and material rise 24 px with the 70 ms stagger | Structural | CSS keyframes, slow token, ease-out, `backwards` fill, only under `html.js` and no reduced-motion preference. The gallery image is never faded (LCP). Price fully shown by 740 ms, visible from the first frames (rule 2). |
+| Colour change: images crossfade | Feedback | Every colour is a layer in each frame; the gallery's `data-colour` picks the visible one; opacity, base token (320 ms). |
+| Gallery swipe and dots; thumbnail rail's active frame slides | Feedback | Native scroll-snap; dots follow the scroll (rAF); the rail frame moves with transform, base token. |
+| Cursor zoom (pointer devices) | Feedback | 2x scale plus a translate that keeps the point under the cursor in place; fast-token transition on enter and leave. |
+| Lightbox fades in; image pans | Feedback | Opacity, base token; drag sets a transform directly (no transition), clamped to the image edges. |
+| Size picked: pops 0.96 to 1; fit hint fades in | Feedback | CSS keyframes, fast token (pop) and base token (hint). |
+| "Select a size": ring around the picker fades in and out twice | Feedback | Opacity only, slow token x 2, ease-in-out; no shaking. |
+| Add to bag: label morphs to a check and "Added" for 1.6 s; header badge bounces once | Feedback | Opacity and transform, base token. The header returns into view on add. |
+| Fit scale marker slides into place once on screen | Feedback | Transform and opacity, slow token, once. |
+| Sticky buy bar slides up below 1024 px | Feedback | Transform, base token, ease-out; visibility after the slide on hide. |
+| Size guide drawer slides in (right from 768 px, bottom sheet on phones); backdrop fades | Feedback | Transform and opacity, base token, as the filter sheet. |
+| Accordion panels open and close | Feedback | **The one exception to rule 3**: the panel's grid row animates from 0fr to 1fr (a height change), base token, ease-out. Allowed because it is only ever started by the visitor pressing a heading (never on load or scroll), so it is not counted as layout shift, and a height animation is the only way the content below can follow smoothly. The chevron turns with transform. Reduced motion: no animation. |
+
+### Reduced motion and no JavaScript
+
+- Reduced motion: nothing slides or rises on load, no crossfade, no zoom transition, no pop, no highlight ring, no morph transition, no badge bounce, the bar and drawer appear without sliding, accordions open at once. Zoom and the lightbox still work.
+- No JavaScript: everything is in place (load motion runs only under `html.js`), every accordion panel is open, the first colour's images show, and the buying controls are hidden (`data-js-only`).
+
+### What changed from the plan, and why
+
+- **Add to bag has no flying image and no drawer yet**: Phase 4 adds fly-to-cart and the cart drawer, as planned in the phase prompt.
+- **The lightbox opens on click and Enter too**, not only on tap, so keyboard and desktop users reach the full-screen view.
+- **The sticky bar watches scroll per frame**, not with an IntersectionObserver, because a fast jump past the button never changes its intersection.
+
