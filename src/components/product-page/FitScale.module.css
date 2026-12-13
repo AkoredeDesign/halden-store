@@ -1,0 +1,110 @@
+/* Fit scale. Feedback layer: the marker moves with transform and opacity only. */
+.fit {
+  --marker-size: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.heading {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* The lane spans the track; translating it by 0, 50 or 100 percent of its own
+ * width puts the marker on the left, middle or right point. */
+.scale {
+  position: relative;
+  block-size: var(--marker-size);
+  margin-inline: calc(var(--marker-size) / 2);
+}
+
+.track {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: var(--border-hairline);
+  background: var(--color-border);
+}
+
+.tick {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  margin: calc(var(--space-1) * -1) 0 0 calc(var(--space-1) * -1);
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.tick[data-point="-1"] {
+  inset-inline-start: 0;
+}
+
+.tick[data-point="0"] {
+  inset-inline-start: 50%;
+}
+
+.tick[data-point="1"] {
+  inset-inline-start: 100%;
+}
+
+.lane {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc((var(--fit) + 1) * 50%), 0, 0);
+}
+
+.marker {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--marker-size) / -2);
+  inline-size: var(--marker-size);
+  block-size: var(--marker-size);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.labels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.labels li:nth-child(2) {
+  text-align: center;
+}
+
+.labels li:nth-child(3) {
+  text-align: end;
+}
+
+.labels li[data-current="true"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.text {
+  font-size: var(--font-size-sm);
+}
+
+@keyframes marker-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Script and no reduced motion: hidden until on screen, then slides into place. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .scale:not([data-play]) .lane {
+    opacity: 0;
+  }
+
+  .scale[data-play="run"] .lane {
+    animation: marker-in var(--motion-duration-slow) var(--motion-ease-out) backwards;
+  }
+}

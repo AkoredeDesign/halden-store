@@ -38,6 +38,12 @@
   justify-self: stretch;
 }
 
+.controls {
+  display: grid;
+  gap: var(--space-5);
+  margin-block-start: var(--space-3);
+}
+
 .info {
   grid-area: info;
   min-inline-size: 0;

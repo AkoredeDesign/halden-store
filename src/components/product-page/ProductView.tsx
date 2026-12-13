@@ -12,10 +12,15 @@
  * JavaScript or with reduced motion everything is in place from the start.
  * The gallery image is never faded (it is the LCP); it only moves.
  */
-import type { CSSProperties } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import type { ProductView as View } from "@/lib/product-view";
+import type { ColourHandle, EuSize } from "@/types";
+import { ColourPicker } from "./ColourPicker";
+import { FitScale } from "./FitScale";
 import { Gallery } from "./Gallery";
+import { SizeGuideDrawer } from "./SizeGuideDrawer";
+import { isAvailable, SizePicker } from "./SizePicker";
 import { useProductColour } from "./use-product-colour";
 import styles from "./ProductView.module.css";
 
@@ -27,7 +32,28 @@ const rise = (index: number) => ({ "--rise-index": index }) as CSSProperties;
 
 export function ProductView({ view }: ProductViewProps) {
   const collectionHref = `/collections/${view.collection.handle}`;
-  const [colour] = useProductColour(view);
+  const [colour, setColour] = useProductColour(view);
+  const [size, setSize] = useState<EuSize | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [attention] = useState(0);
+  const guideButtonRef = useRef<HTMLButtonElement>(null);
+  const sizePickerRef = useRef<HTMLDivElement>(null);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
+
+  // A trailing no-break space alternates, so the same message is read again.
+  const announce = useCallback((text: string) => {
+    setAnnouncement((previous) => (previous === text ? `${text}\u00a0` : text));
+  }, []);
+
+  const changeColour = (next: ColourHandle) => {
+    setColour(next);
+    if (size && !isAvailable(view.variants, next, size)) {
+      const name = view.colours.find((item) => item.handle === next)?.name ?? next;
+      setSize(null);
+      announce(`EU ${size} is sold out in ${name}. Choose another size.`);
+    }
+  };
 
   return (
     <div className={styles.page}>
@@ -71,11 +97,35 @@ export function ProductView({ view }: ProductViewProps) {
             <p className={`${styles.material} ${styles.rise}`} style={rise(2)}>
               {view.tagline}
             </p>
+
+            <div className={styles.controls}>
+              <ColourPicker colours={view.colours} colour={colour} onChange={changeColour} />
+              <SizePicker
+              ref={sizePickerRef}
+              sizes={view.sizes}
+              variants={view.variants}
+              colour={colour}
+              size={size}
+              onChange={setSize}
+              sizeChart={view.sizeChart}
+              fitNote={view.fitNote}
+              attention={attention}
+              guideOpen={guideOpen}
+              guideButtonRef={guideButtonRef}
+              onOpenGuide={() => setGuideOpen(true)}
+            />
+              <FitScale fit={view.fit} fitNote={view.fitNote} />
+            </div>
           </div>
         </div>
 
         <div className={styles.info} />
       </div>
+
+      <p className="visually-hidden" role="status" data-product-status="">
+        {announcement}
+      </p>
+      <SizeGuideDrawer open={guideOpen} onClose={closeGuide} returnFocusRef={guideButtonRef} view={view} size={size} />
     </div>
   );
 }

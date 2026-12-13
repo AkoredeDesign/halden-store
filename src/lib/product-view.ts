@@ -13,7 +13,6 @@ import type {
   ColourHandle,
   ColourName,
   EuSize,
-  FitGuide,
   FitValue,
   Money,
   Product,
@@ -70,7 +69,7 @@ export interface ProductView {
   sizes: readonly EuSize[];
   variants: readonly ViewVariant[];
   sizeChart: readonly SizeConversion[];
-  fitGuide: FitGuide;
+  fitGuide: { summary: string; notes: readonly { handle: ProductHandle; title: string; fit: string }[] };
   shipping: readonly string[];
 }
 
@@ -116,7 +115,10 @@ export function toProductView(product: Product): ProductView {
       available: variant.availableForSale,
     })),
     sizeChart,
-    fitGuide,
+    fitGuide: {
+      summary: fitGuide.summary,
+      notes: fitGuide.notes.map((note) => ({ handle: note.product, title: getProduct(note.product).title, fit: note.fit })),
+    },
     shipping: [
       storePolicies.shipping,
       `${RETURN_WINDOW_DAYS}-day returns: send unworn pairs back within ${RETURN_WINDOW_DAYS} days.`,

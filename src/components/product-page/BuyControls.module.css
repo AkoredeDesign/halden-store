@@ -1,0 +1,232 @@
+/*
+ * Colour swatches, size picker and add to bag. Feedback layer: transform and
+ * opacity only. 44 px targets throughout.
+ */
+.block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.labelValue {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+/* ---------------------------------------------------------------------
+ * Colour swatches: named pills with a dot
+ * ------------------------------------------------------------------- */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-3) var(--space-4);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: none;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.swatch::before {
+  content: "";
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  border: var(--border-hairline) solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+  background: var(--swatch);
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--color-text);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.swatch:active {
+  transform: scale(0.96);
+}
+
+.swatch[data-swatch="stone"] {
+  --swatch: var(--color-swatch-stone);
+}
+
+.swatch[data-swatch="sand"] {
+  --swatch: var(--color-swatch-sand);
+}
+
+.swatch[data-swatch="espresso"] {
+  --swatch: var(--color-swatch-espresso);
+}
+
+/* ---------------------------------------------------------------------
+ * Size picker
+ * ------------------------------------------------------------------- */
+.sizeField {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  border-radius: var(--radius-card);
+}
+
+/* The highlight ring for "Select a size": fades in and out (opacity only). */
+.sizeField::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-2) * -1);
+  border: calc(var(--border-hairline) * 2) solid var(--color-accent);
+  border-radius: var(--radius-card);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sizeField[data-attention="1"]::after {
+  animation: attention-a var(--motion-duration-slow) var(--motion-ease-in-out) 2 alternate;
+}
+
+.sizeField[data-attention="0"]::after {
+  animation: attention-b var(--motion-duration-slow) var(--motion-ease-in-out) 2 alternate;
+}
+
+.sizeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.guideButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  cursor: pointer;
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.size {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: var(--tap-target-min);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.sizeInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.size:has(.sizeInput:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.size[data-available="true"]:hover {
+  border-color: var(--color-text);
+}
+
+.size:has(.sizeInput:checked) {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-page);
+  font-weight: var(--font-weight-medium);
+  animation: size-pop var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.size[data-available="false"] {
+  border-style: dashed;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.size[data-available="false"] .sizeText {
+  text-decoration: line-through;
+}
+
+/* The fit hint: one fade-in per chosen size (keyed in the component). */
+.hint {
+  min-block-size: calc(var(--line-height-body) * 1em);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.hintText {
+  display: block;
+  animation: hint-in var(--motion-duration-base) var(--motion-ease-out);
+}
+
+@keyframes size-pop {
+  from {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes attention-a {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes attention-b {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 480px) {
+  .sizes {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch {
+    transition: none;
+  }
+
+  .swatch:active {
+    transform: none;
+  }
+
+  .size:has(.sizeInput:checked),
+  .hintText,
+  .sizeField[data-attention]::after {
+    animation: none;
+  }
+}
