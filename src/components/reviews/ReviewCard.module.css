@@ -6,6 +6,14 @@
   border-block-end: var(--border-hairline) solid var(--color-border);
 }
 
+.card:focus {
+  outline: none;
+}
+
+.card:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+}
+
 .head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

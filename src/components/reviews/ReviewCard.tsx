@@ -12,7 +12,8 @@ import styles from "./ReviewCard.module.css";
 
 interface ReviewCardProps {
   review: Review;
-  colourName: ColourName | string;
+  /** Colour bought; null for a visitor's own sample review (the form does not ask). */
+  colourName: ColourName | null;
   /** Visitor's own sample review (this tab only). */
   own?: boolean;
   helpful?: { count: number; voted: boolean; onVote: () => void };
@@ -26,6 +27,7 @@ export function ReviewCard({ review, colourName, own = false, helpful, index = 0
     <article
       className={styles.card}
       aria-labelledby={titleId}
+      tabIndex={-1}
       data-review-id={review.id}
       data-review-rating={review.rating}
       data-own={own || undefined}
@@ -40,7 +42,7 @@ export function ReviewCard({ review, colourName, own = false, helpful, index = 0
             {review.reviewer}
           </p>
           <p className={styles.meta}>
-            {colourName}, EU {review.size}
+            {colourName ? `${colourName}, ` : ""}EU {review.size}
           </p>
         </div>
         <p className={styles.date}>
