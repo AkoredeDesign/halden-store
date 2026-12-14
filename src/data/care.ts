@@ -31,3 +31,12 @@ export const suedeCareGuide: readonly CareStep[] = [
     text: "Store the pair in a cool, dry place, in a breathable cotton bag rather than plastic, with shoe trees or paper inside to hold the shape.",
   },
 ];
+
+/**
+ * Care for the cork footbeds (Marlo and Tobin), as one more step on /care
+ * (Phase 6a). General cork care, not tested on a real Halden material.
+ */
+export const corkCare: CareStep = {
+  title: "Cork footbeds",
+  text: "Wipe the footbed with a barely damp cloth and let it dry in the air. Keep cork out of long soaks and away from direct heat, which can dry it out and crack it.",
+};

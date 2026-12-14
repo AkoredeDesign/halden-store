@@ -1,0 +1,56 @@
+/**
+ * /privacy (Phase 6a): a short, plain-language concept version. It describes
+ * what the code really does: browser storage only (src/lib/storage.ts,
+ * checkout-store.ts, reviews-store.ts), no requests with personal data, no
+ * analytics, no cookies set by the site.
+ */
+import type { Metadata } from "next";
+import { PageIntro } from "@/components/page/PageIntro";
+import { CONCEPT_NOTICE } from "@/data/store";
+import styles from "@/components/page/Page.module.css";
+
+export const metadata: Metadata = {
+  title: "Privacy | Halden",
+  description: "The Halden concept store collects no data and sends nothing anywhere. What stays in your browser, and how to clear it.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <div className={`container ${styles.page}`}>
+      <PageIntro title="Privacy" eyebrow="Concept store">
+        <p>Short version: this site collects nothing about you and sends nothing anywhere.</p>
+      </PageIntro>
+      <div className={styles.prose}>
+        <h2>What is collected</h2>
+        <p>
+          Nothing. Forms on this site (newsletter, contact, reviews, checkout) are checked in your browser, then stop there. No
+          message, address or order is sent to a server, and no account exists.
+        </p>
+
+        <h2>What stays in your browser</h2>
+        <p>To make the store work, a few things are kept on your own device:</p>
+        <ul>
+          <li>
+            <strong>localStorage</strong> (until you clear it): your bag, your favourites and the shoes you viewed recently.
+          </li>
+          <li>
+            <strong>sessionStorage</strong> (until you close the tab): checkout drafts and the concept order shown on the
+            confirmation page, your &ldquo;Helpful&rdquo; votes and any sample reviews you write.
+          </li>
+        </ul>
+        <p>None of it leaves your device. Clearing this site&rsquo;s data in your browser settings removes it all.</p>
+
+        <h2>Cookies and analytics</h2>
+        <p>The site sets no cookies. There is no analytics, no tracking pixel and no advertising code.</p>
+
+        <h2>Hosting</h2>
+        <p>
+          Like any website, the server that delivers these pages may keep short technical logs (such as the time of a request)
+          under its own policy. Halden itself keeps nothing.
+        </p>
+
+        <p className={styles.small}>{CONCEPT_NOTICE}</p>
+      </div>
+    </div>
+  );
+}

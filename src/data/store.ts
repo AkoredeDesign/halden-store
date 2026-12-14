@@ -13,6 +13,15 @@ export const FREE_SHIPPING_THRESHOLD: Money = { amount: "200.00", currencyCode: 
 export const STANDARD_SHIPPING_RATE: Money = { amount: "12.00", currencyCode: "USD" };
 export const EXPRESS_SHIPPING_RATE: Money = { amount: "25.00", currencyCode: "USD" };
 
+/**
+ * Sample delivery estimates per shipping method (concept store: nothing
+ * ships). Shown on /shipping-returns, always labelled as samples.
+ */
+export const DELIVERY_ESTIMATES = {
+  standard: "3 to 5 working days",
+  express: "1 to 2 working days",
+} as const;
+
 /** Taxes are never calculated. Said once on the cart, the drawer and the checkout summary. */
 export const TAX_NOTE = "Taxes are not calculated in this concept store.";
 

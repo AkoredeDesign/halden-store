@@ -1,4 +1,4 @@
-/** Site navigation. The About page is a temporary route until its phase (BUILD-PLAN.md). */
+/** Site navigation. Every link points at a real page (checked by tests/e2e/pages.spec.ts). */
 export interface NavLink {
   label: string;
   href: string;
@@ -30,11 +30,19 @@ export const footerNav: readonly { title: string; links: readonly NavLink[] }[] 
     links: [
       { label: "Size guide", href: "/size-guide" },
       { label: "Fit notes", href: "/size-guide#fit-notes" },
+      { label: "Shipping and returns", href: "/shipping-returns" },
+      { label: "Care", href: "/care" },
+      { label: "FAQ", href: "/faq" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
     title: "Company",
-    links: [{ label: "About", href: "/about" }],
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+    ],
   },
 ];
 

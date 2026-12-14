@@ -1,0 +1,16 @@
+/* FAQ list: the Phase 3 accordion (Accordions.module.css) at page width. */
+.list {
+  max-inline-size: 48rem;
+}
+
+.question {
+  font-size: var(--font-size-md);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  font-weight: var(--font-weight-medium);
+  text-underline-offset: 0.2em;
+}
