@@ -237,4 +237,12 @@ Added on branch `phase-6a/pages` (2026-12-14). The About page reuses the existin
 | 14 | `about-craft` | `materials/stitching` | Close-up of tonal stitching along a suede seam | 350 x 263 (350 x 303) | 728 x 546 (728 x 586) | 490 x 613 (490 x 653) | 4:3 below 1024 px, 4:5 from 1024 px (left of the timeline) | 1600 x 2000 | Seam running through the centre (diagonal or horizontal), so both the 4:3 and 4:5 crops keep it. |
 | 15 | `about-materials` | `materials/sole` | Cross-section of a shoe sole, showing the rubber layers | 350 x 263 (350 x 303) | 728 x 364 (728 x 404), 2:1 | 1240 x 472 (1240 x 512), 21:8 | 4:3 below 640 px, 2:1 from 640 px, 21:8 from 1024 px | **Landscape, at least 2480 x 1024** (21:8 at 2x); a 4:5 1600 x 2000 file is soft here (only 1600 px wide for a 2480 px need) | Keep the sole section inside the middle ~40 % horizontal band (the 21:8 crop of a 4:5 file shows the middle ~33 %). A landscape 3:1 export (e.g. 2600 x 1000) with plain surface above and below suits all three ratios. |
 
-Note for the pinned materials scene (Phase 6, not built): it will use the same three files, so whatever panel size it takes must be checked against these crops; the `sole` file is best made landscape for both.
+Note for the pinned materials scene: built in Phase 6b with square frames, see section 9. The `sole` file is best made landscape for both.
+
+## 9. Materials story slots (Phase 6b)
+
+Added on branch `phase-6b/scenes` (2026-12-14). The pinned materials story on the home page uses the same three files as section 8 (`getMaterialsImage`: suede, stitching, sole). Every frame is **square (1:1)**, `object-fit: cover`, centred, 28 px radius, sand behind, at most 560 px a side (`--story-frame-max`). The image sits in a drift box 40 px wider than the frame on each side (it moves sideways up to 40 px on desktop, 24 px on phones), so up to about 80 px of width is cropped as well. Slots: `story-suede`, `story-stitching`, `story-sole`.
+
+- Pinned on phones, the frame takes the height left under the text (about 220 to 320 px a side at 390 x 844; about 170 px at 320 x 640). Pinned on desktop, up to 560 x 560 in the right column. Stacked (reduced motion, short screens, no JavaScript): the full column width, square (350 x 350 at 390, up to 560 x 560 from 768 px).
+- A 4:5 portrait file (suede, stitching) shows its middle 80 percent of height; the 3:2 landscape sole file its middle ~67 percent of width. A 1600 x 2000 portrait file and a 2400 x 1600 landscape file both cover a 560 px square at 2x (1120 px plus the drift).
+- Focal point: centred for all three. The sole cross-section must sit within the middle half of a landscape file's width to show in both the About 21:8 crop and this square crop.

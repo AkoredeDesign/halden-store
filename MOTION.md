@@ -280,3 +280,42 @@ About, size guide, shipping and returns, contact, FAQ, care, privacy, terms and 
 - **Content already on screen at hydration does not reveal** (`settleInView` in `src/lib/reveal.ts`). The server HTML paints it before the script runs; hiding it at hydration to fade it back would flash. Only content entering later reveals; the heading and lede animate with CSS from the first paint instead.
 - **The About intro is top-aligned beside its image on desktop.** Centred, the text block moved as the web font changed its height (layout shift 0.00395 at 1440 under Slow 4G).
 - **No CSS `position: sticky` image beside the timeline**: it would read as pinning, which reduced motion forbids and the brief keeps for the one materials scene.
+
+## Built in Phase 6b (signature scenes)
+
+GSAP only for the materials story (home page, which already loads it). Search and favourites use CSS transitions and keyframes. Scene values in `motionScene.story` (image drift 40 px desktop, 24 px phones); the pin query is `motionMedia.storyPinned`.
+
+### The pinned materials story: rules and fallbacks
+
+- **The only pinned section on the site** (brief). Home page, after New arrivals and before the promises (the brief's order).
+- **How it pins without layout shift.** The section reserves its scroll length in CSS from the first paint: `--story-pin-length` (250svh, with a 250vh fallback), about 1.5 screens of pinned scrolling plus the stage itself. The stage inside is `position: sticky` for that length, `100svh` tall. ScrollTrigger (`start: top top`, `end: bottom bottom`) maps the scroll through that length to the slide. GSAP's own pin spacer is not used: it is added by script after the first paint and would push the page down (layout shift).
+- **Pinned only when all hold:** JavaScript ran (`html.js`), no reduced-motion preference, viewport taller than 600 px (`motionLimits.pinMinViewportHeightPx`), and the setup did not throw. CSS and `gsap.matchMedia` use the same query, so the layout and the script always agree. Otherwise the three panels are a plain stacked list, nothing moves and nothing is hidden. If the setup throws, the section gets `data-story="static"` (stacked). If the motion script never starts, the 4 s no-flash failsafe removes `html.js`, which also stacks it.
+- **Motion (transform only).** The track slides sideways one panel per step; each step uses the ease-in-out token, so every panel comes to rest before the next one moves. The progress line fills with `scaleX`; the three ticks mark the panels reached (a colour switch, not animated). Each image drifts sideways inside its square frame against the slide, at most 40 px on desktop and 24 px on phones (rule 8); the drift box is wider than the frame by the drift on both sides, so no edge shows. Panels are full width; the stage clips them (`overflow: clip`, so focus can never scroll it sideways).
+- **Native scrolling only.** No snapping, no scroll hijack, no smooth-scroll library.
+- **Mobile address bar.** Heights use `svh`, `ScrollTrigger.config({ ignoreMobileResize: true })`, and the trigger uses `invalidateOnRefresh`, so a refresh or resize rebuilds positions and panel widths.
+- **Keyboard and screen readers.** The DOM order is the reading order: heading, then panel 01, 02, 03, each with a label, heading, text, link and image. All text is always in the DOM. Tab into a panel's link scrolls the page (instantly) to where that panel rests.
+- **Pause motion.** With the shared pause on (marquee button), the image drift stops and the images rest centred. The slide itself follows the visitor's own scrolling, so it is not automatic motion and keeps working.
+- **Cleanup.** On unmount (route change) the trigger is killed, inline transforms are cleared and the panels' state attributes removed; `gsap.matchMedia` reverts the scene when the query stops matching (resize under 601 px, reduced motion turned on).
+
+### Scenes, by layer
+
+| Where | Layer | How |
+| --- | --- | --- |
+| Materials story: panels slide sideways, progress line fills, ticks mark the panel | Signature | ScrollTrigger over the CSS-reserved length, quick setters, ease-in-out per step. |
+| Materials story: image drift | Signature | Part of the same scene, capped at 24 px on phones. |
+| Search overlay opens: fade, panel slides 24 px down into place | Feedback | CSS, base token, ease-out. Closed: transparent and `visibility: hidden` after the fade. |
+| Search results enter | Feedback | 6 px rise plus fade, base token, 60 ms stagger; the delay stops growing after the sixth result. Replays for each new query (the list is keyed by it). |
+| Search match | Feedback | Matched text is underlined in the accent and set in the medium weight (no animation). |
+| Favourite heart pressed | Feedback | The heart pops (scale 0.8, 1.15, 1) and its fill fades and grows in, fast token. Started by script on a press only (`data-pop`), never when a stored favourite appears after hydration. |
+| Favourite removed on /favourites | Feedback | The card fades and scales to 0.96, base token, then leaves; focus moves to the next saved heart or the heading. |
+
+### Reduced motion and no JavaScript
+
+- Reduced motion: the story is stacked and still; the search overlay fades (150 ms reduced token) without sliding, with no result stagger; no heart pop; a removed favourite leaves at once.
+- No JavaScript: the story is stacked with all text visible; the header's search icon is a link to `/search`, whose GET form and server-rendered results work without script; `/favourites` says it needs JavaScript (favourites live in the browser).
+
+### What changed from the plan, and why
+
+- **The pin uses CSS `position: sticky`, driven by ScrollTrigger, not ScrollTrigger's `pin`.** The prompt asks for a reserved pin spacer and layout shift 0: a CSS-reserved height and a sticky stage give exactly that from the first paint, and avoid re-parenting the section into a script-made spacer.
+- **Pin length is 2.5 small viewport heights in total** (section height), so about 1.5 screens of scrolling move the three panels.
+- **Square image frames** for all three panels: a 4:5 portrait file loses about 10 percent at top and bottom, the 3:2 landscape sole file about 17 percent at each side; `object-fit: cover`, centred. Keep each subject in the middle of the frame (docs/image-recon.md).
