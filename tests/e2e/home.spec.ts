@@ -276,7 +276,7 @@ test.describe("home page", () => {
     await expect(email).toHaveAttribute("aria-invalid", "true");
     await email.fill("name@example.com");
     await page.getByRole("button", { name: "Sign up" }).click();
-    await expect(page.getByRole("status")).toContainText("nothing was sent");
+    await expect(page.locator("footer").getByRole("status")).toContainText("nothing was sent");
     expect(requests).toEqual([]);
     expect(await page.evaluate(() => JSON.stringify(localStorage).includes("example.com"))).toBe(false);
   });

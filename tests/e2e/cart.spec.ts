@@ -249,7 +249,10 @@ test.describe("cart drawer", () => {
 
   test("free-shipping bar changes at the $200 threshold", async ({ page }) => {
     await seed(page, { cart: [line("ashby", "stone", "42")] });
-    await page.goto("/", { waitUntil: "networkidle" });
+    // Condition wait, not networkidle: on / networkidle also waits for every link prefetch, which ran past the
+    // 30 s budget on a loaded machine (Phase 6b). The badge reads the stored bag only once the header has hydrated.
+    await page.goto("/");
+    await expect(page.locator("[data-cart-badge]")).toHaveText("1");
     await openDrawer(page);
     const text = page.locator("[data-cart-drawer] [data-free-shipping-text]");
     const fill = page.locator("[data-cart-drawer] [data-free-shipping-fill]");

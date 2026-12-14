@@ -19,11 +19,13 @@ interface MobileMenuProps {
   open: boolean;
   pathname: string;
   bagLabel: string;
+  /** Saved favourites (Phase 6b). */
+  favourites: number;
   returnFocusTo: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }
 
-export function MobileMenu({ open, pathname, bagLabel, returnFocusTo, onClose }: MobileMenuProps) {
+export function MobileMenu({ open, pathname, bagLabel, favourites, returnFocusTo, onClose }: MobileMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -118,6 +120,17 @@ export function MobileMenu({ open, pathname, bagLabel, returnFocusTo, onClose }:
               </Link>
             </li>
           ))}
+          <li>
+            <Link
+              href="/favourites"
+              className={styles.link}
+              aria-label={`Favourites, ${favourites} saved`}
+              aria-current={isCurrent(pathname, "/favourites") ? "page" : undefined}
+              onClick={onClose}
+            >
+              Favourites <span className={styles.count} aria-hidden="true">{favourites}</span>
+            </Link>
+          </li>
           <li>
             <Link
               href={bagHref}

@@ -14,6 +14,8 @@
  *   on its way (src/lib/cart-ui.ts) the header does not hide.
  * - Search (Phase 6b): a link to /search that opens the search overlay
  *   instead when script runs (modifier-clicks and no JavaScript use the page).
+ * - Favourites (Phase 6b): a heart link to /favourites with a count badge
+ *   (from 768 px; phones have it in the menu). The badge shows from 1 saved.
  * - The bag button opens the cart drawer (Phase 4). It stays a real link to
  *   /cart, so modifier-clicks, no JavaScript and the /cart page itself use it.
  */
@@ -25,7 +27,8 @@ import { onCartAdded, useCartCount } from "@/lib/cart-store";
 import { isHeaderHeld, onBadgeBump, onCartUiChange, openCartDrawer, useCartDrawerOpen } from "@/lib/cart-ui";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { openSearch, useSearchOpen } from "@/lib/search-ui";
-import { BagIcon, MenuIcon, SearchIcon } from "./icons";
+import { useFavouritesCount } from "@/lib/favourites-store";
+import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
 import styles from "./Header.module.css";
 
@@ -36,6 +39,8 @@ export function Header() {
   const count = useCartCount();
   const drawerOpen = useCartDrawerOpen();
   const searchOpen = useSearchOpen();
+  const favourites = useFavouritesCount();
+  const favouritesLabel = `Favourites, ${favourites} saved`;
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
@@ -161,6 +166,8 @@ export function Header() {
           <div className={styles.actions}>
             <Link
               href="/search"
+              // A plain click opens the overlay; /search is only the no-JS and new-tab route, so no prefetch on every page.
+              prefetch={false}
               className={styles.iconButton}
               aria-label="Search"
               aria-haspopup="dialog"
@@ -169,6 +176,19 @@ export function Header() {
               data-search-opener=""
             >
               <SearchIcon />
+            </Link>
+            <Link
+              href="/favourites"
+              className={`${styles.iconButton} ${styles.favourites}`}
+              aria-label={favouritesLabel}
+              aria-current={isCurrent(pathname, "/favourites") ? "page" : undefined}
+            >
+              <HeartIcon />
+              {favourites > 0 ? (
+                <span className={styles.badge} aria-hidden="true" data-favourites-badge="">
+                  {favourites}
+                </span>
+              ) : null}
             </Link>
             <Link
               href={bagHref}
@@ -209,6 +229,7 @@ export function Header() {
         open={menuOpen}
         pathname={pathname}
         bagLabel={bagLabel}
+        favourites={favourites}
         returnFocusTo={menuButtonRef}
         onClose={closeMenu}
       />

@@ -3,7 +3,7 @@
  * Product card (DESIGN.md, Components): studio shot on a tinted tile, small
  * pill tag, name, one-line material, a small star rating with the sample
  * review count (Phase 5, owner's request; read as "Rated 4.6 out of 5 from 11
- * sample reviews"), price, colour dots, size range, and a favourite heart.
+ * sample reviews"), price, colour dots, size range, and a favourite heart (Phase 6b: saves the colour showing; src/components/favourites/).
  * Every card has the rating line, server-rendered, so no card changes height.
  *
  * Motion (feedback layer, CSS only, no GSAP, so collection pages can reuse it):
@@ -20,7 +20,7 @@ import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { useRef, useState, type PointerEvent } from "react";
 import type { CardProduct } from "@/lib/card-product";
 import type { ColourHandle } from "@/types";
-import { toggleFavourite, useIsFavourite } from "@/lib/favourites-store";
+import { FavouriteButton } from "@/components/favourites/FavouriteButton";
 import { motionMedia, motionScene } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { StarRating } from "@/components/reviews/Stars";
@@ -49,7 +49,6 @@ export function ProductCard({
   // The tapped colour is kept per base colour: a new base (filter change) resets it, with no effect needed.
   const [choice, setChoice] = useState({ base, colour: base });
   const colour = choice.base === base ? choice.colour : base;
-  const favourite = useIsFavourite(product.handle);
   const tiltRef = useRef<HTMLDivElement>(null);
   const active = product.colours.find((item) => item.handle === colour) ?? product.colours[0];
 
@@ -89,23 +88,7 @@ export function ProductCard({
           ))}
         </div>
         {product.tag ? <span className={styles.tag}>{product.tag}</span> : null}
-        <button
-          type="button"
-          className={styles.heart}
-          aria-pressed={favourite}
-          aria-label={`Save ${product.title} to favourites`}
-          onClick={() => toggleFavourite(product.handle)}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-              d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"
-              fill={favourite ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        <FavouriteButton handle={product.handle} title={product.title} colour={active.handle} className={styles.heart} />
       </div>
 
       <div className={styles.body}>

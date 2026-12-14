@@ -8,6 +8,10 @@ Halden is an invented men's footwear brand: mature casual suede shoes in warm ne
 
 **Sample reviews:** every product page shows invented sample reviews, labelled "Sample reviews, concept store" (no review or rating markup). The "Write a sample review" form checks its fields in the browser and shows the review at the top of the list in that tab only; it is kept in the tab's sessionStorage, never sent anywhere (no request, no localStorage, no cookie) and never changes the averages. "Helpful" votes work the same way, once per tab.
 
+**Favourites:** the heart on product cards and product pages saves the product handle and the colour showing, in this browser's localStorage only. The /favourites page reads that list. Nothing is sent anywhere: no request, no account, no cookie.
+
+**Search:** the search overlay looks through the product data already in the page; nothing is sent. The /search page reads the query from its own address on your visit. Recent searches (at most five) are kept in the tab's sessionStorage only.
+
 **Newsletter form:** the footer sign-up checks the email address in the browser and shows an inline thank-you. Nothing is sent and nothing is stored (no request, no localStorage, no cookie).
 
 ## Stack

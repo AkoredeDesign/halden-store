@@ -36,6 +36,7 @@ import { StickyBuyBar } from "./StickyBuyBar";
 import accordionStyles from "./Accordions.module.css";
 import { isAvailable, SizePicker } from "./SizePicker";
 import { useProductColour } from "./use-product-colour";
+import { FavouriteButton } from "@/components/favourites/FavouriteButton";
 import styles from "./ProductView.module.css";
 
 interface ProductViewProps {
@@ -277,6 +278,7 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
                 <Link href="/cart" className={styles.viewBag}>
                   View bag
                 </Link>
+                <FavouriteButton handle={view.handle} title={view.title} colour={colour} withLabel />
               </div>
             </div>
           </div>

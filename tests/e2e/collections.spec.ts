@@ -197,7 +197,7 @@ test.describe("filters and sort (desktop toolbar)", () => {
 
   test("the live region announces the count after each change", async ({ page }) => {
     await page.goto("/collections/court", { waitUntil: "networkidle" });
-    const status = page.getByRole("status");
+    const status = page.locator("main").getByRole("status");
     await expect(status).toHaveText("");
     await inlineOption(page, "Colour", "Stone").click();
     const expected = pageFor("court").products.filter(hasColour("stone")).length;

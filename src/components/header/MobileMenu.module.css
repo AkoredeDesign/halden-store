@@ -87,6 +87,15 @@
   color: var(--color-accent);
 }
 
+/* Favourites count beside the link (Phase 6b). */
+.count {
+  margin-inline-start: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
 .notice {
   margin-block-start: auto;
   color: var(--color-text-muted);

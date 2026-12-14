@@ -156,9 +156,18 @@
   }
 }
 
+/* Phones reach favourites from the menu. */
+.favourites {
+  display: none;
+}
+
 @media (min-width: 768px) {
   .nav {
     display: block;
+  }
+
+  .favourites {
+    display: inline-grid;
   }
 
   .actions {

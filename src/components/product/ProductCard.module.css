@@ -86,14 +86,6 @@
   cursor: pointer;
 }
 
-.heart[aria-pressed="true"] {
-  color: var(--color-accent);
-}
-
-.heart[aria-pressed="true"] svg {
-  animation: heart-pop var(--motion-duration-fast) var(--motion-ease-out);
-}
-
 .body {
   display: grid;
   gap: var(--space-1);
@@ -230,16 +222,6 @@
   transform: translate3d(0, calc(var(--motion-distance-lift) * -1), 0);
 }
 
-@keyframes heart-pop {
-  from {
-    transform: scale(0.8);
-  }
-
-  to {
-    transform: scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .card,
   .media::after,
@@ -256,9 +238,5 @@
 
   .tilt {
     transform: none;
-  }
-
-  .heart[aria-pressed="true"] svg {
-    animation: none;
   }
 }
