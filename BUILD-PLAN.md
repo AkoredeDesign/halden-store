@@ -22,7 +22,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **5. Reviews** (built on branch `phase-5/reviews`, approved by the owner and merged into `main` on 2026-12-14): rating summary, list, sort, filter, fit meter, review form, sample reviews for all 8 products, sample label.
   - Owner checks: reviews read as real but are clearly labelled.
   - Needs: none.
-- [x] **6a. Content pages** (built on branch `phase-6a/pages`, not merged yet): about and craft page, size guide page, utility pages (shipping and returns, contact, FAQ, care, privacy, terms), branded 404, footer links.
+- [x] **6a. Content pages** (built on branch `phase-6a/pages`, approved by the owner and merged into `main` on 2026-12-14): about and craft page, size guide page, utility pages (shipping and returns, contact, FAQ, care, privacy, terms), branded 404, footer links.
   - Owner checks: the About timeline on a phone, the size calculator, the FAQ, the 404.
   - Needs: About images (the three materials shots, see docs/image-recon.md, section 8).
 - [ ] **6. Signature scenes**: pinned materials story, search overlay, favourites (about, size guide, utility pages and 404 are done in 6a).
@@ -58,6 +58,10 @@ Done and merged into `main` (fast-forward) on 2026-12-13. Built on `phase-4/cart
 ### Phase 5 status
 
 Done and merged into `main` (fast-forward) on 2026-12-14. Built on `phase-5/reviews`. 70 sample reviews (`src/data/reviews.ts`, 8 to 10 per product) and pure selectors (`src/lib/reviews.ts`: average, count, star and fit distribution, sort, filter, URL state). Star ratings on product cards and under the product title (links to `#reviews`). Reviews section on every product page (`src/components/reviews/`): heading with the "Sample reviews, concept store" label, summary with the average, bars that filter and the fit meter; list with sort, rating, fit and size filters, chips, live count, empty state and "Show more"; cosmetic "Helpful" votes; "Write a sample review" form. Helpful votes and own reviews in sessionStorage only (`src/lib/reviews-store.ts`). No review or rating markup anywhere. Playwright: `tests/e2e/reviews.spec.ts` (33 tests, 1 of them `@smoke`). Screenshots: `docs/screenshots/phase-5/`.
+
+### Phase 6a status
+
+Done and merged into `main` (fast-forward, head 87f9db1) on 2026-12-14. Built on `phase-6a/pages`: `/about`, `/size-guide` (calculator, chart, fit by shoe), `/shipping-returns`, `/contact`, `/faq`, `/care`, `/privacy`, `/terms`, the branded 404 and the footer links. Playwright: `tests/e2e/pages.spec.ts`. Screenshots: `docs/screenshots/phase-6a/`. Rollback commit: 874dd44.
 
 ## Temporary routes to replace
 
@@ -162,6 +166,7 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-14 (Phase 6a): `npm run shots` accepts a letter suffix (`phase-6a`) and a per-shot expected status (the 404 shot).
 - 2026-12-14 (Phase 6a): `npm run measure:cls` (Slow 4G, cache off, 3 runs): `/about`, `/size-guide`, `/faq` 0 at 320 and 390; at 1440 `/size-guide` 0.0000672 (the desktop nav, as before), `/faq` 0, `/about` first 0.00395: the intro text was centred against the taller image and re-centred as the web font changed its height. Now top-aligned; `/about` re-measured: 0.0000672 at 1440, 0 at 320 and 390.
 - 2026-12-14 (Phase 6a): Playwright `tests/e2e/pages.spec.ts` (area `pages`, 67 tests, 6 of them `@smoke`: About and Size guide load and axe at 390 and 1440). `shell.spec.ts` keeps the plain 404 checks; its temporary-page test is gone.
+- 2026-12-14 (Phase 6a close-out): before the merge, lint, typecheck, check:tokens and build passed, and one full Playwright run: 310 passed, 3 dev-only skipped, 2 failed under parallel load (`collections.spec.ts` page-change wipe, `home.spec.ts` colour dots: both a click before hydration) and passed on their first single rerun; not reproduced, so not changed (16.7 min). The new scroll listeners (`src/lib/scroll-scene.ts`, About timeline and image drift) were checked: passive, one update per animation frame, removed on unmount; no change. `verify:prod` gained checks for the "Page | Halden" title, the concept notice in the server HTML, no JSON-LD, and a real branded 404 for an unknown route, product and collection, plus `tests/verify/interactions.spec.ts` (at 390: phone menu links, size calculator normal and out of range, contact form invalid then valid with nothing stored or sent, one FAQ question by keyboard). Production verified on /, /about, /size-guide, /shipping-returns, /contact, /faq, /care, /privacy, /terms, /collections/all, /products/ashby and /cart: 78 command-line checks and 40 browser checks, all pass. Merged by fast-forward, head 87f9db1. Rollback commit: 874dd44.
 
 ## Open items
 
