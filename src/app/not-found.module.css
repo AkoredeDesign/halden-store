@@ -1,11 +1,56 @@
+/*
+ * Branded 404 (Phase 6a). Semantic tokens only. The drawing uses the accent
+ * as a fill (sole) and the text colour for lines. Entrance: transform and
+ * opacity only, once on load, only under html.js and no reduced-motion
+ * preference; the drawing's box is fixed, so nothing shifts.
+ */
 .wrap {
   display: grid;
   place-content: center;
   justify-items: center;
   gap: var(--space-4);
   min-block-size: 100svh;
-  padding: var(--space-8) var(--container-gutter);
+  padding-block: calc(var(--header-height) + var(--space-8)) var(--space-16);
   text-align: center;
+}
+
+.art {
+  inline-size: min(100%, 22rem);
+  aspect-ratio: 420 / 150;
+  block-size: auto;
+  margin-block-end: var(--space-2);
+  overflow: visible;
+  color: var(--color-text);
+}
+
+.floor {
+  stroke: var(--color-border);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.upper {
+  fill: var(--color-surface);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.sole {
+  fill: var(--color-accent);
+}
+
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.first,
+.second {
+  transform-box: fill-box;
+  transform-origin: center bottom;
 }
 
 .code {
@@ -17,23 +62,73 @@
 }
 
 .title {
-  font-size: var(--font-size-4xl);
+  font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
 }
 
+.title:focus {
+  outline: none;
+}
+
 .text {
+  max-inline-size: 30rem;
   color: var(--color-text-muted);
 }
 
-.link {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.collections ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collectionLink {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap-target-min);
-  margin-block-start: var(--space-2);
-  padding-inline: var(--space-6);
-  border-radius: var(--radius-pill);
-  background: var(--color-text);
-  color: var(--color-page);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
+  min-inline-size: var(--tap-target-min);
+  justify-content: center;
+  text-underline-offset: 0.2em;
+}
+
+@keyframes shoe-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--motion-distance-slide) * -1), 0, 0);
+  }
+}
+
+@keyframes shoe-tip {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--motion-distance-rise) * -1), 0) rotate(calc(var(--tip) * -1));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .first {
+    animation: shoe-slide var(--motion-duration-slow) var(--motion-ease-out) backwards;
+  }
+
+  :global(.js) .second {
+    animation: shoe-tip var(--motion-duration-slow) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--motion-stagger) * 3);
+  }
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--font-size-4xl);
+  }
 }

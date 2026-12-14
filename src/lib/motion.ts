@@ -243,5 +243,7 @@ export const motionScene = {
     timelineDrawLine: 0.6,
     /** The size calculator's result scales from this to 1 as it fades in. */
     resultScaleFrom: 0.96,
+    /** 404 drawing: the second shoe rests tipped over by this angle, in degrees (it tips into it on load). */
+    notFoundTipDeg: 16,
   },
 } as const;
