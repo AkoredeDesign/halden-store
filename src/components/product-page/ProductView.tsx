@@ -12,7 +12,7 @@
  * JavaScript or with reduced motion everything is in place from the start.
  * The gallery image is never faded (it is the LCP); it only moves.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { playAddFeedback } from "@/components/cart/fly-to-cart";
 import { addToCart, cartStore, MAX_QUANTITY } from "@/lib/cart-store";
@@ -21,6 +21,8 @@ import { suedeCareGuide } from "@/data/care";
 import type { CardProduct } from "@/lib/card-product";
 import { listNames, type ProductView as View } from "@/lib/product-view";
 import { prefersReducedMotion } from "@/lib/reveal";
+import { ratingSummary } from "@/lib/reviews";
+import { StarRating } from "@/components/reviews/Stars";
 import type { ColourHandle, EuSize } from "@/types";
 import { Accordions, type AccordionSection } from "./Accordions";
 import { AddButton } from "./AddToBag";
@@ -181,6 +183,17 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
     void playAddFeedback({ image: currentImage(), button });
   };
 
+  const rating = ratingSummary(view.reviews);
+
+  /** The rating under the title scrolls to the reviews and puts focus on their heading. */
+  const goToReviews = (event: MouseEvent<HTMLAnchorElement>) => {
+    const heading = document.getElementById("reviews-heading");
+    if (!heading || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    heading.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    heading.focus({ preventScroll: true });
+  };
+
   const changeColour = (next: ColourHandle) => {
     setColour(next);
     if (size && !isAvailable(view.variants, next, size)) {
@@ -226,6 +239,14 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
             <h1 className={`${styles.title} ${styles.rise}`} style={rise(0)}>
               {view.title}
             </h1>
+            <a href="#reviews" className={`${styles.ratingLink} ${styles.rise}`} style={rise(0)} onClick={goToReviews} data-rating-link="">
+              <StarRating
+                summary={rating}
+                size="md"
+                textClassName={styles.ratingText}
+                text={`${rating.average.toFixed(1)} · ${rating.count} sample reviews`}
+              />
+            </a>
             <p className={`${styles.price} ${styles.rise}`} style={rise(1)}>
               {view.price}
             </p>

@@ -6,6 +6,7 @@
  */
 import { getCollection } from "@/data/collections";
 import { getProduct, products } from "@/data/products";
+import { getReviews } from "@/data/reviews";
 import { euSizes, fitGuides, sizeChart } from "@/data/sizes";
 import { FREE_SIZE_EXCHANGE, RETURN_WINDOW_DAYS, storePolicies } from "@/data/store";
 import type {
@@ -18,6 +19,7 @@ import type {
   Product,
   ProductHandle,
   ProductImageView,
+  Review,
   SizeConversion,
 } from "@/types";
 import { toCardProduct, type CardProduct } from "./card-product";
@@ -71,6 +73,8 @@ export interface ProductView {
   sizeChart: readonly SizeConversion[];
   fitGuide: { summary: string; notes: readonly { handle: ProductHandle; title: string; fit: string }[] };
   shipping: readonly string[];
+  /** This product's sample reviews (Phase 5); the summary is computed from them by src/lib/reviews.ts. */
+  reviews: readonly Review[];
 }
 
 /** "Stone, Sand and Espresso" */
@@ -124,6 +128,7 @@ export function toProductView(product: Product): ProductView {
       `${RETURN_WINDOW_DAYS}-day returns: send unworn pairs back within ${RETURN_WINDOW_DAYS} days.`,
       ...(FREE_SIZE_EXCHANGE ? ["Free size exchange: swap for another size at no cost."] : []),
     ],
+    reviews: getReviews(product.handle),
   };
 }
 

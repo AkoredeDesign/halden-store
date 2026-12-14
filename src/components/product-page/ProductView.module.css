@@ -146,6 +146,25 @@
   line-height: var(--line-height-tight);
 }
 
+/* The rating under the title: a link to the reviews (44 px target). */
+.ratingLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  text-decoration: none;
+}
+
+.ratingText {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: var(--space-1);
+}
+
+.ratingLink:hover .ratingText {
+  text-decoration-color: currentColor;
+}
+
 .price {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-medium);

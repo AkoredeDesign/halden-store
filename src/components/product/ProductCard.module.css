@@ -131,6 +131,13 @@
   color: var(--color-text-muted);
 }
 
+/* One line, fixed height (the star row), so every card keeps the same height. */
+.rating {
+  display: flex;
+  min-block-size: var(--space-5);
+  align-items: center;
+}
+
 .price {
   font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;

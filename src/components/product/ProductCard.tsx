@@ -1,8 +1,10 @@
 "use client";
 /**
  * Product card (DESIGN.md, Components): studio shot on a tinted tile, small
- * pill tag, name, one-line material, price, colour dots, size range, and a
- * favourite heart. No star ratings on cards.
+ * pill tag, name, one-line material, a small star rating with the sample
+ * review count (Phase 5, owner's request; read as "Rated 4.6 out of 5 from 11
+ * sample reviews"), price, colour dots, size range, and a favourite heart.
+ * Every card has the rating line, server-rendered, so no card changes height.
  *
  * Motion (feedback layer, CSS only, no GSAP, so collection pages can reuse it):
  * - colour dots swap the image with a 320 ms crossfade (--motion-duration-base);
@@ -21,6 +23,7 @@ import type { ColourHandle } from "@/types";
 import { toggleFavourite, useIsFavourite } from "@/lib/favourites-store";
 import { motionMedia, motionScene } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reveal";
+import { StarRating } from "@/components/reviews/Stars";
 import styles from "./ProductCard.module.css";
 
 interface ProductCardProps {
@@ -112,6 +115,9 @@ export function ProductCard({
           </Link>
         </h3>
         <p className={styles.material}>{product.tagline}</p>
+        <p className={styles.rating} data-card-rating="">
+          <StarRating summary={product.rating} />
+        </p>
         <p className={styles.price}>{product.price}</p>
         <div className={styles.meta}>
           <div className={styles.dots} role="group" aria-label={`${product.title} colours`}>
