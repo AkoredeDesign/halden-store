@@ -54,7 +54,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 | Sticky buy bar (mobile) | Slides up after the main button leaves the screen | Feedback |
 | Add to bag | Button morphs to a check; the shoe image flies to the bag icon; the badge bounces; the cart drawer slides in from the right | Feedback |
 | Cart drawer | Backdrop fades; items stagger in; free-shipping bar fills with ease-out | Feedback |
-| Reviews | Star bars fill and numbers count up on entry; review cards rise | Structural |
+| Reviews | Star bars fill and numbers count up on entry; review cards rise (built in Phase 5, see below) | Structural |
 | Footer | Giant HALDEN wordmark reveals letter by letter | Signature |
 | Hero shoe shadow | Slow 8 second drift | Ambient |
 
@@ -62,7 +62,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 
 1. Every reveal plays once, the first time the element enters the screen, never on every scroll.
 2. Price, size picker and the buy button are never hidden for more than 600 ms by an animation.
-3. Animate transform and opacity only. Nothing animates width, height, top or left. Two named exceptions: the product page accordion panels animate their height (Phase 3), and the confirmation tick is an SVG stroke draw (Phase 4); see "Built in Phase 3" and "Built in Phase 4".
+3. Animate transform and opacity only. Nothing animates width, height, top or left. Two named exceptions: the product page accordion panels animate their height (Phase 3; the "Write a sample review" panel uses the same pattern, Phase 5), and the confirmation tick is an SVG stroke draw (Phase 4); see "Built in Phase 3", "Built in Phase 4" and "Built in Phase 5".
 4. The hero image (the largest paint on the page) is never faded in from zero opacity; it slides or scales only, so loading speed is not hurt.
 5. Reserve space for everything that moves, so layout shift stays at 0.
 6. Reduced motion: no parallax, no pinning, no flying image; reveals become a 150 ms fade.
@@ -215,3 +215,35 @@ No GSAP: CSS transitions and keyframes, and the Web Animations API for the fligh
 - **The confirmation tick uses `stroke-dashoffset`**, the second named exception to rule 3. The Phase 4 brief asks for an SVG stroke draw; it is paint-only (no layout), runs once on a 64 px icon, and the ring around it uses transform and opacity.
 - **The badge bounces when the flight lands**, not on the add itself, so the three beats read in order: fly, bounce, drawer.
 - **Reduced motion keeps a 150 ms fade on the drawer**, as the brief allows ("fade at most"); nothing else in the cart moves.
+
+## Built in Phase 5 (reviews)
+
+No GSAP: CSS keyframes keyed on a play state, one Web Animations call per list change, and one rAF count-up. Script values from `motion.ts` (`ms`, `px`, `easing`, `bezierEase`). Code: `src/components/reviews/review-motion.ts` and `observePlayOnce` in `src/lib/reveal.ts`, which sets `data-play` to `pending`, then `run` the first time the element is on screen, or `done` at once under reduced motion. The state is set by script only, so without JavaScript nothing is hidden. A scene settled to `done` before it entered never plays.
+
+### Scenes, by layer
+
+| Where | Layer | How |
+| --- | --- | --- |
+| Average counts up from 0.0 when the summary enters | Structural | rAF over the slow token with the ease-out curve, writing the same text node; one decimal and tabular figures, so the width never changes. Cosmetic: the final number is in the HTML, and screen readers read the fixed sentence "Rated 4.1 out of 5 from 10 sample reviews". |
+| Distribution bars grow | Structural | `scaleX` from 0 to the share (the bar's resting transform), slow token, ease-out, 70 ms stagger, once. |
+| Fit meter marker slides to its place | Structural | From the left end, transform and opacity, slow token, after the five bars (stagger x 5), once. |
+| First page of review cards rises | Structural | 24 px plus fade, slow token, 70 ms stagger by index, once. Any sort, filter or "Show more" before or after settles it (`done`), so cards never replay it. |
+| Sort or filter change | Feedback | The whole list (or the empty state) fades in with a 6 px rise (`--motion-distance-lift`), base token, ease-out. No per-card choreography. The list is swapped at once, at the press or key, so any height change happens inside the input window. |
+| "Show more" | Feedback | The new cards fade in (opacity, base token); focus moves to the first new card. |
+| Star rating input | Feedback | Hover or focus fills the stars up to that one: the full star fades in and scales 0.7 to 1, fast token. |
+| Distribution bars, chips, Helpful, buttons pressed | Feedback | Scale 0.96 to 0.98, fast token. |
+| "Write a sample review" opens and closes | Feedback | The accordion pattern from Phase 3: the panel's grid row 0fr to 1fr, base token, the chevron turns (the named height exception, user-started only). |
+| Confirmation after submit | Feedback | Fades in with an 8 px rise, base token. |
+
+No looping motion: nothing in the reviews needs the pause state.
+
+### Reduced motion and no JavaScript
+
+- Reduced motion: every play state is `done` at once, so the bars, marker, cards and number are in place; no count-up, no list fades, no star pop, no press scale, the form opens at once, the confirmation appears without moving.
+- No JavaScript: the summary, the label and the first five reviews (default order) are in the HTML and fully visible; sort, filters, "Show more", "Helpful" votes and the form are hidden (`data-js-only`).
+
+### What changed from the plan, and why
+
+- **The review form opens in place (accordion), not in a modal.** Simpler: it reuses the product page accordion, needs no focus trap, and the new review appears right below it.
+- **Card rise uses CSS keyframes keyed on `data-play`, not `data-reveal`.** One observer for the list instead of one per card, and the reveal can be settled when the visitor changes the list, so cards never replay it.
+

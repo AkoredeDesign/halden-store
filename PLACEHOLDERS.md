@@ -26,7 +26,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Concept notices
 
-- Shown in the footer on every page and in the phone menu: "Concept store by Ecom Elevate. No real orders." (`CONCEPT_NOTICE` in `src/data/store.ts`). Still to come: the last checkout step (Phase 4, same constant) and "Sample reviews, concept store" (Phase 5).
+- Shown in the footer on every page and in the phone menu: "Concept store by Ecom Elevate. No real orders." (`CONCEPT_NOTICE` in `src/data/store.ts`). Also on the last checkout step (Phase 4, same constant). Every reviews section carries "Sample reviews, concept store" under its heading (`SAMPLE_REVIEWS_LABEL` in `src/lib/reviews.ts`, Phase 5).
 - The holding page is gone; `/` is the Phase 1 home page.
 
 ## Temporary routes
@@ -54,7 +54,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 - Every gallery image is a placeholder (side, pair, detail per colour).
 - The suede care guide (`src/data/care.ts`), the "How to measure" steps in the size guide and the product `details` lists are first drafts in the brief's voice. The care guide is general suede care, not tested on a real Halden material.
-- Reviews: `#reviews` is an empty slot until Phase 5.
+- Reviews: filled in Phase 5 (see "Sample reviews" below).
 
 ## Cart and checkout (Phase 4)
 
@@ -62,6 +62,12 @@ What is not final yet. Remove an entry when the real thing lands.
 - The country list in the checkout (`COUNTRIES` in `src/lib/checkout.ts`) is a short sample list.
 - Order numbers are samples (`HLD-SAMPLE-` and four random digits), labelled as such. No order exists anywhere.
 - Cart, checkout and confirmation copy is first draft in the brief's voice.
+
+## Sample reviews (Phase 5)
+
+- All 70 reviews in `src/data/reviews.ts` are intentional sample content for the concept store: invented reviewers (first name plus initial, illustrated initials, no photos), invented text, dates counted back from a fixed sample date (2026-12-01), sample "helpful" counts. They are labelled "Sample reviews, concept store" wherever they show, and no review or rating markup is generated. Replace or remove them all if the store ever goes beyond a concept; averages, counts and fit shares are computed from the data and follow by themselves.
+- The star ratings on product cards and under the product title come from the same sample data.
+- "Write a sample review" and "Helpful" keep their result in the tab's sessionStorage only; a real store would need moderation, a backend and a privacy notice.
 
 ## Copy
 

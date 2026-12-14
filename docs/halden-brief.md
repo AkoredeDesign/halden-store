@@ -51,7 +51,7 @@ Shape and surface
 • Spacing on a 4 px scale, generous vertical rhythm, content width 1280 px.
 Components
 • Buttons: solid espresso pill (main action), outline pill (secondary), cognac pill (add to bag only).
-• Product card: studio shot on a tinted tile, small pill tag (New, Back in stock), name, one-line material, price, colour dots, size range. No stars on cards.
+• Product card: studio shot on a tinted tile, small pill tag (New, Back in stock), name, one-line material, price, colour dots, size range, and a small star rating with the sample review count (added in Phase 5 at the owner's request).
 • Glass chips: small frosted info chips (free returns, size guide, fit notes) used on the hero.
 • Reviews: rating summary, star breakdown, list, sort, fit feedback, a working review form, all labelled as sample content.
 Voice: calm and exact. Short sentences, material and fit facts instead of hype. No superlatives and no urgency tricks.

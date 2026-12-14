@@ -19,7 +19,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **4. Cart and checkout** (built on branch `phase-4/cart`, approved by the owner and merged into `main` on 2026-12-13): cart drawer, fly-to-cart, cart page, free-shipping bar, 3-step concept checkout, confirmation.
   - Owner checks: add to bag feel, drawer, checkout on a small phone.
   - Needs: none.
-- [ ] **5. Reviews**: rating summary, list, sort, filter, fit meter, review form, sample reviews for all 8 products, sample label.
+- [x] **5. Reviews** (built on branch `phase-5/reviews`, waiting for the owner's phone check and "merge"): rating summary, list, sort, filter, fit meter, review form, sample reviews for all 8 products, sample label.
   - Owner checks: reviews read as real but are clearly labelled.
   - Needs: none.
 - [ ] **6. Signature scenes**: pinned materials story, about and craft page, size guide page, utility pages, 404, search overlay, favourites.
@@ -51,6 +51,10 @@ Done and merged into `main` (fast-forward) on 2026-12-13, after the owner approv
 ### Phase 4 status
 
 Done and merged into `main` (fast-forward) on 2026-12-13. Built on `phase-4/cart`. Cart store with quantity (1 to 10), remove, clear, totals and free-shipping progress, checked against a compact server-built catalogue on load (`src/lib/cart.ts`, `cart-store.ts`, `cart-catalogue.ts`, `components/cart/CartProvider.tsx`). Cart drawer from the header bag button and after every add, with fly-to-cart (`components/cart/`). `/cart` page (temporary route removed). Three-step concept checkout `/checkout?step=contact|delivery|review` and `/checkout/confirmation` (`components/checkout/`, `src/lib/checkout.ts`, `checkout-store.ts`). Playwright: `tests/e2e/cart.spec.ts` (35 tests, 3 of them `@smoke`). Screenshots: `docs/screenshots/phase-4/`.
+
+### Phase 5 status
+
+Built on `phase-5/reviews`, not merged. 70 sample reviews (`src/data/reviews.ts`, 8 to 10 per product) and pure selectors (`src/lib/reviews.ts`: average, count, star and fit distribution, sort, filter, URL state). Star ratings on product cards and under the product title (links to `#reviews`). Reviews section on every product page (`src/components/reviews/`): heading with the "Sample reviews, concept store" label, summary with the average, bars that filter and the fit meter; list with sort, rating, fit and size filters, chips, live count, empty state and "Show more"; cosmetic "Helpful" votes; "Write a sample review" form. Helpful votes and own reviews in sessionStorage only (`src/lib/reviews-store.ts`). No review or rating markup anywhere. Playwright: `tests/e2e/reviews.spec.ts` (33 tests, 1 of them `@smoke`). Screenshots: `docs/screenshots/phase-5/`.
 
 ## Temporary routes to replace
 
@@ -137,6 +141,14 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-13 (Phase 4): shots config takes per-shot size, storage and an action (drawer open, the steps, placing the order), still at most 6 files.
 - 2026-12-13 (Phase 4): `npm run measure:cls` (Slow 4G, cache off, 3 runs; no bag in storage): `/`, `/products/ashby`, `/cart`, `/checkout` 0 at 320 and 390; 1440 0 to 0.0000672 (the desktop nav, as before).
 - 2026-12-13 (Phase 4 close-out): merged into `main` by fast-forward (head 9bafa08) after lint, typecheck, check:tokens and build, and one full Playwright production run (189 passed, 3 dev-only skipped, none failed). Production verified with `verify:prod` on /, /collections/all, /products/ashby, /cart, /checkout and /checkout/confirmation (21 command-line checks and 18 axe and overflow runs, all pass; /dev/tokens and /dev/fonts 404), plus a browser check on production with a seeded bag: every checkout step shows both concept notes, has no card or payment input, axe 0 and no overflow at 390; the confirmation shows a sample number, axe 0, no details in localStorage; /products/halden 404. Rollback commit: 16d1bd3 (Phase 3 close-out).
+
+- 2026-12-14 (Phase 5): sample reviews. 70 reviews, 8 to 10 per product (within the brief's 6 to 10), 29 five-star, 25 four, 8 three, 5 two and 3 one; every product has at least one review of 3 stars or fewer. Text keeps to catalogue facts and the fit notes (Merrow and Marlo mostly "runs small", Soren mostly "runs large", the rest mostly "true to size"; a test checks that the most common answer matches each product's fit). Dates are days before a fixed sample date (2026-12-01), spread over 8 months. Reviewers are invented first names plus an initial; avatars are initials on a sand, stone or cork disc.
+- 2026-12-14 (Phase 5): stars on product cards, as the Phase 5 prompt asks. The brief and DESIGN.md said "No stars on cards"; both now describe the small rating line ("4.1 (10)", read as "Rated 4.1 out of 5 from 10 sample reviews"). Every card has the line, server-rendered, so all cards stay the same height.
+- 2026-12-14 (Phase 5): the average is rounded to one decimal and the stars fill to that rounded value. "Most helpful" sorts by the sample count only, so a visitor's own vote never reorders the list under the pointer. A vote adds one once per tab (sessionStorage `halden:review-helpful`); pressing again does nothing. Ties for "most reviewers say" go to "true to size".
+- 2026-12-14 (Phase 5): filters. Rating (from the bars, which toggle, and a select), fit and size bought (the sizes reviewers bought); combined with AND. The view lives in the URL as `?rsort=&rrating=&rfit=small|true|large&rsize=`, defaults left out, invalid values dropped, other parameters (`?colour=`) kept, via `history.replaceState`. A review URL on load is applied in a layout effect before the first paint after hydration; the section is below the first screen, so the switch moves nothing on screen.
+- 2026-12-14 (Phase 5): own sample reviews are pinned above the toolbar in their own list (outside sort, filters and the count), with a "Your sample review" tag, stored in sessionStorage (`halden:own-reviews`) only. They carry no colour (the form does not ask). The form opens in place as an accordion (simpler than a modal: no focus trap, the review appears right below); it uses the Phase 3 accordion height pattern.
+- 2026-12-14 (Phase 5): JavaScript. The product page's client chunk grew from 11.4 kB to 22.1 kB gzip (+10.7 kB: section, form, store, motion), and the Ashby HTML from 10.2 kB to 15.5 kB gzip (the server-rendered section and the product's reviews in the page data). Measured by building `main` and the branch and gzipping the chunk that holds the product page; `measure:bundle` was not run.
+- 2026-12-14 (Phase 5): `npm run measure:cls` (Slow 4G, cache off, 3 runs): `/products/ashby` and `/collections/all` 0 at 320 and 390; 1440 0 to 0.0000672 (the desktop nav, as before).
 
 ## Open items
 
