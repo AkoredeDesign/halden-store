@@ -10,7 +10,8 @@
  * review" tag, and a vote adds one to that review's count in this tab only.
  */
 import { useSyncExternalStore } from "react";
-import type { EuSize, ProductHandle, Review, ReviewFit, ReviewRating } from "@/types";
+import type { ReviewDraft } from "./review-form";
+import type { ProductHandle, Review } from "@/types";
 
 export const HELPFUL_KEY = "halden:review-helpful";
 export const OWN_REVIEWS_KEY = "halden:own-reviews";
@@ -92,16 +93,6 @@ export function voteHelpful(id: string) {
   helpfulStore.set((ids) => (ids.includes(id) ? ids : [...ids, id]));
 }
 
-/** What the form collects. */
-export interface ReviewDraft {
-  rating: ReviewRating | null;
-  fit: ReviewFit | null;
-  size: EuSize | null;
-  title: string;
-  body: string;
-  name: string;
-}
-
 const isOwnReview = (value: unknown): value is Review => {
   if (!value || typeof value !== "object") return false;
   const review = value as Partial<Review>;
@@ -131,7 +122,10 @@ export function addOwnReview(review: Review) {
   return review.id;
 }
 
-export function ownReviewFor(handle: ProductHandle, draft: Required<{ [K in keyof ReviewDraft]: NonNullable<ReviewDraft[K]> }>, colour: Review["colour"], today: string): Review {
+type CompleteDraft = { [K in keyof ReviewDraft]: NonNullable<ReviewDraft[K]> };
+
+/** A valid draft as a review for this tab's list (helpful count 0, today's date). */
+export function ownReviewFor(handle: ProductHandle, draft: CompleteDraft, colour: Review["colour"]): Review {
   return {
     id: `own-${handle}-${Date.now().toString(36)}`,
     productHandle: handle,
@@ -139,7 +133,7 @@ export function ownReviewFor(handle: ProductHandle, draft: Required<{ [K in keyo
     title: draft.title.trim(),
     body: draft.body.trim(),
     reviewer: draft.name.trim(),
-    date: today,
+    date: new Date().toISOString().slice(0, 10),
     size: draft.size,
     fit: draft.fit,
     colour,

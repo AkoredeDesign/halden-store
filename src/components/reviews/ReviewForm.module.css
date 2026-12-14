@@ -1,0 +1,325 @@
+/*
+ * "Write a sample review". The panel's height animation (grid row 0fr to 1fr)
+ * is the accordion exception to "transform and opacity only" (MOTION.md),
+ * started only by the visitor; everything else is transform or opacity.
+ * Fields follow the checkout fields: 44 px or taller, umber borders (3:1 or
+ * more), error text in --color-error on the page colour.
+ */
+.writer {
+  display: grid;
+  gap: var(--space-3);
+  border-block: var(--border-hairline) solid var(--color-border);
+}
+
+.heading {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  inline-size: 100%;
+  min-block-size: calc(var(--tap-target-min) + var(--space-3));
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.icon {
+  display: inline-grid;
+  transition: transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.toggle[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion-duration-base) var(--motion-ease-out),
+    visibility var(--motion-duration-base) var(--motion-ease-linear);
+}
+
+.panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.clip {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+  padding-block-end: var(--space-6);
+}
+
+.note {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+}
+
+.field,
+.fieldset {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: var(--space-12);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-hairline) solid var(--color-input-border);
+  border-radius: var(--space-3);
+  background: var(--color-surface-raised);
+  font-size: var(--font-size-base);
+}
+
+.input:focus-visible {
+  outline-offset: var(--border-hairline);
+}
+
+.select {
+  appearance: auto;
+}
+
+.textarea {
+  resize: vertical;
+  line-height: var(--line-height-body);
+}
+
+.input[data-invalid="true"] {
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-error);
+}
+
+.error {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-error);
+}
+
+/* Star rating input: native radios (arrow keys move and select), each star a
+ * 48 px target. Hover or focus fills the stars up to that one: the full star
+ * fades and pops in (opacity, transform), the outline stays. */
+.starInput {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.starOption {
+  position: relative;
+}
+
+.starRadio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.starLabel {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.starRadio:focus-visible + .starLabel {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.starShape {
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+}
+
+.starEmpty {
+  fill: none;
+  stroke: var(--color-input-border);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.starFull {
+  fill: var(--color-accent);
+  opacity: 0;
+  transform: scale(0.7);
+  transform-origin: center;
+  transform-box: fill-box;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-out),
+    transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.starLabel[data-filled="true"] .starFull {
+  opacity: 1;
+  transform: none;
+}
+
+/* Its own line, so the text changing on hover never reflows the stars. */
+.starText {
+  flex-basis: 100%;
+  margin-inline-start: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fit: three radio pills. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pill {
+  position: relative;
+}
+
+.pill input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pill label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-4);
+  border: var(--border-hairline) solid var(--color-input-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.pill label:active {
+  transform: scale(0.96);
+}
+
+.pill input:checked + label {
+  border-color: var(--color-dark-bg);
+  background: var(--color-dark-bg);
+  color: var(--color-dark-text);
+}
+
+.pill input:focus-visible + label {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.fieldset[data-invalid="true"] .pill label {
+  border-color: var(--color-error);
+}
+
+.submit {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-12);
+  padding-inline: var(--space-8);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-dark-bg);
+  color: var(--color-dark-text);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.submit:active {
+  transform: scale(0.97);
+}
+
+/* Confirmation: eases in (opacity and a short rise), once per submit. */
+.done {
+  padding: var(--space-4) var(--space-5);
+  border-inline-start: var(--focus-ring-width) solid var(--color-accent);
+  border-radius: var(--space-3);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  animation: done-in var(--motion-duration-base) var(--motion-ease-out) backwards;
+}
+
+.done:focus {
+  outline: none;
+}
+
+.done:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+}
+
+.writer:has(.done) {
+  padding-block-end: var(--space-4);
+}
+
+@keyframes done-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--space-2), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .icon,
+  .starFull,
+  .pill label,
+  .submit {
+    transition: none;
+  }
+
+  .done {
+    animation: none;
+  }
+
+  .pill label:active,
+  .submit:active {
+    transform: none;
+  }
+}

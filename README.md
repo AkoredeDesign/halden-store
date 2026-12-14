@@ -6,6 +6,8 @@ Halden is an invented men's footwear brand: mature casual suede shoes in warm ne
 
 **Bag and checkout:** the bag is kept in this browser's localStorage (product, colour, size and quantity only). The three-step checkout has no payment step and no card fields. Contact and delivery details are kept in the tab's sessionStorage only, so a refresh keeps them; they are cleared when the concept order is placed, and the browser drops them when the tab closes. "Place concept order" saves a sample confirmation in the same sessionStorage and empties the bag. Nothing is sent anywhere: no request, no order system, no payment.
 
+**Sample reviews:** every product page shows invented sample reviews, labelled "Sample reviews, concept store" (no review or rating markup). The "Write a sample review" form checks its fields in the browser and shows the review at the top of the list in that tab only; it is kept in the tab's sessionStorage, never sent anywhere (no request, no localStorage, no cookie) and never changes the averages. "Helpful" votes work the same way, once per tab.
+
 **Newsletter form:** the footer sign-up checks the email address in the browser and shows an inline thank-you. Nothing is sent and nothing is stored (no request, no localStorage, no cookie).
 
 ## Stack

@@ -290,7 +290,7 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
         </section>
       </div>
 
-      <ReviewsSection handle={view.handle} title={view.title} reviews={view.reviews} colours={view.colours} />
+      <ReviewsSection handle={view.handle} title={view.title} reviews={view.reviews} colours={view.colours} sizes={view.sizes} />
 
       <div className="container">
         <CompleteTheLook card={paired} />

@@ -40,6 +40,7 @@ import {
 import { useHelpfulVotes, useOwnReviews, voteHelpful } from "@/lib/reviews-store";
 import type { ColourHandle, ColourName, EuSize, ProductHandle, Review, ReviewFit, ReviewRating } from "@/types";
 import { ReviewCard } from "./ReviewCard";
+import { ReviewForm } from "./ReviewForm";
 import { ReviewSummary } from "./ReviewSummary";
 import styles from "./ReviewsSection.module.css";
 
@@ -48,6 +49,8 @@ interface ReviewsSectionProps {
   title: string;
   reviews: readonly Review[];
   colours: readonly { handle: ColourHandle; name: ColourName }[];
+  /** The product's sizes (the form's "Size bought" options). */
+  sizes: readonly EuSize[];
 }
 
 const DEFAULT_VIEW: ReviewView = { sort: DEFAULT_REVIEW_SORT, filters: NO_REVIEW_FILTERS };
@@ -60,7 +63,7 @@ function countText(shown: number, matches: number, total: number, filtered: bool
   return `${matches} of ${total} sample reviews match, showing ${shown}`;
 }
 
-export function ReviewsSection({ handle, reviews, colours }: ReviewsSectionProps) {
+export function ReviewsSection({ handle, title, reviews, colours, sizes: productSizes }: ReviewsSectionProps) {
   const summary = useMemo(() => summarizeReviews(reviews), [reviews]);
   const sizes = useMemo(() => reviewedSizes(reviews), [reviews]);
   const [view, setView] = useState<ReviewView>(DEFAULT_VIEW);
@@ -140,6 +143,8 @@ export function ReviewsSection({ handle, reviews, colours }: ReviewsSectionProps
           </div>
 
           <div className={styles.main}>
+            <ReviewForm handle={handle} title={title} sizes={productSizes} colour={colours[0].handle} />
+
             {own.length ? (
               <ul className={styles.list} aria-label="Your sample reviews, this tab only" data-own-reviews="">
                 {own.map((review) => (
