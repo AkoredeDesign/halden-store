@@ -132,6 +132,8 @@ export interface SizeConversion {
   eu: EuSize;
   uk: string;
   us: string;
+  /** The longest foot this size fits, in cm (one decimal; approximate, PLACEHOLDERS.md). */
+  footCm: number;
 }
 
 export interface FitGuide {

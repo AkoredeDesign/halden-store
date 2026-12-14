@@ -7,10 +7,12 @@
  * (src/lib/use-modal.ts). Reduced motion: it appears without sliding.
  *
  * Content: the EU, UK and US table (the chosen size marked), how to measure,
- * the collection's fit guide, and a note that UK and US are approximate.
+ * the collection's fit guide, a note that UK and US are approximate, and a
+ * link to the full /size-guide page (Phase 6a).
  */
 import { useRef, type RefObject } from "react";
 import { CloseIcon } from "@/components/header/icons";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import type { ProductView } from "@/lib/product-view";
 import { useModal } from "@/lib/use-modal";
 import type { EuSize } from "@/types";
@@ -108,6 +110,12 @@ export function SizeGuideDrawer({ open, onClose, returnFocusRef, view, size }: S
               ))}
             </ul>
           </section>
+
+          <p className={styles.section}>
+            <Link href="/size-guide" className={styles.fullGuide} data-full-size-guide="">
+              Full size guide, with a size calculator
+            </Link>
+          </p>
         </div>
       </div>
     </div>

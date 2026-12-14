@@ -1,0 +1,275 @@
+/*
+ * Size guide (Phase 6a). Semantic tokens only. The accent is used for
+ * drawing marks and the large result size (large text on oatmeal), never for
+ * small text. Motion: transform and opacity only.
+ */
+
+/* How to measure */
+.measure {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.measureStep {
+  display: grid;
+  grid-template-columns: var(--space-24) minmax(0, 1fr);
+  column-gap: var(--space-5);
+  row-gap: var(--space-2);
+  align-items: start;
+}
+
+.measureArt {
+  grid-row: span 2;
+  inline-size: var(--space-24);
+  block-size: auto;
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.measureTitle {
+  font-size: var(--font-size-xl);
+}
+
+.measureNumber {
+  color: var(--color-accent);
+}
+
+.measureText {
+  color: var(--color-text-muted);
+}
+
+.artPaper {
+  fill: var(--color-page);
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+
+.artWall {
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.artFoot {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.artMark,
+.artMeasure {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.artPencil {
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* Calculator */
+.calculator {
+  display: grid;
+  gap: var(--space-5);
+  max-inline-size: 40rem;
+  padding: var(--space-6);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.calcForm {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.calcLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.units legend {
+  inline-size: 100%;
+  margin-block-end: var(--space-2);
+  padding: 0;
+}
+
+.unit {
+  position: relative;
+  display: inline-flex;
+}
+
+.unit span {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-5);
+  border: var(--border-hairline) solid var(--color-input-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.unitInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.unitInput:checked + span {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-page);
+}
+
+.unitInput:focus-visible + span {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.unit:active span {
+  transform: scale(0.96);
+}
+
+.calcField {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.calcRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.calcInput {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  min-block-size: var(--space-12);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-hairline) solid var(--color-input-border);
+  border-radius: var(--space-3);
+  background: var(--color-surface-raised);
+  font-size: var(--font-size-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.calcInput[aria-invalid="true"] {
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-error);
+}
+
+.calcButton {
+  flex: 0 0 auto;
+  min-block-size: var(--space-12);
+  padding-inline: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-page);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.calcButton:active {
+  transform: scale(0.96);
+}
+
+/* The result box keeps its height (room for the size and three lines of
+ * text at 320 px), so a result never moves what follows. */
+.result {
+  display: grid;
+  align-content: start;
+  min-block-size: calc(var(--space-32) + var(--space-8));
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.resultInner {
+  display: grid;
+  gap: var(--space-2);
+  transform-origin: left top;
+}
+
+.resultSize {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+/* On sand: espresso only (umber is 4.7, fine, but the message must read clearly). */
+.resultText {
+  color: var(--color-text);
+}
+
+.resultHint {
+  color: var(--color-text-muted);
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--result-scale-from, 0.96));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .resultInner {
+    animation: result-in var(--motion-duration-base) var(--motion-ease-out) backwards;
+  }
+}
+
+.shoeLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 768px) {
+  .measure {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  .measureStep {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .measureArt {
+    grid-row: auto;
+    inline-size: 100%;
+    max-inline-size: var(--space-32);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit span,
+  .calcButton {
+    transition: none;
+  }
+}

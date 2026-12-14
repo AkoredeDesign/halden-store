@@ -163,3 +163,12 @@
     transition: none;
   }
 }
+
+/* Link to the full /size-guide page (Phase 6a). */
+.fullGuide {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  font-weight: var(--font-weight-medium);
+  text-underline-offset: 0.2em;
+}
