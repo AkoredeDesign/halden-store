@@ -579,32 +579,30 @@ test.describe("reduced motion", () => {
 });
 
 test.describe("accessibility and layout", () => {
+  // One test per page state: six loads plus axe in one test needed 35 to 45 s
+  // on a 4-core machine, past the 30 s test budget (it timed out on main too).
   for (const width of [390, 1440]) {
-    test(`axe finds 0 violations at ${width}: drawer, /cart, every checkout step, confirmation`, async ({ browser }) => {
-      for (const state of states) {
-        const context = await browser.newContext({ viewport: { width, height: 900 } });
-        const page = await context.newPage();
+    for (const state of states) {
+      test(`axe finds 0 violations at ${width}: ${state.name}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
         await state.open(page);
-        expect(await axe(page), state.name).toEqual([]);
-        await context.close();
-      }
-    });
+        expect(await axe(page)).toEqual([]);
+      });
+    }
   }
 
   for (const width of widths) {
-    test(`no horizontal overflow at ${width}: drawer, /cart, every checkout step, confirmation`, async ({ browser }) => {
-      for (const state of states) {
-        const context = await browser.newContext({ viewport: { width, height: 900 } });
-        const page = await context.newPage();
+    for (const state of states) {
+      test(`no horizontal overflow at ${width}: ${state.name}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
         await state.open(page);
-        expect(await horizontalOverflow(page), state.name).toBeLessThanOrEqual(0);
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
         if (state.name.startsWith("checkout") && width < 1024) {
           await page.locator("[data-checkout-summary] button").click();
-          expect(await horizontalOverflow(page), `${state.name}, summary open`).toBeLessThanOrEqual(0);
+          expect(await horizontalOverflow(page), "summary open").toBeLessThanOrEqual(0);
         }
-        await context.close();
-      }
-    });
+      });
+    }
   }
 
   for (const size of clsSizes.filter((s) => s.width < 1024)) {

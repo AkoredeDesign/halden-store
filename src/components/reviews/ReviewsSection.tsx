@@ -162,14 +162,14 @@ export function ReviewsSection({ handle, title, reviews, colours, sizes: product
   return (
     <section id="reviews" className={styles.section} aria-labelledby="reviews-heading" data-reviews-section="">
       <div className={`container ${styles.inner}`}>
-        <header className={styles.header}>
+        <div className={styles.header}>
           <h2 id="reviews-heading" className={styles.heading} tabIndex={-1}>
             Reviews
           </h2>
           <p className={styles.label} data-sample-label="">
             {SAMPLE_REVIEWS_LABEL}
           </p>
-        </header>
+        </div>
 
         <div className={styles.layout}>
           <div className={styles.aside}>

@@ -119,7 +119,7 @@ export function NewArrivals({ products, title }: { products: readonly CardProduc
           </ul>
         </div>
         <div className="container">
-          <div className={styles.progress} aria-hidden="true">
+          <div className={styles.progress} aria-hidden="true" data-testid="new-arrivals-progress">
             <span ref={barRef} className={styles.bar} />
           </div>
         </div>

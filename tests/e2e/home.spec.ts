@@ -252,11 +252,11 @@ test.describe("home page", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     const row = page.getByRole("region", { name: /scroll sideways/ });
     await row.scrollIntoViewIfNeeded();
-    const before = await page.locator("#new-arrivals [aria-hidden] span").evaluate((el) => getComputedStyle(el).transform);
+    const before = await page.getByTestId("new-arrivals-progress").locator("span").evaluate((el) => getComputedStyle(el).transform);
     await row.focus();
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    const bar = page.locator("#new-arrivals [aria-hidden] span");
+    const bar = page.getByTestId("new-arrivals-progress").locator("span");
     await expect.poll(() => bar.evaluate((el) => getComputedStyle(el).transform)).not.toBe(before);
   });
 
