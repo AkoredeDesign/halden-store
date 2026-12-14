@@ -1,0 +1,241 @@
+/*
+ * About page (Phase 6a). Semantic tokens only; text on the tile tints is
+ * --color-text only (umber fails on stone and cork). Motion: transform and
+ * opacity only (the timeline line is scaleY).
+ */
+.introGrid {
+  display: grid;
+  gap: var(--space-8);
+  padding-block-end: var(--space-12);
+}
+
+.introGrid > header {
+  padding-block-end: 0;
+}
+
+.introImage {
+  --frame-ratio: 4 / 3;
+}
+
+.craftGrid {
+  display: grid;
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.craftImage {
+  --frame-ratio: 4 / 3;
+}
+
+/* Timeline: a hairline track with a cognac fill drawn by scroll (scaleY). */
+.timeline {
+  position: relative;
+  padding-inline-start: var(--space-10);
+}
+
+.track {
+  position: absolute;
+  inset-block: var(--space-3);
+  inset-inline-start: calc(var(--space-2) + var(--border-hairline));
+  inline-size: calc(var(--border-hairline) * 2);
+  overflow: clip;
+  background: var(--color-border);
+}
+
+/* Drawn in full by default (no JavaScript, reduced motion). */
+.trackFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform-origin: top;
+}
+
+.timeline[data-draw="live"] .trackFill {
+  transform: scaleY(var(--draw, 0));
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The step marker sits on the track. */
+.step::before {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-start: calc(var(--space-10) * -1);
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  border: calc(var(--border-hairline) * 2) solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-page);
+}
+
+.stepNumber {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  font-size: var(--font-size-xl);
+}
+
+.stepText {
+  max-inline-size: 36rem;
+  color: var(--color-text-muted);
+}
+
+/* Materials */
+.materialsImage {
+  --frame-ratio: 4 / 3;
+}
+
+.materials,
+.collections,
+.conceptList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.materials {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.material {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.materialName {
+  font-size: var(--font-size-xl);
+}
+
+.materialUse {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Collections */
+.collections {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.collection {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--radius-panel);
+  background: var(--tile-tint);
+  color: var(--color-text);
+}
+
+.collectionName {
+  font-size: var(--font-size-2xl);
+}
+
+.collectionLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-5);
+  margin-block-start: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-page);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.collectionLink:active {
+  transform: scale(0.96);
+}
+
+.conceptList {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.conceptList li {
+  padding-inline-start: var(--space-4);
+  text-indent: calc(var(--space-4) * -1);
+}
+
+.conceptList li::before {
+  content: "–";
+  content: "–" / "";
+  display: inline-block;
+  inline-size: var(--space-4);
+  text-indent: 0;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .materials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .materialsImage {
+    --frame-ratio: 2 / 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .introGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .introImage {
+    --frame-ratio: 4 / 5;
+  }
+
+  .craftGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-16);
+  }
+
+  .craftImage {
+    --frame-ratio: 4 / 5;
+  }
+
+  .materials {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .materialsImage {
+    --frame-ratio: 21 / 8;
+  }
+
+  .collections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collectionLink {
+    transition: none;
+  }
+}

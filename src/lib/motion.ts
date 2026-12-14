@@ -231,4 +231,17 @@ export const motionScene = {
     /** Drawer lines stagger in; lines past this index start together. */
     maxStaggerSteps: 6,
   },
+  /** Phase 6a: content pages (about, size guide, utility pages, 404). */
+  content: {
+    /** Page headings: words rise from below their line (% of their own height), as on the collection header. */
+    headingRiseYPercent: 110,
+    /** Images drift this far against the scroll inside their frame (desktop). */
+    imageDriftDesktopPx: 40,
+    /** Phones: capped by rule 8. */
+    imageDriftPhonePx: motionLimits.phoneParallaxMaxPx,
+    /** The timeline line is drawn up to the point this share of the way down the viewport. */
+    timelineDrawLine: 0.6,
+    /** The size calculator's result scales from this to 1 as it fades in. */
+    resultScaleFrom: 0.96,
+  },
 } as const;

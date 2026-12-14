@@ -1,0 +1,250 @@
+/*
+ * Shared layout for the content pages (Phase 6a): about, size guide,
+ * shipping and returns, contact, FAQ, care, privacy, terms. Semantic tokens
+ * only. Motion here is transform and opacity only, under html.js and no
+ * reduced-motion preference, so without JavaScript nothing is hidden.
+ */
+.page {
+  padding-block: calc(var(--header-height) + var(--space-6)) var(--space-20);
+}
+
+.intro {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block-end: var(--space-10);
+}
+
+/* Breadcrumb: same pattern as the collection and product pages. */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Fixed width: the slash is narrower in the fallback face, so a free-width
+ * slash would move the crumb after it as the web font swaps in. */
+.crumbs li + li::before {
+  content: "/";
+  content: "/" / "";
+  display: inline-block;
+  inline-size: var(--space-2);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.crumbLink,
+.crumbCurrent {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+}
+
+/* Wider than "Home" in both faces, so the current crumb never moves. */
+.crumbLink {
+  min-inline-size: var(--tap-target-min);
+  text-underline-offset: var(--space-1);
+}
+
+.crumbCurrent {
+  font-weight: var(--font-weight-medium);
+}
+
+.eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-muted);
+}
+
+.title {
+  max-inline-size: 18ch;
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.lede {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 40rem;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+/* Sections */
+.section {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-12);
+  border-block-start: var(--border-hairline) solid var(--color-border);
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-4));
+}
+
+.sectionHead {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 40rem;
+}
+
+.sectionTitle {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-snug);
+}
+
+.sectionText {
+  color: var(--color-text-muted);
+}
+
+/* Running text: headings and lists inside policy-style pages. */
+.prose {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 42rem;
+}
+
+.prose h2 {
+  margin-block-start: var(--space-6);
+  font-size: var(--font-size-xl);
+}
+
+.prose h3 {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
+}
+
+.prose ul,
+.prose ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.prose a,
+.link {
+  text-underline-offset: 0.2em;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.small {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* A quiet note beside a cognac rule (the accent as a fill, not as text). */
+.note {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 42rem;
+  padding-inline-start: var(--space-4);
+  border-inline-start: var(--space-1) solid var(--color-accent);
+}
+
+.noteTitle {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Tables (size chart, fit by shoe, shipping rates). */
+.tableWrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding-block-end: var(--space-3);
+  text-align: start;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-3);
+  border-block-end: var(--border-hairline) solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-inline-start: 0;
+}
+
+.table thead th {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.table tbody th {
+  font-weight: var(--font-weight-medium);
+}
+
+/* Intro load motion: eyebrow and lede rise after the heading words. */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-distance-rise), 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .lede {
+    animation: intro-rise var(--motion-duration-slow) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--motion-stagger) * 3);
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-block-start: calc(var(--header-height) + var(--space-10));
+  }
+
+  .title {
+    font-size: var(--font-size-4xl);
+  }
+
+  .section {
+    padding-block: var(--space-16);
+  }
+
+  .sectionTitle {
+    font-size: var(--font-size-3xl);
+  }
+}

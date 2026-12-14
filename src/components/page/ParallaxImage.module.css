@@ -1,0 +1,25 @@
+/*
+ * Parallax image frame. The aspect ratio is set by the caller's class
+ * (--frame-ratio). The drift box is taller than the frame by --drift (the
+ * desktop drift, the larger of the two), so the image never shows an edge.
+ */
+.frame {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: var(--frame-ratio, 4 / 3);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.drift {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(var(--drift) * -1) 0;
+  will-change: transform;
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

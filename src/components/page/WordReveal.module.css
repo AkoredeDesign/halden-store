@@ -1,0 +1,54 @@
+/*
+ * Word-by-word heading reveal (WordReveal.tsx). Transform and opacity only.
+ * Every rule that hides or moves anything sits under html.js and
+ * prefers-reduced-motion: no-preference, so without JavaScript or with reduced
+ * motion the heading is always visible and still.
+ */
+.words {
+  display: inline;
+}
+
+/* Each word rises from below its own line: the mask clips it. Same box as the
+ * collection header's mask, so the split changes no height. */
+.mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-block-end: var(--space-1);
+  margin-block-end: calc(var(--space-1) * -1);
+}
+
+.word {
+  display: inline-block;
+}
+
+/* Held invisible until the split, at most the slow token (600 ms, the
+ * maxHiddenMs limit). "forwards" keeps the finished state readable by script. */
+@keyframes word-hold {
+  0%,
+  99% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--word-rise), 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .whole {
+    animation: word-hold var(--motion-duration-slow) var(--motion-ease-linear) forwards;
+  }
+
+  :global(.js) [data-word-reveal="animate"] .word {
+    animation: word-rise var(--motion-duration-slow) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--motion-stagger) * var(--word-index, 0));
+  }
+}
