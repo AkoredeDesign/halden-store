@@ -3,10 +3,16 @@
 // and overflow run on / and the pages given (the pages the phase changed).
 //   status 200 and optional key text on / and each page; noindex header and
 //   robots meta on each; robots.txt with no Disallow; /dev/tokens and
-//   /dev/fonts 404; every same-origin link on those pages returns 200.
+//   /dev/fonts 404; every same-origin link on those pages returns 200; the
+//   title ("Page | Halden", except on /), the concept notice in the server
+//   HTML and no JSON-LD on each; an unknown route, product handle and
+//   collection handle each return a real 404 with the branded page.
+// The browser part also runs tests/verify/interactions.spec.ts at 390 for the
+// pages given that it knows (size guide, contact, FAQ) and the phone menu.
 // Retries only network or DNS failures, and says so. Not the full suite.
 import { spawnSync } from "node:child_process";
 
+const CONCEPT_NOTICE = "Concept store by Ecom Elevate. No real orders.";
 const args = process.argv.slice(2);
 const urlIndex = args.indexOf("--url");
 const base = (urlIndex >= 0 ? args[urlIndex + 1] : "https://halden-store-phi.vercel.app").replace(/\/$/, "");
@@ -51,7 +57,17 @@ for (const target of targets) {
     const res = await get(url.pathname + url.search);
     if (res.status !== 200) broken.push(`${href} ${res.status}`);
   }
+  const title = /<title>([^<]*)<\/title>/.exec(r.text)?.[1] ?? "";
+  row(`${target.path} title`, target.path === "/" ? /Halden/.test(title) : / \| Halden$/.test(title), `"${title}"`);
+  row(`${target.path} concept notice in server HTML`, r.text.includes(CONCEPT_NOTICE));
+  row(`${target.path} no JSON-LD`, !/application\/ld\+json/.test(r.text));
   row(`links on ${target.path} return 200`, broken.length === 0, `${checked} checked${broken.length ? `; ${broken.join(", ")}` : ""}`);
+}
+
+for (const path of ["/no-such-page", "/products/halden", "/collections/boots"]) {
+  const r = await get(path);
+  const branded = r.text.includes("Page not found | Halden") && r.text.includes("data-not-found-art");
+  row(`${path} real 404 with the branded page`, r.status === 404 && branded, `status ${r.status}`);
 }
 
 const robots = await get("/robots.txt");
