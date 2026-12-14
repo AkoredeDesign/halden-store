@@ -37,6 +37,27 @@ export interface RevealOptions {
   threshold?: number;
 }
 
+/** Hook options: settleInView leaves targets already on screen at mount as they are (see settleInView). */
+export interface RevealHookOptions extends RevealOptions {
+  settleInView?: boolean;
+}
+
+function isOnScreen(element: Element): boolean {
+  const rect = element.getBoundingClientRect();
+  return rect.bottom > 0 && rect.top < window.innerHeight;
+}
+
+/**
+ * Marks targets that are already on screen as "visible" before any reveal
+ * starts (Phase 6a). Server-rendered content in the first screen is painted
+ * before the script runs; hiding it at hydration only to fade it back in
+ * would flash. Only content that enters later reveals.
+ */
+export function settleInView(elements: Iterable<Element>) {
+  if (typeof window === "undefined") return;
+  for (const element of elements) if (isOnScreen(element)) setState(element, "visible");
+}
+
 const DEFAULT_OPTIONS: Required<RevealOptions> = {
   rootMargin: "0px 0px -10% 0px",
   threshold: 0.15,
@@ -83,10 +104,11 @@ export function observeRevealsIn(container: ParentNode, options?: RevealOptions)
 }
 
 /** Ref hook: reveals the element itself (when it has data-reveal) and its [data-reveal] children. */
-export function useReveal<T extends Element>(options?: RevealOptions) {
+export function useReveal<T extends Element>(options?: RevealHookOptions) {
   const ref = useRef<T>(null);
   const rootMargin = options?.rootMargin;
   const threshold = options?.threshold;
+  const settle = options?.settleInView ?? false;
 
   useEffect(() => {
     const node = ref.current;
@@ -95,8 +117,9 @@ export function useReveal<T extends Element>(options?: RevealOptions) {
       ...(node.hasAttribute(REVEAL_ATTRIBUTE) ? [node] : []),
       ...Array.from(node.querySelectorAll(`[${REVEAL_ATTRIBUTE}]`)),
     ];
+    if (settle) settleInView(targets);
     return observeReveals(targets, { rootMargin, threshold });
-  }, [rootMargin, threshold]);
+  }, [rootMargin, threshold, settle]);
 
   return ref;
 }
@@ -157,15 +180,20 @@ export function observeGroupReveal(container: Element, options: RevealOptions = 
 }
 
 /** Ref hook form of observeGroupReveal. */
-export function useGroupReveal<T extends Element>(options?: RevealOptions) {
+export function useGroupReveal<T extends Element>(options?: RevealHookOptions) {
   const ref = useRef<T>(null);
   const rootMargin = options?.rootMargin;
   const threshold = options?.threshold;
+  const settle = options?.settleInView ?? false;
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    if (settle && isOnScreen(node)) {
+      node.querySelectorAll(`[${REVEAL_ATTRIBUTE}]`).forEach((element) => setState(element, "visible"));
+      return;
+    }
     return observeGroupReveal(node, { rootMargin, threshold });
-  }, [rootMargin, threshold]);
+  }, [rootMargin, threshold, settle]);
   return ref;
 }
 

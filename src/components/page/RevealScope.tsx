@@ -22,8 +22,9 @@ interface RevealScopeProps {
 }
 
 export function RevealScope({ as = "div", group = false, children, ...rest }: RevealScopeProps) {
-  const single = useReveal<HTMLElement>();
-  const grouped = useGroupReveal<HTMLElement>();
+  // Content already on screen at hydration stays put (no flash); the rest reveals on entry.
+  const single = useReveal<HTMLElement>({ settleInView: true });
+  const grouped = useGroupReveal<HTMLElement>({ settleInView: true });
   const ref = group ? grouped : single;
   // The hook not chosen gets no element, so its effect does nothing.
   const Tag = as;

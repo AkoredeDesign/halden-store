@@ -16,7 +16,7 @@ import styles from "./About.module.css";
 
 export function CraftTimeline({ steps }: { steps: readonly CraftStep[] }) {
   const lineRef = useScrollDraw<HTMLDivElement>();
-  const listRef = useReveal<HTMLOListElement>();
+  const listRef = useReveal<HTMLOListElement>({ settleInView: true });
 
   return (
     <div ref={lineRef} className={styles.timeline} data-timeline="">

@@ -14,3 +14,18 @@
   font-weight: var(--font-weight-medium);
   text-underline-offset: 0.2em;
 }
+
+@keyframes faq-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-distance-rise), 0);
+  }
+}
+
+/* Once on load, never on scroll; only with script and no reduced-motion preference. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .item {
+    animation: faq-rise var(--motion-duration-slow) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--motion-stagger) * (var(--faq-index, 0) + 2));
+  }
+}

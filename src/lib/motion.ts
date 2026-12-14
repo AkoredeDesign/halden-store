@@ -245,5 +245,7 @@ export const motionScene = {
     resultScaleFrom: 0.96,
     /** 404 drawing: the second shoe rests tipped over by this angle, in degrees (it tips into it on load). */
     notFoundTipDeg: 16,
+    /** Load staggers on content pages (FAQ list) stop growing after this many steps. */
+    maxStaggerSteps: 6,
   },
 } as const;

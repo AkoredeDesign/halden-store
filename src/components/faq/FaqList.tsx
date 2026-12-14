@@ -11,12 +11,17 @@
  * to "transform and opacity only" (MOTION.md). The chevron turns (transform).
  * Reduced motion: it opens at once. No JavaScript: closed panels are hidden
  * only under html.js, so every answer is readable.
+ *
+ * Load (structural): the questions rise once with the stagger token, CSS
+ * keyframes under html.js only, the stagger capped at
+ * motionScene.content.maxStaggerSteps so the list settles quickly.
  */
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ChevronDownIcon } from "@/components/product-page/icons";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import type { FaqItem } from "@/data/faq";
 import accordion from "@/components/product-page/Accordions.module.css";
+import { motionScene } from "@/lib/motion";
 import styles from "./Faq.module.css";
 
 export function FaqList({ items }: { items: readonly FaqItem[] }) {
@@ -32,12 +37,16 @@ export function FaqList({ items }: { items: readonly FaqItem[] }) {
 
   return (
     <div className={`${accordion.accordions} ${styles.list}`} data-faq="">
-      {items.map((item) => {
+      {items.map((item, index) => {
         const expanded = open.has(item.id);
         const buttonId = `faq-${item.id}-button`;
         const panelId = `faq-${item.id}`;
         return (
-          <div key={item.id} className={accordion.item}>
+          <div
+            key={item.id}
+            className={`${accordion.item} ${styles.item}`}
+            style={{ "--faq-index": Math.min(index, motionScene.content.maxStaggerSteps) } as CSSProperties}
+          >
             <h2 className={`${accordion.heading} ${styles.question}`}>
               <button
                 id={buttonId}
