@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { CollectionsBento, type BentoTile } from "@/components/home/CollectionsBento";
 import { Hero } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
+import { MaterialsStory } from "@/components/home/MaterialsStory";
 import { Promises } from "@/components/home/Promises";
 import { NewArrivals } from "@/components/home/NewArrivals";
 import { collections, getProduct, heroChips, products, storePromises } from "@/data";
 import { toCardProduct } from "@/lib/card-product";
 import { formatPrice } from "@/lib/format";
-import { getCollectionImage, getProductImage } from "@/lib/images";
+import { getCollectionImage, getMaterialsImage, getProductImage } from "@/lib/images";
+import { materialsStory } from "@/data/materials-story";
 
 export const metadata: Metadata = {
   title: "Halden · Suede shoes in warm neutrals",
@@ -34,6 +36,9 @@ const rowProducts = products
   .filter((product) => product.tags.some((tag) => tag === "New" || tag === "Back in stock"))
   .map(toCardProduct);
 
+/** The pinned materials story (Phase 6b): after New arrivals, before the promises, as in the brief. */
+const storyPanels = materialsStory.panels.map((panel) => ({ ...panel, image: getMaterialsImage(panel.id) }));
+
 export default function Home() {
   return (
     <>
@@ -45,6 +50,7 @@ export default function Home() {
       <CollectionsBento tiles={bentoTiles} />
       <Marquee items={MATERIALS} />
       <NewArrivals title="New arrivals" products={rowProducts} />
+      <MaterialsStory eyebrow={materialsStory.eyebrow} title={materialsStory.title} panels={storyPanels} />
       <Promises items={storePromises} />
     </>
   );

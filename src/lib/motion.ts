@@ -151,6 +151,12 @@ export const motionMedia = {
   /** Pointer tilt runs only on a desktop with a fine, hovering pointer. */
   desktopPointer: "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
   phone: "(max-width: 767px)",
+  /**
+   * The materials story pins only here (rule 6 and rule 8: no reduced motion,
+   * viewport taller than motionLimits.pinMinViewportHeightPx). The same query
+   * is written in MaterialsStory.module.css; keep them in step.
+   */
+  storyPinned: "(prefers-reduced-motion: no-preference) and (min-height: 601px)",
 } as const;
 
 /**
@@ -247,5 +253,12 @@ export const motionScene = {
     notFoundTipDeg: 16,
     /** Load staggers on content pages (FAQ list) stop growing after this many steps. */
     maxStaggerSteps: 6,
+  },
+  /** Phase 6b: the pinned materials story on the home page. */
+  story: {
+    /** Each panel image drifts up to this far sideways inside its frame (desktop). */
+    imageDriftDesktopPx: 40,
+    /** Phones: capped by rule 8. */
+    imageDriftPhonePx: motionLimits.phoneParallaxMaxPx,
   },
 } as const;

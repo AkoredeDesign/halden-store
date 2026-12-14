@@ -16,13 +16,25 @@ const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function setMotionPaused(next: boolean) {
   paused = next;
   document.documentElement.toggleAttribute(MOTION_PAUSED_ATTRIBUTE, next);
   for (const listener of listeners) listener();
+}
+
+/** The current pause state, for script-driven scenes (the materials story parallax, Phase 6b). */
+export function isMotionPaused(): boolean {
+  return paused;
+}
+
+/** Calls listener whenever the pause state changes; returns the unsubscribe. */
+export function onMotionPauseChange(listener: () => void): () => void {
+  return subscribe(listener);
 }
 
 export function useMotionPaused(): [boolean, (next: boolean) => void] {

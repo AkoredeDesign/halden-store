@@ -1,0 +1,292 @@
+/*
+ * Materials story (signature layer, Phase 6b). Two layouts:
+ *
+ * - Stacked (default): the three panels one under another, nothing moves.
+ *   Used without JavaScript, with reduced motion, on viewports 600 px tall or
+ *   less, and if the scene fails to start (data-story="static").
+ * - Pinned: the section reserves its scroll length in CSS from the first
+ *   paint (--story-pin-length, 2.5 small viewport heights), and the stage
+ *   inside is sticky for that length; script slides the track sideways
+ *   (transform only). The media query below must match
+ *   motionMedia.storyPinned in src/lib/motion.ts.
+ *
+ * Image frames are square (1:1) in both layouts, object-fit: cover, centred:
+ * a 4:5 portrait file loses 10 percent at top and bottom, a 3:2 landscape
+ * file (the sole) about 17 percent at each side. See docs/image-recon.md.
+ */
+.section {
+  overflow-x: clip;
+  padding-block: var(--space-16);
+}
+
+.stage {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+}
+
+.eyebrow {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-muted);
+}
+
+.title {
+  margin-block-start: var(--space-2);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+}
+
+/* Progress: shown only while pinned (decorative; aria-hidden). */
+.progress {
+  display: none;
+  inline-size: min(100%, var(--story-progress-width));
+}
+
+.line {
+  position: relative;
+  display: block;
+  block-size: var(--border-hairline);
+  background: var(--color-border);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: var(--space-2);
+}
+
+.tick {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.tick[data-active] {
+  color: var(--color-text);
+}
+
+.viewport {
+  overflow: clip;
+}
+
+.track {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panelInner {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.copy {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  max-inline-size: 40ch;
+}
+
+.label {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+.panelTitle {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-snug);
+}
+
+.text {
+  color: var(--color-text-muted);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: var(--tap-target-min);
+  font-weight: var(--font-weight-medium);
+  text-underline-offset: var(--space-1);
+}
+
+.media {
+  display: grid;
+  min-block-size: 0;
+}
+
+.frame {
+  position: relative;
+  overflow: clip;
+  inline-size: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+/* Wider than the frame by the drift on each side, so the parallax never shows an edge. */
+.drift {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--story-drift) * -1);
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (min-width: 768px) {
+  .panelInner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .frame {
+    max-inline-size: var(--story-frame-max);
+    justify-self: end;
+  }
+}
+
+/* ---------- Pinned ---------- */
+@media (prefers-reduced-motion: no-preference) and (min-height: 601px) {
+  :global(.js) .section:not([data-story="static"]) {
+    block-size: var(--story-pin-length-fallback);
+    block-size: var(--story-pin-length);
+    padding-block: 0;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .stage {
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    block-size: 100vh;
+    block-size: 100svh;
+    padding-block: calc(var(--header-height) + var(--space-4)) var(--space-8);
+    overflow: clip;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .progress {
+    display: block;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .viewport {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .track {
+    display: flex;
+    gap: 0;
+    block-size: 100%;
+    will-change: transform;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .panel {
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    block-size: 100%;
+  }
+
+  /* Phones: the copy first, the image takes whatever height is left (square, centred). */
+  :global(.js) .section:not([data-story="static"]) .panelInner {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .media {
+    flex: 1 1 0;
+    place-items: center;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .frame {
+    inline-size: auto;
+    block-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: var(--story-frame-max);
+    justify-self: center;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .drift {
+    will-change: transform;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 601px) and (min-width: 768px) {
+  :global(.js) .section:not([data-story="static"]) .panelInner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 100%;
+    align-items: center;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .media {
+    block-size: 100%;
+  }
+
+  :global(.js) .section:not([data-story="static"]) .frame {
+    justify-self: end;
+  }
+}
+
+/* Short phones (pinned, under 761 px tall): tighter type so the image keeps a share of the screen. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 601px) and (max-height: 760px) and (max-width: 767px) {
+  :global(.js) .section:not([data-story="static"]) .stage {
+    gap: var(--space-4);
+    padding-block-end: var(--space-4);
+  }
+
+  :global(.js) .section:not([data-story="static"]) .title {
+    font-size: var(--font-size-2xl);
+  }
+
+  :global(.js) .section:not([data-story="static"]) .head {
+    gap: var(--space-3);
+  }
+
+  :global(.js) .section:not([data-story="static"]) .panelInner {
+    gap: var(--space-3);
+  }
+
+  :global(.js) .section:not([data-story="static"]) .copy {
+    gap: var(--space-2);
+  }
+
+  :global(.js) .section:not([data-story="static"]) .label,
+  :global(.js) .section:not([data-story="static"]) .panelTitle {
+    font-size: var(--font-size-lg);
+  }
+
+  :global(.js) .section:not([data-story="static"]) .text {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-snug);
+  }
+}
