@@ -196,12 +196,12 @@
   transform: scale(0.96);
 }
 
-/* The result box keeps its height (room for the size and three lines of
- * text at 320 px), so a result never moves what follows. */
+/* The result box keeps its height (room for the size and the longest
+ * message, six lines at 320 px), so a result never moves what follows. */
 .result {
   display: grid;
   align-content: start;
-  min-block-size: calc(var(--space-32) + var(--space-8));
+  min-block-size: calc(var(--space-32) + var(--space-24));
   padding: var(--space-5);
   border-radius: var(--radius-card);
   background: var(--color-surface);

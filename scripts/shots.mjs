@@ -8,8 +8,8 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 const args = process.argv.slice(2);
 const phase = args.find((a) => !a.startsWith("--"));
 const video = args.includes("--video");
-if (!phase || !/^phase-\d+$/.test(phase)) {
-  console.error("Usage: npm run shots -- phase-N [--video]");
+if (!phase || !/^phase-\d+[a-z]?$/.test(phase)) {
+  console.error("Usage: npm run shots -- phase-N[a] [--video]");
   process.exit(1);
 }
 const number = phase.split("-")[1];

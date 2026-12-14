@@ -2,13 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { horizontalOverflow, mode, watchConsole, widths } from "./helpers";
 
-// Pages other than home, the collection pages and the product pages (own specs:
-// home.spec.ts, collections.spec.ts, product.spec.ts).
-const pages = [
-  { path: "/404", name: "404", status: 404, heading: "Page not found" },
-  { path: "/about", name: "about", status: 200, heading: "This page is being built" },
-  { path: "/size-guide", name: "size-guide", status: 200, heading: "This page is being built" },
-];
+// The 404 page. The content pages (about, size guide, utility pages) and the
+// branded 404 details are in pages.spec.ts; home, collections and products
+// have their own specs.
+const pages = [{ path: "/404", name: "404", status: 404, heading: "Page not found" }];
 
 for (const target of pages) {
   test.describe(`${target.name} (${target.path})`, () => {
@@ -41,15 +38,6 @@ for (const target of pages.slice(0, 1)) {
     });
   }
 }
-
-test("temporary pages link back home and are noindex", async ({ page }) => {
-  for (const target of pages.filter((item) => item.status === 200)) {
-    await page.goto(target.path);
-    await expect(page.getByRole("link", { name: "Back to the home page" })).toHaveAttribute("href", "/");
-    const robots = await page.locator('meta[name="robots"]').getAttribute("content");
-    expect(robots).toContain("noindex");
-  }
-});
 
 // Unknown handles are caught by src/proxy.ts before streaming starts, so the
 // status is a real 404 (Phase 2; with Cache Components a notFound() in the page

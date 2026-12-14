@@ -22,7 +22,10 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **5. Reviews** (built on branch `phase-5/reviews`, approved by the owner and merged into `main` on 2026-12-14): rating summary, list, sort, filter, fit meter, review form, sample reviews for all 8 products, sample label.
   - Owner checks: reviews read as real but are clearly labelled.
   - Needs: none.
-- [ ] **6. Signature scenes**: pinned materials story, about and craft page, size guide page, utility pages, 404, search overlay, favourites.
+- [x] **6a. Content pages** (built on branch `phase-6a/pages`, not merged yet): about and craft page, size guide page, utility pages (shipping and returns, contact, FAQ, care, privacy, terms), branded 404, footer links.
+  - Owner checks: the About timeline on a phone, the size calculator, the FAQ, the 404.
+  - Needs: About images (the three materials shots, see docs/image-recon.md, section 8).
+- [ ] **6. Signature scenes**: pinned materials story, search overlay, favourites (about, size guide, utility pages and 404 are done in 6a).
   - Owner checks: the pinned section on a phone, search.
   - Needs: Batch 2 close-ups.
 - [ ] **7. Images and polish**: real images swapped in, AVIF and WebP, performance pass, accessibility pass, reduced motion, Safari and Android checks.
@@ -58,12 +61,7 @@ Done and merged into `main` (fast-forward) on 2026-12-14. Built on `phase-5/revi
 
 ## Temporary routes to replace
 
-Added in Phase 1 so no link on the site 404s. Each is a branded "This page is being built" page (`src/components/coming-soon/ComingSoon.tsx`) with a link home, real title and description, noindex, and status 200. Replace each in the phase named, then delete its row.
-
-| Route | File | Replaced in |
-| --- | --- | --- |
-| `/about` | `src/app/about/page.tsx` | Phase 6. Signature scenes (about and craft) |
-| `/size-guide` (also `#fit-notes` from the footer) | `src/app/size-guide/page.tsx` | Phase 6. Signature scenes (size guide) |
+None. The last two (`/about` and `/size-guide`) were replaced in Phase 6a, and the "being built" component (`src/components/coming-soon/`) is deleted. Every header, phone menu and footer link goes to a real page (checked by `tests/e2e/pages.spec.ts`).
 
 ## Decisions log
 
@@ -151,6 +149,19 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-14 (Phase 5): `npm run measure:cls` (Slow 4G, cache off, 3 runs): `/products/ashby` and `/collections/all` 0 at 320 and 390; 1440 0 to 0.0000672 (the desktop nav, as before).
 - 2026-12-14 (Phase 5 close-out): selector fix. The reviews section's heading block is a `<div>`, not a second `<header>`; the New arrivals progress bar has `data-testid="new-arrivals-progress"` and the home test selects it instead of `#new-arrivals [aria-hidden] span`, which also matched the card stars. The six cart axe and overflow timeouts were not selectors: each test looped six page states (load plus axe or overflow) inside the 30 s test budget, which needs 35 to 45 s on a 4-core machine and timed out on a `main` build too; they are now one test per state.
 - 2026-12-14 (Phase 5 close-out): merged into `main` by fast-forward (head a7d3c49) after lint, typecheck and build, and one full Playwright production run (252 passed, 3 dev-only skipped, none failed; 12.7 min). Production verified with `verify:prod` on /, /collections/all, /products/ashby, /products/soren, /cart and /checkout (21 command-line checks pass; 18 axe and overflow runs pass, the 3 on `/` after one rerun: they timed out on the cold cache right after the deploy), plus no JSON-LD, no review or rating markup, no "Verified" text, the label and the first five reviews in the server HTML, an unknown product 404, and the review form on production at 390 (error focus, review with its tag, averages unchanged, nothing in localStorage). Rollback commit: 1208991 (Phase 4 close-out).
+
+- 2026-12-14 (Phase 6a): branch `phase-6a/pages` from `main` at 874dd44 (rollback point). Content pages share `src/components/page/`: `PageIntro` (breadcrumb Home / page, eyebrow, h1, lede), `WordReveal`, `RevealScope`, `ParallaxImage` and `Page.module.css`. Titles use "Page | Halden"; the 404 title is now "Page not found | Halden".
+- 2026-12-14 (Phase 6a): no GSAP on the content pages. The heading word reveal is CSS keyframes (split after the fonts are ready, as the collection header); the timeline line and the image drift are one passive scroll listener each with rAF (`src/lib/scroll-scene.ts`); reveals use `src/lib/reveal.ts`. The no-flash failsafe is untouched (these pages carry no `data-motion-reveal`).
+- 2026-12-14 (Phase 6a): About copy describes how a suede shoe like these is generally made, as design intent; no history, people, places, certifications or claims (`src/data/about.ts`). Its three images reuse the existing materials helper (`getMaterialsImage`: suede, stitching, sole), so the brief’s Batch 2.4 shots get their first slot here; sizes in docs/image-recon.md, section 8.
+- 2026-12-14 (Phase 6a): size data. `sizeChart` gains `footCm`, the longest foot each size fits, from the common conversion EU / 1.5 - 1.5 cm (Paris points, 1.5 cm allowance), rounded to one decimal: 25.2, 25.8, 26.5, 27.2, 27.8, 28.5, 29.2 cm. The calculator range is 24.5 to 29.2 cm (`footLengthRangeCm`); it suggests the smallest size whose foot length is at least the measurement (between sizes, the larger), accepts a comma decimal, and converts inches at 2.54. Labelled approximate everywhere.
+- 2026-12-14 (Phase 6a): new store constant `DELIVERY_ESTIMATES` (standard 3 to 5, express 1 to 2 working days), always labelled samples. `storePolicies.shipping` (a hard-coded "$200") is not used by the new pages; they build every amount from the constants with `formatPrice`.
+- 2026-12-14 (Phase 6a): contact form validates in the browser (name, email, topic, message of 10 or more characters), focuses the first error, then shows "Thank you" and that nothing was sent. React state only: no request, no storage. The brief gives no contact details, so none are shown. Without JavaScript the form is hidden with a one-line note.
+- 2026-12-14 (Phase 6a): FAQ (10 questions, `src/data/faq.ts`) reuses the Phase 3 accordion styles with h2 questions; all start closed. Care is the product page suede guide plus a cork footbed step (`corkCare`). Privacy and terms describe what the code does: localStorage (bag, favourites, recently viewed), sessionStorage (checkout drafts, the concept order, helpful votes, own sample reviews), no cookies, no analytics.
+- 2026-12-14 (Phase 6a): the product page size guide drawer links to `/size-guide` ("Full size guide, with a size calculator").
+- 2026-12-14 (Phase 6a): the reveal helper gains `settleInView` (`useReveal`/`useGroupReveal` option): targets already on screen at hydration stay visible, so server-rendered first-screen content never flashes hidden; only content that enters later reveals.
+- 2026-12-14 (Phase 6a): `npm run shots` accepts a letter suffix (`phase-6a`) and a per-shot expected status (the 404 shot).
+- 2026-12-14 (Phase 6a): `npm run measure:cls` (Slow 4G, cache off, 3 runs): `/about`, `/size-guide`, `/faq` 0 at 320 and 390; at 1440 `/size-guide` 0.0000672 (the desktop nav, as before), `/faq` 0, `/about` first 0.00395: the intro text was centred against the taller image and re-centred as the web font changed its height. Now top-aligned; `/about` re-measured: 0.0000672 at 1440, 0 at 320 and 390.
+- 2026-12-14 (Phase 6a): Playwright `tests/e2e/pages.spec.ts` (area `pages`, 67 tests, 6 of them `@smoke`: About and Size guide load and axe at 390 and 1440). `shell.spec.ts` keeps the plain 404 checks; its temporary-page test is gone.
 
 ## Open items
 

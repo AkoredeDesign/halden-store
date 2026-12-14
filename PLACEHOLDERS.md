@@ -31,7 +31,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Temporary routes
 
-- `/about` and `/size-guide` are "This page is being built" pages (the collection pages are real since Phase 2, the product pages since Phase 3, `/cart` since Phase 4). The list, with the phase that replaces each, is in BUILD-PLAN.md under "Temporary routes to replace". The footer's "Fit notes" link points at `/size-guide#fit-notes`, an anchor the Phase 6 page must provide.
+- None since Phase 6a: `/about` and `/size-guide` are real pages, and the "being built" component is deleted. The footer’s "Fit notes" link goes to `/size-guide#fit-notes`, which exists.
 
 ## Home page (Phase 1)
 
@@ -72,3 +72,11 @@ What is not final yet. Remove an entry when the real thing lands.
 ## Copy
 
 - Product taglines, descriptions and care text are first drafts written from the brief's build facts, in the brief's voice. The "complete the look" pairings in `src/data/products.ts` are a first choice (each from another collection) and can be changed.
+
+## Content pages (Phase 6a)
+
+- About images: the three materials placeholders (`materials-suede`, `-stitching`, `-sole`); slots and sizes in docs/image-recon.md, section 8.
+- Copy for About (`src/data/about.ts`), the FAQ (`src/data/faq.ts`), care, shipping and returns, contact, privacy and terms is first draft in the brief’s voice. The making steps are general craft, written as design intent, not a description of a real Halden workshop.
+- Foot lengths per size (`footCm` in `src/data/sizes.ts`) come from a common conversion (EU / 1.5 - 1.5 cm), approximate like the UK and US columns. Confirm on a real last before any real production.
+- Delivery estimates (`DELIVERY_ESTIMATES` in `src/data/store.ts`) are samples and labelled so.
+- The contact form sends and stores nothing; a real store would need a provider and a privacy notice. Privacy and terms are short concept versions, not legal text.

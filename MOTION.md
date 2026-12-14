@@ -62,7 +62,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 
 1. Every reveal plays once, the first time the element enters the screen, never on every scroll.
 2. Price, size picker and the buy button are never hidden for more than 600 ms by an animation.
-3. Animate transform and opacity only. Nothing animates width, height, top or left. Two named exceptions: the product page accordion panels animate their height (Phase 3; the "Write a sample review" panel uses the same pattern, Phase 5), and the confirmation tick is an SVG stroke draw (Phase 4); see "Built in Phase 3", "Built in Phase 4" and "Built in Phase 5".
+3. Animate transform and opacity only. Nothing animates width, height, top or left. Two named exceptions: the product page accordion panels animate their height (Phase 3; the "Write a sample review" panel, Phase 5, and the FAQ, Phase 6a, use the same pattern), and the confirmation tick is an SVG stroke draw (Phase 4); see "Built in Phase 3", "Built in Phase 4" and "Built in Phase 5".
 4. The hero image (the largest paint on the page) is never faded in from zero opacity; it slides or scales only, so loading speed is not hurt.
 5. Reserve space for everything that moves, so layout shift stays at 0.
 6. Reduced motion: no parallax, no pinning, no flying image; reveals become a 150 ms fade.
@@ -247,3 +247,36 @@ No looping motion: nothing in the reviews needs the pause state.
 - **The review form opens in place (accordion), not in a modal.** Simpler: it reuses the product page accordion, needs no focus trap, and the new review appears right below it.
 - **Card rise uses CSS keyframes keyed on `data-play`, not `data-reveal`.** One observer for the list instead of one per card, and the reveal can be settled when the visitor changes the list, so cards never replay it.
 
+
+## Built in Phase 6a (content pages)
+
+About, size guide, shipping and returns, contact, FAQ, care, privacy, terms and the branded 404. No GSAP: CSS keyframes, the IntersectionObserver reveal (`src/lib/reveal.ts`) and two light scroll scenes (`src/lib/scroll-scene.ts`: one passive listener each, work batched in one rAF, only while the element is near the screen). Scene values in `motionScene.content` (heading rise 110 percent, image drift 40 px desktop and 24 px phones, timeline draw line at 60 percent of the viewport, result scale 0.96, 404 tip 16 degrees, stagger cap 6).
+
+### Scenes, by layer
+
+| Where | Layer | How |
+| --- | --- | --- |
+| Page headings (every content page) reveal word by word on load | Structural | `WordReveal`: split into word masks only after `document.fonts.ready` (at most 600 ms), as the collection header. Until then the unsplit text is held invisible by a CSS animation of the slow token (600 ms = `maxHiddenMs`, `forwards`); if that hold has already ended when the split comes (slow network), the words appear in place without moving, so nothing hides twice. Words rise 110 percent of their height plus fade, slow token, 70 ms stagger. |
+| Intro lede rises after the words | Structural | CSS keyframes, 24 px, slow token, delay stagger x 3, `backwards`. |
+| About: the timeline line draws as you scroll | Structural | `useScrollDraw`: `--draw` (0 to 1) as the point 60 percent down the viewport passes through the steps; the fill is `scaleY(var(--draw))` from the top. It only ever grows, so it is drawn once. |
+| About: each making step rises once | Structural | `data-reveal` (24 px plus fade, slow token) as each step enters. |
+| About: material cards and collection tiles stagger in | Structural | `RevealScope group`: the cards reveal together with the 70 ms stagger when the row enters. |
+| About: image drift (three images) | Structural | `ParallaxImage`: the image moves 0 to 40 px (desktop) or 0 to 24 px (phones, rule 8) against the scroll inside a frame that clips it; the drift box is 40 px taller than the frame, so no edge shows. Never faded (the intro image is in the first screen). Scroll-linked, so no pause control is needed. |
+| Size guide: measure steps rise once | Structural | `data-reveal` inside `RevealScope`. |
+| Size guide: calculator result | Feedback | Each new result fades in and scales 0.96 to 1, base token, ease-out (keyed per result). The result box keeps its height (room for the longest message at 320 px), so a result moves nothing below it. Unit pills and the button press to 0.96, fast token. |
+| Care: tips rise once | Structural | `data-reveal` inside `RevealScope`. |
+| FAQ: questions rise once on load | Structural | CSS keyframes, 24 px, slow token, stagger capped at 6 steps. |
+| FAQ: answers open and close | Feedback | The Phase 3 accordion (grid row 0fr to 1fr, base token; the named height exception, visitor-started only); the chevron turns. |
+| Contact: confirmation | Feedback | Fades in with a 6 px rise, base token; focus moves to its heading. |
+| 404: the odd pair enters | Structural | One shoe slides in 48 px, the second drops 24 px and tips into its 16 degree rest, slow token, the second after stagger x 3. Once, on load. |
+
+### Reduced motion and no JavaScript
+
+- Reduced motion: no hold and no word rise, no lede rise, no reveals (every `data-reveal` is shown at once), the timeline line is drawn in full, no image drift, no FAQ rise, the calculator result and the contact confirmation appear without moving, the 404 drawing is simply there, accordions open at once.
+- No JavaScript: `html.js` is never added, so no CSS hides anything; reveal states are set by script only; the line is drawn in full; every FAQ answer is open; the calculator and the contact form are hidden (`data-js-only`; the size chart gives the same answer, and the contact page says why).
+
+### What changed from the plan, and why
+
+- **Content already on screen at hydration does not reveal** (`settleInView` in `src/lib/reveal.ts`). The server HTML paints it before the script runs; hiding it at hydration to fade it back would flash. Only content entering later reveals; the heading and lede animate with CSS from the first paint instead.
+- **The About intro is top-aligned beside its image on desktop.** Centred, the text block moved as the web font changed its height (layout shift 0.00395 at 1440 under Slow 4G).
+- **No CSS `position: sticky` image beside the timeline**: it would read as pinning, which reduced motion forbids and the brief keeps for the one materials scene.

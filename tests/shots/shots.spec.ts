@@ -10,7 +10,7 @@ const video = process.env.SHOTS_VIDEO === "1";
 const dir = `docs/screenshots/${phase}`;
 
 test.beforeAll(() => {
-  if (!/^phase-\d+$/.test(phase)) throw new Error("Run through `npm run shots -- phase-N`.");
+  if (!/^phase-\d+[a-z]?$/.test(phase)) throw new Error("Run through `npm run shots -- phase-N`.");
   if (SHOTS.length > MAX_SHOTS) throw new Error(`At most ${MAX_SHOTS} screenshots per phase.`);
 });
 
@@ -27,7 +27,8 @@ for (const shot of SHOTS) {
       }, shot.storage);
     }
     const response = await page.goto(shot.path, { waitUntil: "networkidle" });
-    expect(response?.status()).toBeLessThan(400);
+    if (shot.status) expect(response?.status()).toBe(shot.status);
+    else expect(response?.status()).toBeLessThan(400);
     await page.evaluate(() => document.fonts.ready);
     if (await page.locator("[data-hero]").count()) await page.waitForSelector("[data-hero-ready]", { state: "attached" });
     await waitForReveals(page);

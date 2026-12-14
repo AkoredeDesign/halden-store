@@ -38,8 +38,8 @@ Read-only inventory of every image slot, taken from `main` at `11d61a2` (2026-12
 | Product views: 18 colourways x 3 views | 54 |
 | Hero cut-out | 1 |
 | Collections: court, loafer, cork, all | 4 |
-| Materials: suede, stitching, sole (helper only, not rendered yet) | 3 |
-| **Total file names the code can request** | **62** (59 rendered today) |
+| Materials: suede, stitching, sole (rendered on `/about` since Phase 6a) | 3 |
+| **Total file names the code can request** | **62** (all rendered since Phase 6a) |
 
 ### Brief's image rules and prompt template (verbatim from `docs/halden-brief.md`)
 
@@ -166,15 +166,16 @@ Light direction implied: the placeholders' floor shadow is a flat ellipse centre
 | Collection tiles (court, loafer, cork) | Exists (home bento) | Same files as the banners |
 | Collection banner `all` | Exists (`/collections/all`) | Not in the brief's batches; optional |
 | Home hero | Exists, one image for all widths | No separate mobile hero; no hero background photo (CSS gradient) |
-| Materials story (Phase 6, pinned): suede, stitching, sole | Helper and placeholders exist (`getMaterialsImage`); no component renders them yet | Brief: "suede close-up, stitching close-up, sole cross-section"; panels slide sideways in one pinned section, phones only above 600 px height. Panel size and whether they parallax (and so need cut-outs) are not decided in code |
+| Materials story (Phase 6, pinned): suede, stitching, sole | Helper and placeholders exist (`getMaterialsImage`); rendered on `/about` since Phase 6a (section 8); the pinned scene is not built yet | Brief: "suede close-up, stitching close-up, sole cross-section"; panels slide sideways in one pinned section, phones only above 600 px height. Panel size and whether they parallax (and so need cut-outs) are not decided in code |
 | Materials marquee | Exists, text only | No image |
-| About / Craft page | Planned (Phase 6); `/about` is a "being built" page | Brief names no shots for it |
+| About / Craft page | Built in Phase 6a: three slots, the materials files (section 8) | Brief names no shots for it |
 | Journal teaser | Brief's home list only; not built; "whether to add a journal page" is open | No shots named |
 | Lifestyle or editorial blocks | None in code or brief | — |
 | OG image | None (`layout.tsx` metadata has no `openGraph`; no `opengraph-image` file) | Brief does not ask for one |
 | Favicon | `src/app/favicon.ico`, from the initial scaffold (create-next-app default, not a Halden mark) | Brief does not ask for one; no `icon` or `apple-icon` files |
 | Review avatars | Illustrated initials in code (no image files), by rule | — |
-| Size guide, 404, search, favourites | No images in code; Phase 6 | — |
+| Size guide, 404 | Built in Phase 6a: inline SVG line drawings only (measuring steps, the odd pair), no image files | — |
+| Search, favourites | No images in code; Phase 6 | — |
 
 ## 6. Totals and batches
 
@@ -225,3 +226,15 @@ Mismatches between brief and code:
 | Lightbox and zoom at 2x | 1600 x 2000 is soft at 2x zoom on a 2x screen | Export product views at 2000 x 2500 or more if the tool allows |
 | Upper-case extension, wrong colour handle, extra suffix | File is ignored, placeholder stays, no error | Exact lower-case names; run `npm run check:images` (Batch 1 and 2 only) and look at the page |
 | Real images heavier than SVG placeholders | Layout shift stays 0 (fixed boxes), but LCP on `/`, collection pages and product pages gets slower | Phase 7: AVIF/WebP and sizes; the hero and first gallery image are already preloaded with high priority |
+
+## 8. About page slots (Phase 6a)
+
+Added on branch `phase-6a/pages` (2026-12-14). The About page reuses the existing materials helper, so these are the brief’s Batch 2.4 files (`public/materials/<name>.<ext>`, placeholder `public/placeholders/materials-<name>.svg`). Each sits in a `ParallaxImage` frame: `object-fit: cover`, centred, 28 px radius, sand behind; the image drifts 0 to 40 px (desktop) or 0 to 24 px (phones) inside a box 40 px taller than the frame, so about 40 px of extra height is cropped at the top or bottom as it moves. Never faded. Measured in Chrome on the production build, reduced motion (boxes at rest).
+
+| # | Slot (`data-image-slot`) | File | Alt text | 390 frame (drift box) | 768 | 1440 | Ratio by width | Export (2x) | Crop and focal point |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 13 | `about-intro` | `materials/suede` | Close-up of brushed suede in a warm sand colour | 350 x 263 (350 x 303) | 728 x 546 (728 x 586) | 497 x 621 (497 x 661) | 4:3 below 1024 px, 4:5 from 1024 px (right column) | 1600 x 2000 covers it (needs ~1456 x 1172 at 768, ~994 x 1322 at 1440) | Texture fills the frame edge to edge; a 4:3 crop shows the middle ~60 % of a 4:5 file’s height, so no single subject near the top or bottom. In the first screen on desktop (loaded eagerly). |
+| 14 | `about-craft` | `materials/stitching` | Close-up of tonal stitching along a suede seam | 350 x 263 (350 x 303) | 728 x 546 (728 x 586) | 490 x 613 (490 x 653) | 4:3 below 1024 px, 4:5 from 1024 px (left of the timeline) | 1600 x 2000 | Seam running through the centre (diagonal or horizontal), so both the 4:3 and 4:5 crops keep it. |
+| 15 | `about-materials` | `materials/sole` | Cross-section of a shoe sole, showing the rubber layers | 350 x 263 (350 x 303) | 728 x 364 (728 x 404), 2:1 | 1240 x 472 (1240 x 512), 21:8 | 4:3 below 640 px, 2:1 from 640 px, 21:8 from 1024 px | **Landscape, at least 2480 x 1024** (21:8 at 2x); a 4:5 1600 x 2000 file is soft here (only 1600 px wide for a 2480 px need) | Keep the sole section inside the middle ~40 % horizontal band (the 21:8 crop of a 4:5 file shows the middle ~33 %). A landscape 3:1 export (e.g. 2600 x 1000) with plain surface above and below suits all three ratios. |
+
+Note for the pinned materials scene (Phase 6, not built): it will use the same three files, so whatever panel size it takes must be checked against these crops; the `sole` file is best made landscape for both.
