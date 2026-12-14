@@ -101,3 +101,22 @@
 .summary {
   font-size: var(--font-size-sm);
 }
+
+/* The marker slides from the left end into place on first entry, after the
+ * bars (the summary's data-play, set by script). Transform and opacity. */
+[data-review-summary][data-play="pending"] .lane {
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-review-summary][data-play="run"] .lane {
+  animation: marker-in var(--motion-duration-slow) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--motion-stagger) * 5);
+}
+
+@keyframes marker-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}

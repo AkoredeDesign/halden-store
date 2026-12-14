@@ -168,3 +168,34 @@ export function useGroupReveal<T extends Element>(options?: RevealOptions) {
   }, [rootMargin, threshold]);
   return ref;
 }
+
+/**
+ * Play-once state for a scene that runs when it first enters the screen
+ * (Phase 5 reviews: bars, fit marker, first page of cards). Sets
+ * data-play="pending" now (CSS may hide or pre-position under it), "run" the
+ * first time the element is on screen (CSS animations start), and calls onRun.
+ * Reduced motion or no IntersectionObserver: "done" at once, nothing hidden.
+ * Without JavaScript no state is set, so CSS keyed on it never hides content.
+ */
+export function observePlayOnce(element: Element, options: RevealOptions & { onRun?: () => void } = {}): () => void {
+  const state = element.getAttribute("data-play");
+  if (state === "run" || state === "done") return () => {};
+  if (!("IntersectionObserver" in window) || prefersReducedMotion()) {
+    element.setAttribute("data-play", "done");
+    return () => {};
+  }
+  element.setAttribute("data-play", "pending");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      // Someone may have settled it meanwhile ("done"): then it never plays.
+      if (element.getAttribute("data-play") !== "pending") return;
+      element.setAttribute("data-play", "run");
+      options.onRun?.();
+    },
+    { rootMargin: options.rootMargin ?? DEFAULT_OPTIONS.rootMargin, threshold: options.threshold ?? 0 },
+  );
+  observer.observe(element);
+  return () => observer.disconnect();
+}

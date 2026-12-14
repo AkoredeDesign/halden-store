@@ -42,6 +42,8 @@ import type { ColourHandle, ColourName, EuSize, ProductHandle, Review, ReviewFit
 import { ReviewCard } from "./ReviewCard";
 import { ReviewForm } from "./ReviewForm";
 import { ReviewSummary } from "./ReviewSummary";
+import { countUp, fadeIn, fadeList } from "./review-motion";
+import { observePlayOnce } from "@/lib/reveal";
 import styles from "./ReviewsSection.module.css";
 
 interface ReviewsSectionProps {
@@ -57,6 +59,12 @@ const DEFAULT_VIEW: ReviewView = { sort: DEFAULT_REVIEW_SORT, filters: NO_REVIEW
 
 const starsLabel = (rating: ReviewRating) => `${rating} ${rating === 1 ? "star" : "stars"}`;
 
+/** Any change to the list ends the first-page reveal, so cards never replay it. */
+function settle(list: HTMLElement | null) {
+  const state = list?.getAttribute("data-play");
+  if (state === "pending" || state === "run") list?.setAttribute("data-play", "done");
+}
+
 function countText(shown: number, matches: number, total: number, filtered: boolean) {
   if (!filtered) return `Showing ${shown} of ${total} sample reviews`;
   if (!matches) return "No sample reviews match these filters";
@@ -69,6 +77,11 @@ export function ReviewsSection({ handle, title, reviews, colours, sizes: product
   const [view, setView] = useState<ReviewView>(DEFAULT_VIEW);
   const [shown, setShown] = useState(REVIEWS_PAGE_SIZE);
   const listRef = useRef<HTMLUListElement>(null);
+  const emptyRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const averageRef = useRef<HTMLSpanElement>(null);
+  /** Bumped on every sort or filter change: the list fades in again. */
+  const [fade, setFade] = useState(0);
   /** After "Show more": the index of the first new review, which then takes focus. */
   const firstNew = useRef<number | null>(null);
   const votes = useHelpfulVotes();
@@ -87,21 +100,42 @@ export function ReviewsSection({ handle, title, reviews, colours, sizes: product
     }
   }, [sizes]);
 
+  // Structural motion, once, on first entry: count-up, bars, fit marker (summary), first page of cards (list).
+  useEffect(() => {
+    const summaryNode = summaryRef.current;
+    const listNode = listRef.current;
+    const average = summary.average;
+    const stops = [
+      summaryNode ? observePlayOnce(summaryNode, { onRun: () => averageRef.current && countUp(averageRef.current, average) }) : null,
+      listNode ? observePlayOnce(listNode) : null,
+    ];
+    return () => stops.forEach((stop) => stop?.());
+  }, [summary.average]);
+
+  useEffect(() => {
+    if (fade) fadeList(listRef.current ?? emptyRef.current);
+  }, [fade]);
+
   useEffect(() => {
     const index = firstNew.current;
     if (index === null) return;
     firstNew.current = null;
-    listRef.current?.querySelectorAll<HTMLElement>("article")[index]?.focus();
+    const added = Array.from(listRef.current?.querySelectorAll<HTMLElement>("article") ?? []).slice(index);
+    fadeIn(added);
+    added[0]?.focus();
   }, [shown]);
 
   const showMore = () => {
+    settle(listRef.current);
     firstNew.current = shown;
     setShown((count) => count + REVIEWS_PAGE_SIZE);
   };
 
   const update = useCallback((next: ReviewView) => {
+    settle(listRef.current);
     setView(next);
     setShown(REVIEWS_PAGE_SIZE);
+    setFade((count) => count + 1);
     window.history.replaceState(window.history.state, "", reviewViewUrl(window.location.href, next));
   }, []);
 
@@ -139,7 +173,7 @@ export function ReviewsSection({ handle, title, reviews, colours, sizes: product
 
         <div className={styles.layout}>
           <div className={styles.aside}>
-            <ReviewSummary summary={summary} rating={view.filters.rating} onRating={toggleRating} />
+            <ReviewSummary ref={summaryRef} averageRef={averageRef} summary={summary} rating={view.filters.rating} onRating={toggleRating} />
           </div>
 
           <div className={styles.main}>
@@ -255,7 +289,7 @@ export function ReviewsSection({ handle, title, reviews, colours, sizes: product
                 ))}
               </ul>
             ) : (
-              <div className={styles.empty} data-review-empty="">
+              <div ref={emptyRef} className={styles.empty} data-review-empty="">
                 <p>No sample reviews match these filters.</p>
                 <button type="button" className={styles.secondaryButton} onClick={clearFilters}>
                   Clear filters

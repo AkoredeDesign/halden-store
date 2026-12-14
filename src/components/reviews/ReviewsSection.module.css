@@ -216,3 +216,26 @@
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------------
+ * Motion (Phase 5, part 6). data-play is set by script only
+ * (observePlayOnce), so without JavaScript nothing is hidden; under reduced
+ * motion it is "done" at once. First page of cards: rise 24 px plus fade, slow
+ * token, 70 ms stagger, once. Later changes fade the whole list (script, WAAPI).
+ * ------------------------------------------------------------------- */
+.list[data-play="pending"] article {
+  opacity: 0;
+  transform: translate3d(0, var(--motion-distance-rise), 0);
+}
+
+.list[data-play="run"] article {
+  animation: card-rise var(--motion-duration-slow) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--motion-stagger) * var(--card-index, 0));
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-distance-rise), 0);
+  }
+}

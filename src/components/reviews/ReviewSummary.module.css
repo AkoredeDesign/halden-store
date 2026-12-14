@@ -117,6 +117,23 @@
   transform-origin: left center;
 }
 
+/* Bars grow from the left in a stagger on first entry (data-play set by
+ * script; under reduced motion it is "done" at once). scaleX only. */
+.summary[data-play="pending"] .fill {
+  transform: scaleX(0);
+}
+
+.summary[data-play="run"] .fill {
+  animation: bar-grow var(--motion-duration-slow) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--motion-stagger) * var(--bar-index, 0));
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bar {
     transition: none;
