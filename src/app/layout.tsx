@@ -5,6 +5,9 @@ import { Footer } from "@/components/footer/Footer";
 import { buildCartCatalogue } from "@/lib/cart-catalogue";
 import { Header } from "@/components/header/Header";
 import { PageWipe } from "@/components/transition/PageWipe";
+import { SearchOverlay } from "@/components/search/SearchOverlay";
+import { collections } from "@/data/collections";
+import { buildSearchIndex } from "@/lib/search-index";
 import { noFlashScript, noScriptStyle } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/tokens.css";
@@ -45,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <Footer />
           <CartDrawer />
+          <SearchOverlay index={buildSearchIndex()} collections={collections.map(({ handle, title }) => ({ handle, title }))} />
           <PageWipe />
         </CartProvider>
       </body>

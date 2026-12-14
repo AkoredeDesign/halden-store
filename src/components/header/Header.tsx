@@ -12,6 +12,8 @@
  *   badge bounces once when the fly-to-cart flight lands (transform only;
  *   none under reduced motion). While the cart drawer is open or a flight is
  *   on its way (src/lib/cart-ui.ts) the header does not hide.
+ * - Search (Phase 6b): a link to /search that opens the search overlay
+ *   instead when script runs (modifier-clicks and no JavaScript use the page).
  * - The bag button opens the cart drawer (Phase 4). It stays a real link to
  *   /cart, so modifier-clicks, no JavaScript and the /cart page itself use it.
  */
@@ -22,7 +24,8 @@ import { bagHref, isCurrent, primaryNav } from "@/data/navigation";
 import { onCartAdded, useCartCount } from "@/lib/cart-store";
 import { isHeaderHeld, onBadgeBump, onCartUiChange, openCartDrawer, useCartDrawerOpen } from "@/lib/cart-ui";
 import { prefersReducedMotion } from "@/lib/reveal";
-import { BagIcon, MenuIcon } from "./icons";
+import { openSearch, useSearchOpen } from "@/lib/search-ui";
+import { BagIcon, MenuIcon, SearchIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
 import styles from "./Header.module.css";
 
@@ -32,6 +35,7 @@ export function Header() {
   const pathname = usePathname();
   const count = useCartCount();
   const drawerOpen = useCartDrawerOpen();
+  const searchOpen = useSearchOpen();
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
@@ -112,6 +116,13 @@ export function Header() {
     [],
   );
 
+  const onSearchClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+    if (modified) return;
+    event.preventDefault();
+    openSearch(event.currentTarget);
+  };
+
   // Keyboard users tabbing into a hidden header bring it back.
   const onFocusCapture = () => headerRef.current?.setAttribute("data-hidden", "false");
 
@@ -148,6 +159,17 @@ export function Header() {
           </nav>
 
           <div className={styles.actions}>
+            <Link
+              href="/search"
+              className={styles.iconButton}
+              aria-label="Search"
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
+              onClick={onSearchClick}
+              data-search-opener=""
+            >
+              <SearchIcon />
+            </Link>
             <Link
               href={bagHref}
               className={styles.iconButton}
