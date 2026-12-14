@@ -1,0 +1,128 @@
+/*
+ * Summary block. The bars fill with scaleX (transform), never width.
+ */
+.summary {
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+}
+
+.overall {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Tabular figures and one decimal always ("0.0" to "5.0"), so the count-up
+ * never changes the number's width. */
+.average {
+  min-inline-size: 3ch;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.overallText {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.breakdown {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.breakdownTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
+}
+
+.hint {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.bars {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: var(--space-16) minmax(0, 1fr) 2ch;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--tap-target-min);
+  padding-inline: var(--space-2);
+  border: var(--border-hairline) solid transparent;
+  border-radius: var(--space-3);
+  background: none;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.bar:hover {
+  border-color: var(--color-border);
+}
+
+.bar:active {
+  transform: scale(0.98);
+}
+
+.bar[aria-pressed="true"] {
+  border-color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.barCount {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.track {
+  position: relative;
+  block-size: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform: scaleX(var(--share));
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+
+  .bar:active {
+    transform: none;
+  }
+}

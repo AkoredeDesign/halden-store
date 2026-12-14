@@ -1,0 +1,81 @@
+/*
+ * Reviews section layout. Phones: stacked. From 1024 px: the summary on the
+ * left (sticky when the screen is tall enough), the list on the right.
+ */
+.section {
+  /* The fixed header never covers the heading after "jump to reviews". */
+  scroll-margin-block-start: var(--header-height);
+  padding-block: var(--space-16) var(--space-8);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding-block-start: var(--space-8);
+  border-block-start: var(--border-hairline) solid var(--color-border);
+}
+
+.heading {
+  font-size: var(--font-size-2xl);
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-4));
+}
+
+.heading:focus {
+  outline: none;
+}
+
+/* The sample label: always visible, next to the heading (concept-store rule 3). */
+.label {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-hairline) solid var(--color-input-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.aside,
+.main {
+  min-inline-size: 0;
+}
+
+.main {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .heading {
+    font-size: var(--font-size-3xl);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--space-16);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 760px) {
+  .aside > * {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-6));
+  }
+}

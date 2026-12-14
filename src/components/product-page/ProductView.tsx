@@ -23,6 +23,7 @@ import { listNames, type ProductView as View } from "@/lib/product-view";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { ratingSummary } from "@/lib/reviews";
 import { StarRating } from "@/components/reviews/Stars";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import type { ColourHandle, EuSize } from "@/types";
 import { Accordions, type AccordionSection } from "./Accordions";
 import { AddButton } from "./AddToBag";
@@ -289,8 +290,7 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
         </section>
       </div>
 
-      {/* Reviews come in Phase 5: an empty slot, no visible placeholder. */}
-      <div id="reviews" className={styles.reviewsSlot} data-reviews-slot="" />
+      <ReviewsSection title={view.title} reviews={view.reviews} colours={view.colours} />
 
       <div className="container">
         <CompleteTheLook card={paired} />
