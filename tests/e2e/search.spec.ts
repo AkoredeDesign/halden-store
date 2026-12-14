@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { collections } from "../../src/data/collections";
+import { products } from "../../src/data/products";
 import { CONCEPT_NOTICE } from "../../src/data/store";
+import { SEARCH_INDEX_URL } from "../../src/lib/search-data";
 import { RECENT_SEARCHES_KEY } from "../../src/lib/search-ui";
 import { horizontalOverflow, waitForAnimations, watchConsole, widths } from "./helpers";
 
@@ -19,6 +21,25 @@ async function openFromHeader(page: Page) {
 }
 
 test.describe("search overlay", () => {
+  test("the index is not in the page HTML; it loads once, on first need", async ({ page, request }) => {
+    const html = await (await request.get("/cart")).text();
+    expect(html).not.toContain(products[0]!.description);
+    const loads: string[] = [];
+    page.on("request", (req) => {
+      if (new URL(req.url()).pathname === SEARCH_INDEX_URL) loads.push(req.url());
+    });
+    await page.goto("/cart");
+    await expect(page.locator("[data-cart-badge]")).toHaveText("0");
+    expect(loads).toHaveLength(0);
+    await openFromHeader(page);
+    await expect(page.locator(OVERLAY)).toHaveAttribute("data-search-index", "ready");
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(4);
+    await page.keyboard.press("Escape");
+    await openFromHeader(page);
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(4);
+    expect(loads).toHaveLength(1);
+  });
+
   test("opens from the header, searches as you type, arrow keys and Enter open a product", { tag: "@smoke" }, async ({ page }) => {
     const errors = watchConsole(page);
     await page.setViewportSize({ width: 390, height: 844 });

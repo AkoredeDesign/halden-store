@@ -8,7 +8,6 @@ import { PageWipe } from "@/components/transition/PageWipe";
 import { FavouritesAnnouncer } from "@/components/favourites/FavouritesAnnouncer";
 import { SearchOverlay } from "@/components/search/SearchOverlay";
 import { collections } from "@/data/collections";
-import { buildSearchIndex } from "@/lib/search-index";
 import { noFlashScript, noScriptStyle } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/tokens.css";
@@ -49,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <Footer />
           <CartDrawer />
-          <SearchOverlay index={buildSearchIndex()} collections={collections.map(({ handle, title }) => ({ handle, title }))} />
+          <SearchOverlay collections={collections.map(({ handle, title }) => ({ handle, title }))} />
           <FavouritesAnnouncer />
           <PageWipe />
         </CartProvider>

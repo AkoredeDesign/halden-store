@@ -6,7 +6,10 @@
  * controls a listbox of products. Arrow keys move the highlight
  * (aria-activedescendant); Enter opens the highlighted product, or the
  * /search page for the query. Client-side search over the product data
- * (src/lib/search.ts), debounced; nothing is sent anywhere.
+ * (src/lib/search.ts), debounced. The product index is fetched once, on first
+ * need (src/lib/search-data.ts), not carried in every page; the query itself
+ * is never sent anywhere. Until it arrives a short line says so; if it fails,
+ * Enter still opens the /search page, which searches on the server.
  *
  * Empty query: recent searches (sessionStorage, at most 5, with Clear), the
  * three collections and four products to start with. No results: a calm
@@ -22,7 +25,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSPrope
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { StarRating } from "@/components/reviews/Stars";
 import { CloseIcon } from "@/components/header/icons";
-import { highlightParts, normaliseQuery, searchHref, searchProducts, SEARCH_DEBOUNCE, SEARCH_OVERLAY_LIMIT, startItems, type SearchItem } from "@/lib/search";
+import { highlightParts, normaliseQuery, searchHref, searchProducts, SEARCH_DEBOUNCE, SEARCH_OVERLAY_LIMIT, startItems } from "@/lib/search";
 import {
   clearRecentSearches,
   closeSearch,
@@ -32,6 +35,7 @@ import {
   searchOpener,
   useSearchOpen,
 } from "@/lib/search-ui";
+import { loadSearchIndex, useSearchIndex } from "@/lib/search-data";
 import { useModal } from "@/lib/use-modal";
 import styles from "./SearchOverlay.module.css";
 
@@ -41,7 +45,6 @@ export interface SearchCollectionLink {
 }
 
 interface SearchOverlayProps {
-  index: readonly SearchItem[];
   collections: readonly SearchCollectionLink[];
 }
 
@@ -67,8 +70,9 @@ export function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
-export function SearchOverlay({ index, collections }: SearchOverlayProps) {
+export function SearchOverlay({ collections }: SearchOverlayProps) {
   const open = useSearchOpen();
+  const { status: indexStatus, items: index } = useSearchIndex();
   const router = useRouter();
   const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -85,6 +89,7 @@ export function SearchOverlay({ index, collections }: SearchOverlayProps) {
 
   useEffect(() => {
     if (!open) return;
+    loadSearchIndex();
     returnRef.current = searchOpener();
     // Each opening starts fresh: an empty query, and recent searches read from sessionStorage.
     /* eslint-disable react-hooks/set-state-in-effect -- resetting and syncing from storage on open */
@@ -128,7 +133,7 @@ export function SearchOverlay({ index, collections }: SearchOverlayProps) {
 
   const results = useMemo(() => (debounced ? searchProducts(index, debounced) : []), [index, debounced]);
   const shown = debounced ? results.slice(0, SEARCH_OVERLAY_LIMIT) : startItems(index);
-  const noResults = Boolean(debounced) && results.length === 0;
+  const noResults = indexStatus === "ready" && Boolean(debounced) && results.length === 0;
 
   const go = (href: string) => {
     if (debounced) setRecent(rememberSearch(debounced));
@@ -161,7 +166,7 @@ export function SearchOverlay({ index, collections }: SearchOverlayProps) {
   const activeItem = active >= 0 ? shown[active] : undefined;
 
   return (
-    <div className={styles.root} data-open={open} inert={!open} data-search-overlay="">
+    <div className={styles.root} data-open={open} inert={!open} data-search-overlay="" data-search-index={indexStatus}>
       <div className={styles.backdrop} onClick={close} aria-hidden="true" />
       <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-labelledby={`${listId}-label`}>
         <div className={styles.bar}>
@@ -201,8 +206,14 @@ export function SearchOverlay({ index, collections }: SearchOverlayProps) {
 
         <div className={styles.body}>
           <p className="visually-hidden" role="status">
-            {debounced ? `${results.length} ${results.length === 1 ? "shoe" : "shoes"} found` : ""}
+            {debounced && indexStatus === "ready" ? `${results.length} ${results.length === 1 ? "shoe" : "shoes"} found` : ""}
           </p>
+
+          {open && (indexStatus === "loading" || indexStatus === "error") ? (
+            <p className={styles.emptyText} data-search-loading="">
+              {indexStatus === "loading" ? "Loading the shoes." : "The shoes could not be loaded here. Press Enter to search on the search page."}
+            </p>
+          ) : null}
 
           {!debounced && recent.length > 0 ? (
             <section className={styles.group} aria-labelledby={`${listId}-recent`}>

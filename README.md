@@ -10,7 +10,7 @@ Halden is an invented men's footwear brand: mature casual suede shoes in warm ne
 
 **Favourites:** the heart on product cards and product pages saves the product handle and the colour showing, in this browser's localStorage only. The /favourites page reads that list. Nothing is sent anywhere: no request, no account, no cookie.
 
-**Search:** the search overlay looks through the product data already in the page; nothing is sent. The /search page reads the query from its own address on your visit. Recent searches (at most five) are kept in the tab's sessionStorage only.
+**Search:** the search overlay loads the product list from this site once, the first time it is needed, and searches it in the browser; what you type is never sent. The /search page reads the query from its own address on your visit. Recent searches (at most five) are kept in the tab's sessionStorage only.
 
 **Newsletter form:** the footer sign-up checks the email address in the browser and shows an inline thank-you. Nothing is sent and nothing is stored (no request, no localStorage, no cookie).
 

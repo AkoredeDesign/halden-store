@@ -27,6 +27,7 @@ import { onCartAdded, useCartCount } from "@/lib/cart-store";
 import { isHeaderHeld, onBadgeBump, onCartUiChange, openCartDrawer, useCartDrawerOpen } from "@/lib/cart-ui";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { openSearch, useSearchOpen } from "@/lib/search-ui";
+import { loadSearchIndex } from "@/lib/search-data";
 import { useFavouritesCount } from "@/lib/favourites-store";
 import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
@@ -173,6 +174,8 @@ export function Header() {
               aria-haspopup="dialog"
               aria-expanded={searchOpen}
               onClick={onSearchClick}
+              onPointerEnter={loadSearchIndex}
+              onFocus={loadSearchIndex}
               data-search-opener=""
             >
               <SearchIcon />

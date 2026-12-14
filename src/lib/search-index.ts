@@ -1,7 +1,8 @@
 /**
  * Server-side: the search index (src/lib/search.ts), built from the product
- * data only. The root layout hands it to the search overlay, and the /search
- * page uses it directly, so both search the same fields.
+ * data only. Served as static JSON for the search overlay
+ * (src/app/search-index.json/route.ts), and used directly by the /search
+ * page, so both search the same fields.
  */
 import { collections } from "@/data/collections";
 import { primaryColour, products } from "@/data/products";
