@@ -25,7 +25,10 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **6a. Content pages** (built on branch `phase-6a/pages`, approved by the owner and merged into `main` on 2026-12-14): about and craft page, size guide page, utility pages (shipping and returns, contact, FAQ, care, privacy, terms), branded 404, footer links.
   - Owner checks: the About timeline on a phone, the size calculator, the FAQ, the 404.
   - Needs: About images (the three materials shots, see docs/image-recon.md, section 8).
-- [ ] **6. Signature scenes**: pinned materials story, search overlay, favourites (about, size guide, utility pages and 404 are done in 6a).
+- [x] **6b. Signature scenes** (built on branch `phase-6b/scenes`, ticked on the branch on 2026-12-15, not merged yet): pinned materials story, search overlay and /search, favourites.
+  - Owner checks: the pinned section on a phone (and Safari), search, favourites.
+  - Needs: Batch 2 close-ups (docs/image-recon.md, section 9).
+- [ ] **6. Signature scenes**: 6a merged; open until 6b is merged.
   - Owner checks: the pinned section on a phone, search.
   - Needs: Batch 2 close-ups.
 - [ ] **7. Images and polish**: real images swapped in, AVIF and WebP, performance pass, accessibility pass, reduced motion, Safari and Android checks.
@@ -62,6 +65,10 @@ Done and merged into `main` (fast-forward) on 2026-12-14. Built on `phase-5/revi
 ### Phase 6a status
 
 Done and merged into `main` (fast-forward, head 87f9db1) on 2026-12-14. Built on `phase-6a/pages`: `/about`, `/size-guide` (calculator, chart, fit by shoe), `/shipping-returns`, `/contact`, `/faq`, `/care`, `/privacy`, `/terms`, the branded 404 and the footer links. Playwright: `tests/e2e/pages.spec.ts`. Screenshots: `docs/screenshots/phase-6a/`. Rollback commit: 874dd44.
+
+### Phase 6b status
+
+Done on `phase-6b/scenes`, not merged. Pinned materials story on the home page (`src/components/home/MaterialsStory.tsx`), search overlay and `/search` (`src/components/search/`, `src/app/search/`, index at `/search-index.json`), favourites (`src/components/favourites/`, `/favourites`, header heart and count). Playwright: `story.spec.ts` (17), `search.spec.ts` (19), `favourites.spec.ts` (13). Screenshots: `docs/screenshots/phase-6b/`.
 
 ## Temporary routes to replace
 
@@ -167,6 +174,18 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-14 (Phase 6a): `npm run measure:cls` (Slow 4G, cache off, 3 runs): `/about`, `/size-guide`, `/faq` 0 at 320 and 390; at 1440 `/size-guide` 0.0000672 (the desktop nav, as before), `/faq` 0, `/about` first 0.00395: the intro text was centred against the taller image and re-centred as the web font changed its height. Now top-aligned; `/about` re-measured: 0.0000672 at 1440, 0 at 320 and 390.
 - 2026-12-14 (Phase 6a): Playwright `tests/e2e/pages.spec.ts` (area `pages`, 67 tests, 6 of them `@smoke`: About and Size guide load and axe at 390 and 1440). `shell.spec.ts` keeps the plain 404 checks; its temporary-page test is gone.
 - 2026-12-14 (Phase 6a close-out): before the merge, lint, typecheck, check:tokens and build passed, and one full Playwright run: 310 passed, 3 dev-only skipped, 2 failed under parallel load (`collections.spec.ts` page-change wipe, `home.spec.ts` colour dots: both a click before hydration) and passed on their first single rerun; not reproduced, so not changed (16.7 min). The new scroll listeners (`src/lib/scroll-scene.ts`, About timeline and image drift) were checked: passive, one update per animation frame, removed on unmount; no change. `verify:prod` gained checks for the "Page | Halden" title, the concept notice in the server HTML, no JSON-LD, and a real branded 404 for an unknown route, product and collection, plus `tests/verify/interactions.spec.ts` (at 390: phone menu links, size calculator normal and out of range, contact form invalid then valid with nothing stored or sent, one FAQ question by keyboard). Production verified on /, /about, /size-guide, /shipping-returns, /contact, /faq, /care, /privacy, /terms, /collections/all, /products/ashby and /cart: 78 command-line checks and 40 browser checks, all pass. Merged by fast-forward, head 87f9db1. Rollback commit: 874dd44.
+- 2026-12-15 (Phase 6b): branch `phase-6b/scenes` from `main` at 2732b69 (rollback point). Pinned materials story: the section reserves its scroll length in CSS (250svh) and the stage is sticky; GSAP ScrollTrigger maps that scroll to the sideways slide, progress line and ticks, and a capped image parallax. Stacked without JS, with reduced motion, under 601 px viewport height, or if setup fails.
+- 2026-12-15 (Phase 6b): search is a modal combobox overlay (focus trap, Escape, focus return, arrow keys, Enter, "/" shortcut), debounced, client-side; recent searches in sessionStorage (at most 5). `/search?q=` renders its results on the server and works without JavaScript.
+- 2026-12-15 (Phase 6b): the search index is not in every page. First built into the root layout, it added 17 to 24 kB raw HTML to every page. Now `/search-index.json` (a GET route handler, prerendered static, 4.1 kB raw, 1.0 kB gzip) is fetched once on first need: search link hovered or focused, or the overlay opened. A fetch of a static file rather than a client dynamic import, so the review data behind the ratings stays out of the client bundle. Served HTML vs main: `/` 67.8 to 77.4 kB raw (91.7 before the change), 10.7 to 12.6 kB gzip; `/cart` 27.3 to 30.1 kB raw (44.4 before), 5.8 to 6.4 kB gzip. Home page JS: 248.3 to 254.1 kB gzip (+5.8 kB). The header search link does not prefetch `/search` (a plain click opens the overlay).
+- 2026-12-15 (Phase 6b): favourites keep the handle and the colour showing, in localStorage, checked against the catalogue on load (Phase 1 plain handles still load). One live region announces changes, so the home and collections specs scope `getByRole("status")` to `main`.
+- 2026-12-15 (Phase 6b): two timing tests fixed, not marked flaky. `cart.spec` "free-shipping bar" timed out 2 to 4 times in 12 at 2 workers: `networkidle` on `/` also waits for every link prefetch (about 17 RSC requests) and ran past 30 s on a loaded machine; a main build passed the same stress run 20 of 20 when interleaved, so not a code regression. It now waits for the hydrated cart badge. `collections.spec` page-change wipe failed alone twice (1543, 2320 ms against 1500): the wall clock included Playwright's click actionability (705 ms) and expect polling; it now times the panel in the page against `motionLimits.wipeFailsafeMs`.
+- 2026-12-15 (Phase 6b): checks, one worker per spec group (memory): story 17, search 19, favourites 13, home 30, shell 13, collections 60, product 40, cart 65 and reviews 33 passed; test:smoke 43 passed; lint, typecheck, check:tokens and build pass. `measure:cls` on `/` (Slow 4G, 3 runs): 0 at 320 and 390; 1440 0.0000672, 0, 0 (the desktop nav, as before). test:full not run in 6b (runs once before the merge).
+
+## Phase 7 notes
+
+- Idle requestAnimationFrame loop on the home page: about 65 callbacks a second with nothing moving (measured on main and on 6b, so it predates 6b). Find the source and stop it when nothing animates or the tab is hidden.
+- Tests: memory and run time. test:full took 16.7 min at the 6a close-out, and on this 4-core machine 2 workers ran short of memory in 6b (a background run was stopped). Spec groups ran one at a time with `--workers=1` instead. Look at sharing a server and browser across groups, lighter waits than `networkidle` (it waits for every link prefetch), and a worker count based on free memory.
+- The pinned story's placeholder images show their caption cut off at the frame edge by the capped image drift; check again with the real Batch 2 close-ups.
 
 ## Open items
 
