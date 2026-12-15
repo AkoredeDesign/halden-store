@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { collections } from "../../src/data/collections";
 import { products } from "../../src/data/products";
+import { motionLimits } from "../../src/lib/motion";
 import type { ColourHandle, Product } from "../../src/types";
 import {
   clsLimit,
@@ -565,12 +566,19 @@ test.describe("page-change wipe", () => {
     const documents: string[] = [];
     page.on("request", (r) => r.resourceType() === "document" && documents.push(r.url()));
     const wipe = page.locator("[data-page-wipe]");
-    const started = Date.now();
+    // Timed in the page: how long the panel stays up. Under the failsafe means the new page's commit
+    // uncovered it, not the failsafe. (A wall clock here also counted Playwright's click and polling waits.)
+    await wipe.evaluate((panel) => {
+      const marks: number[] = [];
+      (window as unknown as { __wipeMarks: number[] }).__wipeMarks = marks;
+      new MutationObserver(() => marks.push(performance.now())).observe(panel, { attributeFilter: ["data-active"] });
+    });
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Loafer" }).click();
-    await expect(wipe).toHaveAttribute("data-active", "");
     await expect(page).toHaveURL(/\/collections\/loafer$/);
     await expect(wipe).not.toHaveAttribute("data-active", "");
-    expect(Date.now() - started).toBeLessThan(1500);
+    const marks = await page.evaluate(() => (window as unknown as { __wipeMarks: number[] }).__wipeMarks);
+    expect(marks).toHaveLength(2); // set, then removed: the wipe ran once
+    expect(marks[1]! - marks[0]!).toBeLessThan(motionLimits.wipeFailsafeMs);
     await expect(page).toHaveTitle("Loafer | Halden");
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(documents).toEqual([]);
