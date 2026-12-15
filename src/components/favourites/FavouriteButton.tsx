@@ -21,7 +21,7 @@ interface FavouriteButtonProps {
   className?: string;
   /** Icon size in px (20 on cards, 24 on the product page). */
   size?: number;
-  /** Shows "Save" / "Saved" beside the heart (product page). */
+  /** Shows "Save to favourites" / "Saved" beside the heart (product page). */
   withLabel?: boolean;
 }
 
@@ -69,7 +69,8 @@ export function FavouriteButton({ handle, title, colour, className, size = 20, w
       </svg>
       {withLabel ? (
         <span className={styles.text}>
-          Save to favourites<span className="visually-hidden">{`: ${title}`}</span>
+          {favourite ? "Saved" : "Save to favourites"}
+          <span className="visually-hidden">{`: ${title}`}</span>
         </span>
       ) : null}
     </button>

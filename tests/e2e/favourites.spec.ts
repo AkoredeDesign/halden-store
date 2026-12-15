@@ -45,8 +45,10 @@ test.describe("favourites", () => {
     await page.goto("/products/calder", { waitUntil: "networkidle" });
     const pageHeart = page.locator("[data-favourite-button='calder']").first();
     await expect(pageHeart).toHaveAttribute("aria-pressed", "true");
+    await expect(pageHeart).toHaveText("Saved: Calder");
     await pageHeart.click();
     await expect(pageHeart).toHaveAttribute("aria-pressed", "false");
+    await expect(pageHeart).toHaveText("Save to favourites: Calder");
     await expect(page.locator("[data-favourites-status]")).toHaveText("Removed from favourites");
     expect(await stored(page)).toEqual([]);
     await expect(headerLink(page)).toHaveAccessibleName("Favourites, 0 saved");
@@ -55,7 +57,12 @@ test.describe("favourites", () => {
 
   test("the product page heart saves the selected colour", async ({ page }) => {
     await page.goto("/products/ashby?colour=sand", { waitUntil: "networkidle" });
-    await page.locator("[data-favourite-button='ashby']").first().click();
+    const heart = page.locator("[data-favourite-button='ashby']").first();
+    await expect(heart).toHaveText("Save to favourites: Ashby");
+    await heart.click();
+    await expect(heart).toHaveAttribute("aria-pressed", "true");
+    await expect(heart).toHaveText("Saved: Ashby");
+    await expect(page.locator("[data-favourites-status]")).toHaveText("Added to favourites");
     expect(await stored(page)).toEqual([{ handle: "ashby", colour: "sand" }]);
   });
 
