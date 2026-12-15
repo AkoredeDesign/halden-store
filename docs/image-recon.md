@@ -246,3 +246,34 @@ Added on branch `phase-6b/scenes` (2026-12-14). The pinned materials story on th
 - Pinned on phones, the frame takes the height left under the text (about 220 to 320 px a side at 390 x 844; about 170 px at 320 x 640). Pinned on desktop, up to 560 x 560 in the right column. Stacked (reduced motion, short screens, no JavaScript): the full column width, square (350 x 350 at 390, up to 560 x 560 from 768 px).
 - A 4:5 portrait file (suede, stitching) shows its middle 80 percent of height; the 3:2 landscape sole file its middle ~67 percent of width. A 1600 x 2000 portrait file and a 2400 x 1600 landscape file both cover a 560 px square at 2x (1120 px plus the drift).
 - Focal point: centred for all three. The sole cross-section must sit within the middle half of a landscape file's width to show in both the About 21:8 crop and this square crop.
+
+## 10. Preparing images (`npm run images:prepare`, Phase 7 prep)
+
+Added on branch `phase-7/images` (2026-12-15). `scripts/prepare-images.mjs` turns source photos into the WebP files the image helper reads. It uses sharp, which Next.js already installs; there is no new dependency.
+
+**Input.** `image-source/` (git-ignored; the script only reads it). Names must be lower case and match a name the site requests (`scripts/lib/image-plan.mjs`, the list `check:images` uses); anything else is skipped and reported. Formats: png, jpg, jpeg, webp.
+
+| Source | Output |
+| --- | --- |
+| `image-source/<product>-<colour>-<view>.<ext>` or `image-source/products/...` | `public/products/<product>-<colour>-<view>.webp` |
+| `image-source/collections/<handle>.<ext>` | `public/collections/<handle>.webp` |
+| `image-source/materials/<name>.<ext>` | `public/materials/<name>.webp` |
+
+**Usage.** `npm run images:prepare -- --dry-run` encodes everything in memory and prints the table without writing. `npm run images:prepare` writes the files (WebP quality 88; alpha kept only for the hero). Then `npm run dev` or `npm run build` refreshes `src/data/generated/image-files.ts`. If an `.avif` of the same name exists in `public/`, it wins over the WebP, and the script warns.
+
+**Rules by type.** The background is the per-channel median of the outer 20 px border.
+
+| Type | What the script does | Warnings |
+| --- | --- | --- |
+| side | Finds the subject box: pixels more than 18 levels from the background, ignoring rows and columns with fewer than 0.2 % subject pixels. Scales the shoe to 75 % of the output width and centres it horizontally, at 46 % of the height (slightly above the middle), on a 2000 x 2500 canvas filled with the background colour. Keeps a 5 % margin of the source around the box. | Upscaling over 1.5x; subject touching the frame edge; height-limited (subject taller than 90 % of the canvas at the target width) |
+| pair | The same, with the subject height at 70 % of the canvas height (width capped at 90 %) | Landscape source; upscaling over 1.5x |
+| detail | Centre cover-crop to 4:5, 2000 x 2500 | Ratio more than 10 % from 4:5; upscaling over 1.5x |
+| hero | Needs a real alpha channel with transparent pixels, otherwise the file **fails** (no background removal is guessed). Trims to the visible pixels (alpha over 8) and places the shoe at 80 % of the width, centred, on a transparent 2000 x 2500 canvas | Reports the average colour of the semi-transparent edge pixels (alpha 16 to 239) and flags a white fringe when every channel averages 200 or more; upscaling over 1.5x |
+| collections | Cover to 1:1, 2000 x 2000 | Source not square; upscaling over 1.5x |
+| materials | suede and stitching as detail (4:5, 2000 x 2500); sole cover to 3:2, 3000 x 2000 (sections 8 and 9) | Ratio more than 10 % off; upscaling over 1.5x |
+
+All types: a background more than 6 levels from the median background of its group (side, pair, detail, collection, sole) in any channel is flagged. Transparency in a non-hero source is flattened onto white, with a warning. A second source file for the same output name is skipped.
+
+**Table.** File, source size, scale, output path and size, kB, warnings (with the background colour), then the total output size. The exit code is 1 if any file was skipped or failed.
+
+**Not changed by this script.** `src/lib/images.ts` still declares every image as 1600 x 2000 (4:5). The frames use `object-fit: cover`, so 2000 x 2500, 1:1 collection files and a 3:2 sole all display. Setting the helper's declared size per type is a Phase 7 site change.

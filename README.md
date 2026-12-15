@@ -47,6 +47,21 @@ npm run test:full      # everything, once before a merge
 npm run test:e2e:dev   # Playwright against the dev server
 ```
 
+## Preparing images
+
+Put source photos in `image-source/` (git-ignored), named exactly as the site expects, in lower case, as png, jpg, jpeg or webp:
+
+- `image-source/<product>-<colour>-<view>.<ext>` (or under `image-source/products/`), view `side`, `pair`, `detail` or `hero`
+- `image-source/collections/<handle>.<ext>`
+- `image-source/materials/<suede|stitching|sole>.<ext>`
+
+```bash
+npm run images:prepare -- --dry-run   # prints the table, writes nothing
+npm run images:prepare                # writes WebP to public/products, public/collections, public/materials
+```
+
+The script never writes to `image-source/`. It prints one row per file (source size, scale, warnings, output size in kB) and the total. It exits with code 1 if any file was skipped or failed. Run `npm run dev` or `npm run build` afterwards to refresh the image list. Rules and warnings: `docs/image-recon.md`, section 10.
+
 ## Third-party notices
 
 GSAP 3.15.1 with ScrollTrigger (animation), used under GreenSock's Standard "no charge" licence (https://gsap.com/standard-license): free use on any website, plugins included; it excludes building no-code visual animation tools that compete with Webflow. The production minifier drops GSAP's banner comment, so the notice is kept in `public/third-party-licenses.txt` (served at `/third-party-licenses.txt`).
