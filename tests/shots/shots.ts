@@ -4,8 +4,9 @@ import type { Page } from "@playwright/test";
  * The key screenshots for a phase: at most 6 files in docs/screenshots/<phase>/,
  * each at 390 or 1440. Edit the list for the phase being reviewed (the pages
  * it changed). A shot may seed browser storage and act on the page first.
- * Phase 6a: the About timeline, the size calculator with a result, an open
- * FAQ, the contact page, the 404 and the About page on desktop.
+ * Phase 6b: the pinned materials story (390 and 1440, second panel), the
+ * search overlay with results, the /search page, /favourites with saved shoes
+ * and a product page with the heart pressed.
  */
 
 export const SHOT_SIZES = {
@@ -40,29 +41,47 @@ async function settle(page: Page, selector: string, block: "start" | "center" = 
   await scrollTo(page, selector, block);
 }
 
+/**
+ * The pinned materials story at its middle panel: the section reserves 250svh and the stage pins for
+ * 150svh, so its top plus 75% of the viewport height is halfway through. (The title sits in the sticky
+ * stage, so scrolling to it lands at the end of the pinned range.)
+ */
+async function storyMiddle(page: Page) {
+  await settle(page, "#materials-title");
+  await page.evaluate(() => {
+    const section = document.querySelector('[aria-labelledby="materials-title"]')!;
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + window.innerHeight * 0.75);
+  });
+  await page.waitForTimeout(400); // let the scrubbed slide settle at this scroll position
+}
+
 export const SHOTS: readonly Shot[] = [
-  { name: "about-timeline-phone", path: "/about", size: "phone", act: (page) => settle(page, "#craft-title") },
   {
-    name: "size-calculator-phone",
-    path: "/size-guide",
+    name: "story-phone",
+    path: "/",
     size: "phone",
-    act: async (page) => {
-      await scrollTo(page, "#calculator-title");
-      await page.locator("[data-foot-length]").fill("26.8");
-      await page.getByRole("button", { name: "Find my size" }).click();
-    },
+    act: (page) => storyMiddle(page),
   },
   {
-    name: "faq-open",
-    path: "/faq",
+    name: "story-desktop",
+    path: "/",
+    size: "desktop",
+    act: (page) => storyMiddle(page),
+  },
+  {
+    name: "search-overlay-phone",
+    path: "/collections/all",
     size: "phone",
     act: async (page) => {
-      await page.locator("[data-faq] button").nth(1).click();
+      await page.getByRole("link", { name: "Search", exact: true }).click();
+      await page.getByRole("combobox", { name: "Search the shoes" }).fill("ash");
+      await page.getByRole("listbox").getByRole("option").first().waitFor();
     },
   },
-  { name: "contact", path: "/contact", size: "desktop" },
-  { name: "not-found", path: "/no-such-page", size: "phone", status: 404 },
-  { name: "about-desktop", path: "/about", size: "desktop" },
+  { name: "search-page-desktop", path: "/search?q=suede", size: "desktop" },
+  { name: "favourites-phone", path: "/favourites", size: "phone", storage: { local: { "halden:favourites": [{ handle: "ashby", colour: "stone" }, { handle: "ellis", colour: "sand" }, { handle: "soren", colour: "sand" }] } } },
+  { name: "product-saved-desktop", path: "/products/ashby", size: "desktop", storage: { local: { "halden:favourites": [{ handle: "ashby", colour: "stone" }, { handle: "ellis", colour: "sand" }, { handle: "soren", colour: "sand" }] } } },
 ];
 
 export const MAX_SHOTS = 6;
