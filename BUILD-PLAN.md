@@ -25,10 +25,10 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **6a. Content pages** (built on branch `phase-6a/pages`, approved by the owner and merged into `main` on 2026-12-14): about and craft page, size guide page, utility pages (shipping and returns, contact, FAQ, care, privacy, terms), branded 404, footer links.
   - Owner checks: the About timeline on a phone, the size calculator, the FAQ, the 404.
   - Needs: About images (the three materials shots, see docs/image-recon.md, section 8).
-- [x] **6b. Signature scenes** (built on branch `phase-6b/scenes`, ticked on the branch on 2026-12-15, not merged yet): pinned materials story, search overlay and /search, favourites.
+- [x] **6b. Signature scenes** (built on branch `phase-6b/scenes`, merged into `main` on 2026-12-15): pinned materials story, search overlay and /search, favourites.
   - Owner checks: the pinned section on a phone (and Safari), search, favourites.
   - Needs: Batch 2 close-ups (docs/image-recon.md, section 9).
-- [ ] **6. Signature scenes**: 6a merged; open until 6b is merged.
+- [x] **6. Signature scenes**: closed on 2026-12-15 (6a and 6b merged).
   - Owner checks: the pinned section on a phone, search.
   - Needs: Batch 2 close-ups.
 - [ ] **7. Images and polish**: real images swapped in, AVIF and WebP, performance pass, accessibility pass, reduced motion, Safari and Android checks.
@@ -68,7 +68,7 @@ Done and merged into `main` (fast-forward, head 87f9db1) on 2026-12-14. Built on
 
 ### Phase 6b status
 
-Done on `phase-6b/scenes`, not merged. Pinned materials story on the home page (`src/components/home/MaterialsStory.tsx`), search overlay and `/search` (`src/components/search/`, `src/app/search/`, index at `/search-index.json`), favourites (`src/components/favourites/`, `/favourites`, header heart and count). Playwright: `story.spec.ts` (17), `search.spec.ts` (19), `favourites.spec.ts` (13). Screenshots: `docs/screenshots/phase-6b/`.
+Done and merged into `main` (fast-forward, head 8752310) on 2026-12-15. Built on `phase-6b/scenes`. Pinned materials story on the home page (`src/components/home/MaterialsStory.tsx`), search overlay and `/search` (`src/components/search/`, `src/app/search/`, index at `/search-index.json`), favourites (`src/components/favourites/`, `/favourites`, header heart and count). Playwright: `story.spec.ts` (17), `search.spec.ts` (19), `favourites.spec.ts` (13). Screenshots: `docs/screenshots/phase-6b/`. Rollback commit: 2732b69.
 
 ## Temporary routes to replace
 
@@ -180,12 +180,14 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-15 (Phase 6b): favourites keep the handle and the colour showing, in localStorage, checked against the catalogue on load (Phase 1 plain handles still load). One live region announces changes, so the home and collections specs scope `getByRole("status")` to `main`.
 - 2026-12-15 (Phase 6b): two timing tests fixed, not marked flaky. `cart.spec` "free-shipping bar" timed out 2 to 4 times in 12 at 2 workers: `networkidle` on `/` also waits for every link prefetch (about 17 RSC requests) and ran past 30 s on a loaded machine; a main build passed the same stress run 20 of 20 when interleaved, so not a code regression. It now waits for the hydrated cart badge. `collections.spec` page-change wipe failed alone twice (1543, 2320 ms against 1500): the wall clock included Playwright's click actionability (705 ms) and expect polling; it now times the panel in the page against `motionLimits.wipeFailsafeMs`.
 - 2026-12-15 (Phase 6b): checks, one worker per spec group (memory): story 17, search 19, favourites 13, home 30, shell 13, collections 60, product 40, cart 65 and reviews 33 passed; test:smoke 43 passed; lint, typecheck, check:tokens and build pass. `measure:cls` on `/` (Slow 4G, 3 runs): 0 at 320 and 390; 1440 0.0000672, 0, 0 (the desktop nav, as before). test:full not run in 6b (runs once before the merge).
+- 2026-12-15 (Phase 6b close-out): the product page favourite button reads "Saved" when the shoe is a favourite and "Save to favourites" otherwise (aria-pressed and the announcement unchanged; 8752310). Before the merge, lint, typecheck, check:tokens and build passed, and one full Playwright run with `--workers=1`: 361 passed, 3 dev-only skipped, none failed (17.7 min). Merged by fast-forward, head 8752310. Production verified with `verify:prod` on /, /search, /search?q=suede, /favourites, /about, /size-guide, /collections/all, /products/ashby, /cart and /checkout (66 command-line checks and 32 browser checks pass, phone menu links included), plus `/search?q=suede` itself, `/search-index.json` 200 and not referenced in any of those pages' server HTML, and a browser check at 390 (pinned story shows its three panels in turn with no overflow and the page continues; search by "/" at 1440 and by the icon at 390, Enter to `/search?q=suede`; favourite on `/products/ashby` reads "Saved", menu count 1, `/favourites` lists it after a reload, removed). Phones reach the favourites count from the menu, not the header. Rollback commit: 2732b69.
 
 ## Phase 7 notes
 
 - Idle requestAnimationFrame loop on the home page: about 65 callbacks a second with nothing moving (measured on main and on 6b, so it predates 6b). Find the source and stop it when nothing animates or the tab is hidden.
 - Tests: memory and run time. test:full took 16.7 min at the 6a close-out, and on this 4-core machine 2 workers ran short of memory in 6b (a background run was stopped). Spec groups ran one at a time with `--workers=1` instead. Look at sharing a server and browser across groups, lighter waits than `networkidle` (it waits for every link prefetch), and a worker count based on free memory.
 - The pinned story's placeholder images show their caption cut off at the frame edge by the capped image drift; check again with the real Batch 2 close-ups.
+- `verify:prod` splits each argument on "=" for key text, so `/search?q=suede` is checked as `/search?q` with key text "suede". Split on the first "=" after the query string, or take key text with another separator. In Git Bash, paths like `/about` are rewritten to Windows paths: run it from PowerShell or with `MSYS_NO_PATHCONV=1`.
 
 ## Open items
 
