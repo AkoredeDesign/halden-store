@@ -200,11 +200,17 @@ Done:
 - Checks: lint, typecheck and build pass. test:smoke `--workers=1` passed 43 of 43 (3.2 min). Shots in `docs/screenshots/phase-7a/` (hero, New arrivals, Court collection and the Ashby gallery at 390; collection tiles and the cart drawer at 1440).
 
 Seen in the screenshots and the outputs, to fix:
-- Pair views: a lighter, hard-edged rectangle surrounds the shoes in every pair image. The script pastes the source window (subject plus a 5% margin) onto a flat fill in the median border colour, and the source's own shadow and vignette don't match that fill. It's faint at normal contrast and plain on a bright screen. Side views show the same seam more faintly, as horizontal bands above and below the shoe. Fix in the script (feathered edge or a fill sampled near the subject) or with sources that have a flatter background.
-- Home collection tiles at 1440: the loafer image is warmer than the tile's text panel below it, which shows as a visible tone step.
-- Court banner at 390 (2:1 crop of a square source): the heel of the back shoe touches the top edge.
+- Pair views: a lighter, hard-edged rectangle surrounds the shoes in every pair image. The script pastes the source window (subject plus a 5% margin) onto a flat fill in the median border colour, and the source's own shadow and vignette don't match that fill. It's faint at normal contrast and plain on a bright screen. Side views show the same seam more faintly, as horizontal bands above and below the shoe. Fix in the script (feathered edge or a fill sampled near the subject) or with sources that have a flatter background. (Fixed, see below.)
+- Home collection tiles at 1440: the loafer image is warmer than the tile's text panel below it, which shows as a visible tone step. (Fixed, see below.)
+- Court banner at 390 (2:1 crop of a square source): the heel of the back shoe touches the top edge. (Now clears by about 5 px; see below.)
 - `/collections/all` still shows the placeholder banner.
 - No crop cuts a shoe on the cards or the gallery, and the "New"/"Back in stock" tags and the heart don't overlap a shoe.
+
+Fixed (2026-12-17, same branch):
+- Seam: side and pair views now place the whole source (no subject window on a flat fill). The scaled source is cropped where it exceeds the 2000 x 2500 canvas. Elsewhere the canvas is extended by repeating edge pixels (sharp `extendWith: "copy"`) and blurred (sigma 3% of 2000 px). A 100 px (5%) smoothstep transition is centred on each extended source edge. Shoe size and position rules are unchanged. Decision beyond the brief: beyond the edge, the extension also eases to the border median colour over 400 px (20%). Without it, the contact shadow on the pair sources' bottom edge ran down the canvas as dark streaks (seen in contrast-boosted previews). Seam score, the largest mean brightness step across an extended edge, is now printed per run: worst 1.00 level (target 2 or less). Contrast-boosted previews (levels 190 to 245) are in `docs/screenshots/phase-7a/*-levels-190-245.jpg`.
+- The 11 "subject touches the frame edge" pairs touch only the bottom edge, through the contact shadow or floor gradient. No shoe pixels are cut (heels end 45 to 160 source px above the edge). Nothing to regenerate.
+- Crops: `imagePosition { banner, tile }` per collection in `src/data/collections.ts` (type `CollectionImagePosition`), passed as `--image-position` to `object-position`. Values were measured in the built site at 320, 360, 390, 430, 768, 1024, 1280 and 1440. Smallest clearance, as a share of photo height: banner court 49% (1.3), loafer 36% (6.0), cork 32% (2.3); tiles court 50% (8.0), loafer 56% (10.8), cork 52% (6.9). The court banner can't do better: on a 2:1 phone frame the shoes fill 45% of a 50% window.
+- Loafer tint: new `--palette-stone-warm` #ccb29c (204 178 156) for `--color-tile-loafer`. The photo's bottom edge is 207 181 160 at 16:9 and 200 174 152 at 4:3; stone was 205 195 178. Espresso on it is 7.89:1.
 
 Still missing (`check:images`, 58 of 62 present): `public/materials/suede.*`, `public/materials/stitching.*`, `public/materials/sole.*`, `public/collections/all.*`.
 
