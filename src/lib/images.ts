@@ -11,9 +11,31 @@
 import { availableImageFiles } from "@/data/generated/image-files";
 import type { CollectionPageHandle, ColourHandle, ImageView, ProductHandle } from "@/types";
 
-/** Every image is 4:5 portrait (image brief). Real files are 1600 px tall or more. */
+/** Product views and placeholders are 4:5 portrait (image brief). */
 export const IMAGE_ASPECT = { width: 4, height: 5 } as const;
-export const IMAGE_SIZE = { width: 1600, height: 2000 } as const;
+
+/**
+ * Declared sizes, matching what `npm run images:prepare` writes. Frames set
+ * their own aspect ratio and crop with object-fit, so these only tell
+ * next/image (and the lightbox) the file's real shape.
+ */
+export const IMAGE_SIZE = {
+  /** Product side, pair, detail and the hero cut-out. */
+  product: { width: 2000, height: 2500 },
+  /** Collection tiles and banners. */
+  collection: { width: 2000, height: 2000 },
+  /** Materials: suede and stitching close-ups. */
+  materials: { width: 2000, height: 2500 },
+  /** Materials: sole cross-section. */
+  sole: { width: 3000, height: 2000 },
+  /** Every SVG placeholder is 4:5 (800 x 1000 viewBox), whatever it stands in for. */
+  placeholder: { width: 2000, height: 2500 },
+} as const;
+
+interface ImageSize {
+  readonly width: number;
+  readonly height: number;
+}
 
 export const IMAGE_EXTENSIONS = ["avif", "webp", "png", "jpg", "jpeg"] as const;
 
@@ -37,12 +59,14 @@ export function findPublicImage(base: string): string | undefined {
   return undefined;
 }
 
-function resolve(realBase: string, placeholderName: string): ResolvedImage {
+/** A real file gets its real size; a placeholder keeps the 4:5 placeholder size. */
+function resolve(realBase: string, placeholderName: string, size: ImageSize): ResolvedImage {
   const real = findPublicImage(realBase);
+  const { width, height } = real ? size : IMAGE_SIZE.placeholder;
   return {
     src: real ?? `/placeholders/${placeholderName}.svg`,
-    width: IMAGE_SIZE.width,
-    height: IMAGE_SIZE.height,
+    width,
+    height,
     isPlaceholder: real === undefined,
   };
 }
@@ -54,13 +78,13 @@ export function productImageName(handle: ProductHandle, colour: ColourHandle, vi
 
 export function getProductImage(handle: ProductHandle, colour: ColourHandle, view: ImageView): ResolvedImage {
   const name = productImageName(handle, colour, view);
-  return resolve(`products/${name}`, name);
+  return resolve(`products/${name}`, name, IMAGE_SIZE.product);
 }
 
 export function getCollectionImage(handle: CollectionPageHandle): ResolvedImage {
-  return resolve(`collections/${handle}`, `collection-${handle}`);
+  return resolve(`collections/${handle}`, `collection-${handle}`, IMAGE_SIZE.collection);
 }
 
 export function getMaterialsImage(name: MaterialsImage): ResolvedImage {
-  return resolve(`materials/${name}`, `materials-${name}`);
+  return resolve(`materials/${name}`, `materials-${name}`, name === "sole" ? IMAGE_SIZE.sole : IMAGE_SIZE.materials);
 }
