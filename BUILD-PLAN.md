@@ -216,6 +216,9 @@ Still missing (`check:images`, 58 of 62 present): `public/materials/suede.*`, `p
 
 Not done yet: AVIF, the performance pass, `measure:cls` and `measure:bundle` with real images, and Safari and Android checks.
 
+Merged (2026-12-17): Phase 7a (images) merged into `main` by fast-forward, head c6706d1. Rollback commit: 589cf70. Before the merge, lint, typecheck, check:tokens and build passed. One full Playwright run with `--workers=1`: 360 passed, 3 dev-only skipped, 1 failed (22.4 min). The failure is `home.spec.ts` "the hero image is preloaded with its size set". It reproduced alone. The test reads `href` on the preload link, but Next emits `imagesrcset` (no `href`) for an optimised raster image. The preload is present and points at `ashby-stone-hero.webp`. The test needs updating; the site is correct. Production verified with `verify:prod` on /, /collections/all, /collections/court, /collections/loafer, /collections/cork, /products/ashby, /products/soren, /products/marlo, /about and /cart. All 66 command-line checks pass. Browser checks: 31 pass. The / overflow check first timed out while this machine's DNS kept failing; rerun alone it passed in 17.6 s. Image checks (throwaway script, not committed): all 503 image URLs in those pages' HTML, `/_next/image` variants included, return 200 with an image content type. The hero is preloaded on /, and direct `/products/*.webp` and `/collections/*.webp` files load. The Ashby gallery at 390 shows all three slides. The Sand swatch swaps the image, and the cart line shows the Ashby Sand image. Home at 390, cache off: 424.5 KB on load, 507.9 KB after a full scroll. Largest image: the cork tile, 18.8 KB (hero 16.9 KB at w=640).
+Missing image files at merge: `public/materials/suede.*`, `public/materials/stitching.*`, `public/materials/sole.*`, `public/collections/all.*` (placeholders show).
+
 ## Open items
 
 Seeded from the brief's "Open" table.
