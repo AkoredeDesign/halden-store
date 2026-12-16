@@ -52,7 +52,7 @@ export const materialsStory = {
         "Calder has a white rubber cupsole, and Quay a thick white platform sole.",
         "Marlo and Tobin stand on cork footbeds; Tobin adds a dark rubber outsole.",
       ],
-      imageAlt: "Cross-section of a shoe sole, showing the rubber layers",
+      imageAlt: "Side view of a gum rubber sole with stitching along the welt, under sand suede",
       link: { href: "/collections/all", label: "Shop all shoes" },
     },
   ],

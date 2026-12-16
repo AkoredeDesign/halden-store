@@ -82,7 +82,7 @@ export default function AboutPage() {
           slot="about-materials"
           className={aboutStyles.materialsImage}
           image={getMaterialsImage("sole")}
-          alt="Cross-section of a shoe sole, showing the rubber layers"
+          alt="Side view of a gum rubber sole with stitching along the welt, under sand suede"
           sizes="(min-width: 1280px) 1240px, 100vw"
         />
         <RevealScope as="ul" group className={aboutStyles.materials}>
