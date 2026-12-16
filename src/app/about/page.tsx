@@ -6,7 +6,7 @@
  * parts. noindex comes from the root layout and the X-Robots-Tag header.
  */
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { CraftTimeline } from "@/components/about/CraftTimeline";
 import { PageIntro } from "@/components/page/PageIntro";
 import { ParallaxImage } from "@/components/page/ParallaxImage";
@@ -14,6 +14,7 @@ import { RevealScope } from "@/components/page/RevealScope";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { conceptPoints, craftSteps, materialFacts } from "@/data/about";
 import { collections } from "@/data/collections";
+import { socialLinks } from "@/data/social";
 import { CONCEPT_NOTICE } from "@/data/store";
 import { getMaterialsImage } from "@/lib/images";
 import aboutStyles from "@/components/about/About.module.css";
@@ -140,6 +141,18 @@ export default function AboutPage() {
               <li key={point}>{point}</li>
             ))}
           </ul>
+          <p>
+            Follow Ecom Elevate, the studio behind this concept, on{" "}
+            {socialLinks.map((item, index) => (
+              <Fragment key={item.network}>
+                {index > 0 ? (index === socialLinks.length - 1 ? " and " : ", ") : null}
+                <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label}>
+                  {item.name}
+                </a>
+              </Fragment>
+            ))}
+            .
+          </p>
           <p className={styles.small}>{CONCEPT_NOTICE}</p>
         </div>
       </section>

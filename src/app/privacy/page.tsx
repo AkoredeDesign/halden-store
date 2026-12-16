@@ -43,6 +43,12 @@ export default function PrivacyPage() {
         <h2>Cookies and analytics</h2>
         <p>The site sets no cookies. There is no analytics, no tracking pixel and no advertising code.</p>
 
+        <h2>Links to other sites</h2>
+        <p>
+          The social links in the footer lead to Ecom Elevate&rsquo;s accounts on third-party sites (Instagram, TikTok, X and
+          YouTube), which have their own privacy policies.
+        </p>
+
         <h2>Hosting</h2>
         <p>
           Like any website, the server that delivers these pages may keep short technical logs (such as the time of a request)

@@ -126,6 +126,70 @@
   }
 }
 
+/* ---- Follow Ecom Elevate ------------------------------------------ */
+/* Feedback layer: lift and full opacity on hover and focus; transform and
+   opacity only. The icon rests at 80% opacity, still well over 3:1 on espresso. */
+.social {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-end: var(--space-6);
+}
+
+.socialTitle {
+  font-weight: var(--font-weight-medium);
+}
+
+.socialList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0 calc((var(--tap-target-min) - var(--space-6)) / -2);
+  padding: 0;
+  list-style: none;
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tap-target-min);
+  block-size: var(--tap-target-min);
+  border-radius: var(--radius-pill);
+  color: var(--color-dark-text);
+}
+
+.socialIcon {
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  opacity: 0.8;
+  transition:
+    transform var(--motion-duration-fast) var(--motion-ease-out),
+    opacity var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.socialLink:focus-visible .socialIcon {
+  opacity: 1;
+  transform: translateY(calc(var(--motion-distance-lift) * -0.5));
+}
+
+@media (hover: hover) {
+  .socialLink:hover .socialIcon {
+    opacity: 1;
+    transform: translateY(calc(var(--motion-distance-lift) * -0.5));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .socialIcon {
+    transition: none;
+  }
+
+  .socialLink:focus-visible .socialIcon,
+  .socialLink:hover .socialIcon {
+    transform: none;
+  }
+}
+
 /* ---- Notice and wordmark ------------------------------------------- */
 .bottom {
   display: grid;
