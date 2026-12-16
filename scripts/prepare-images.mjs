@@ -1,16 +1,21 @@
 // npm run images:prepare [-- --dry-run]
 // Turns the source photos in image-source/ into the WebP files the site reads
 // (public/products, public/collections, public/materials), named as
-// src/lib/images.ts expects. Phase 7 prep. Uses sharp, which Next.js ships
-// (no extra dependency). image-source/ is git-ignored and never written to.
+// src/lib/images.ts expects. Phase 7. Uses sharp, a pinned devDependency
+// (build-time only; the site never loads it). image-source/ is git-ignored and
+// never written to.
 //
 // Input, lower-case names only, png, jpg, jpeg or webp:
 //   image-source/<product>-<colour>-<view>.<ext>  (or image-source/products/...)
 //   image-source/collections/<handle>.<ext>
 //   image-source/materials/<suede|stitching|sole>.<ext>
 // Rules by type (background = per-channel median of the 20 px border):
-//   side    subject found against the background, scaled to 75% of the width,
-//           centred slightly above the middle of a 2000 x 2500 background canvas
+//   side    subject found against the background and scaled to 75% of the
+//           width; the WHOLE source is placed on a 2000 x 2500 canvas with the
+//           subject centred slightly above the middle. A source larger than the
+//           canvas is cropped; a smaller one is extended by repeating its edge
+//           pixels, blurred, with a soft 5% transition over the source edge and
+//           an easing to the border colour further out (no flat fill, no seam)
 //   pair    the same, subject height 70% of the canvas height
 //   detail  centre cover-crop to 4:5, 2000 x 2500
 //   hero    needs a real alpha channel (fails otherwise); trimmed, 80% of the
@@ -18,8 +23,10 @@
 //   collections  1:1, 2000 x 2000
 //   materials    suede and stitching as detail; sole 3:2, 3000 x 2000
 // Warnings: upscaling above 1.5x, ratios, a background more than 6 levels from
-// its group's median in any channel. --dry-run encodes in memory and prints the
-// table without writing anything.
+// its group's median in any channel, a subject touching the source frame, and a
+// seam step over 2 levels. After the table: the 5 worst seam scores (largest
+// mean brightness step across an extended source edge, side and pair views).
+// --dry-run encodes in memory and prints the table without writing anything.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -48,6 +55,13 @@ const BACKGROUND_TOLERANCE = 6;
 const SUBJECT_THRESHOLD = 18; // levels from the background that count as subject
 const SUBJECT_MIN_SHARE = 0.002; // a row or column needs this share of subject pixels
 const SUBJECT_MARGIN = 0.05; // context kept around the subject box, as a share of it
+const FEATHER_SHARE = 0.05; // soft transition over an extended source edge, share of the canvas's shorter side
+const EXTENSION_BLUR = 0.03; // blur sigma of the extended area, share of the canvas's shorter side
+const BLUR_STEP = 8; // the extension blur runs on a 1/8 size copy
+const EXTENSION_FADE = 0.2; // outside the source, the extension eases to the border colour over this share of the shorter side
+const SEAM_BAND = 4; // px each side of a source edge compared by the seam score
+const SEAM_SEGMENT = 24; // px run along the edge per comparison
+const SEAM_TARGET = 2; // levels; a larger step is a warning
 const ALPHA_THRESHOLD = 8;
 const FRINGE_ALPHA = { min: 16, max: 239 };
 const FRINGE_LIGHT = 200;
@@ -162,6 +176,105 @@ async function placeSubject(raw, box, scale, canvas, cx, cy) {
   return { input, left, top };
 }
 
+const luma = (data, i) => 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+const smoothstep = (edge0, edge1, x) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Side and pair views: the WHOLE source, scaled by `scale`, with the subject
+ * box centred at (cx, cy). Where the scaled source is larger than the canvas it
+ * is cropped; where it is smaller, the canvas is filled by repeating the edge
+ * pixels outwards (extendWith "copy"). That extension is blurred, and a soft
+ * transition FEATHER_SHARE wide, centred on each extended source edge, blends
+ * the sharp source into the blurred copy, so no hard line exists anywhere.
+ * Further out, the extension eases to the border colour over EXTENSION_FADE,
+ * so a contact shadow on a source edge fades out instead of running on.
+ * Returns raw RGB pixels of the canvas and the seam score: the largest mean
+ * brightness step across an extended source edge.
+ */
+async function placeWholeSource(raw, box, scale, canvas, cx, cy, bg) {
+  const { width: W, height: H } = canvas;
+  const sw = Math.max(1, Math.round(raw.width * scale));
+  const sh = Math.max(1, Math.round(raw.height * scale));
+  const left = Math.round(cx - ((box.left + box.width / 2) * sw) / raw.width);
+  const top = Math.round(cy - ((box.top + box.height / 2) * sh) / raw.height);
+  // The part of the scaled source on the canvas, in canvas pixels.
+  const rect = { x0: Math.max(0, left), y0: Math.max(0, top), x1: Math.min(W, left + sw), y1: Math.min(H, top + sh) };
+  if (rect.x1 <= rect.x0 || rect.y1 <= rect.y0) throw new Error("the source does not reach the canvas");
+  const pad = { left: rect.x0, top: rect.y0, right: W - rect.x1, bottom: H - rect.y1 };
+
+  const visiblePart = await sharp(raw.data, { raw: { width: raw.width, height: raw.height, channels: 4 } })
+    .removeAlpha()
+    .resize(sw, sh, { fit: "fill", kernel: "lanczos3" })
+    .extract({ left: rect.x0 - left, top: rect.y0 - top, width: rect.x1 - rect.x0, height: rect.y1 - rect.y0 })
+    .raw()
+    .toBuffer();
+  const extended = await sharp(visiblePart, { raw: { width: rect.x1 - rect.x0, height: rect.y1 - rect.y0, channels: 3 } })
+    .extend({ ...pad, extendWith: "copy" })
+    .raw()
+    .toBuffer();
+  // Blurred copy: a 1/BLUR_STEP size blur scaled back up (same look as a full-size blur, far cheaper).
+  const small = { width: Math.round(W / BLUR_STEP), height: Math.round(H / BLUR_STEP) };
+  // Separate pipelines: sharp keeps only one resize per pipeline.
+  const shrunk = await sharp(extended, { raw: { width: W, height: H, channels: 3 } })
+    .resize(small.width, small.height, { fit: "fill", kernel: "cubic" })
+    .raw()
+    .toBuffer();
+  const softened = await sharp(shrunk, { raw: { ...small, channels: 3 } })
+    .blur((Math.min(W, H) * EXTENSION_BLUR) / BLUR_STEP)
+    .raw()
+    .toBuffer();
+  const blurred = await sharp(softened, { raw: { ...small, channels: 3 } })
+    .resize(W, H, { fit: "fill", kernel: "cubic" })
+    .raw()
+    .toBuffer();
+
+  // Weight of the sharp source: 1 inside, 0 outside, smooth across each extended edge.
+  const feather = Math.min(W, H) * FEATHER_SHARE;
+  const fade = Math.min(W, H) * EXTENSION_FADE;
+  const target = [bg.r, bg.g, bg.b];
+  const out = Buffer.alloc(W * H * 3);
+  for (let y = 0; y < H; y += 1) {
+    const py = y + 0.5;
+    const dy = Math.min(pad.top ? py - rect.y0 : Infinity, pad.bottom ? rect.y1 - py : Infinity);
+    for (let x = 0; x < W; x += 1) {
+      const px = x + 0.5;
+      const d = Math.min(dy, pad.left ? px - rect.x0 : Infinity, pad.right ? rect.x1 - px : Infinity);
+      const w = d === Infinity ? 1 : smoothstep(-feather / 2, feather / 2, d);
+      const toBackground = d < 0 ? smoothstep(0, fade, -d) : 0; // outside: ease towards the border colour
+      const i = (y * W + x) * 3;
+      for (let c = 0; c < 3; c += 1) {
+        const v = extended[i + c] * w + blurred[i + c] * (1 - w);
+        out[i + c] = Math.round(v + (target[c] - v) * toBackground);
+      }
+    }
+  }
+  return { data: out, seam: seamScore(out, W, rect, pad) };
+}
+
+/**
+ * Largest mean brightness step across an extended source edge: SEAM_BAND px
+ * just inside against SEAM_BAND px just outside, in SEAM_SEGMENT px runs.
+ */
+function seamScore(data, width, rect, pad) {
+  let worst = 0;
+  const band = (x0, x1, y0, y1) => {
+    let sum = 0;
+    for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) sum += luma(data, (y * width + x) * 3);
+    return sum / ((x1 - x0) * (y1 - y0));
+  };
+  const along = (from, to, step) => {
+    for (let a = from; a + SEAM_SEGMENT <= to; a += SEAM_SEGMENT) worst = Math.max(worst, step(a));
+  };
+  if (pad.top) along(rect.x0, rect.x1, (a) => Math.abs(band(a, a + SEAM_SEGMENT, rect.y0, rect.y0 + SEAM_BAND) - band(a, a + SEAM_SEGMENT, rect.y0 - SEAM_BAND, rect.y0)));
+  if (pad.bottom) along(rect.x0, rect.x1, (a) => Math.abs(band(a, a + SEAM_SEGMENT, rect.y1 - SEAM_BAND, rect.y1) - band(a, a + SEAM_SEGMENT, rect.y1, rect.y1 + SEAM_BAND)));
+  if (pad.left) along(rect.y0, rect.y1, (a) => Math.abs(band(rect.x0, rect.x0 + SEAM_BAND, a, a + SEAM_SEGMENT) - band(rect.x0 - SEAM_BAND, rect.x0, a, a + SEAM_SEGMENT)));
+  if (pad.right) along(rect.y0, rect.y1, (a) => Math.abs(band(rect.x1 - SEAM_BAND, rect.x1, a, a + SEAM_SEGMENT) - band(rect.x1, rect.x1 + SEAM_BAND, a, a + SEAM_SEGMENT)));
+  return worst;
+}
+
 const ratioOff = (width, height, target) => Math.abs(width / height / (target.width / target.height) - 1);
 const fmtScale = (scale) => `${scale.toFixed(2)}x`;
 const fmtColour = (c) => `${c.r} ${c.g} ${c.b}`;
@@ -267,8 +380,10 @@ async function prepare(file, cls) {
       if (box.left === 0 || box.top === 0 || box.left + box.width === raw.width || box.top + box.height === raw.height) {
         warn("subject touches the frame edge (cropped source or uneven background)");
       }
-      const layer = await placeSubject(raw, box, scale, PORTRAIT, PORTRAIT.width / 2, PORTRAIT.height * OPTICAL_CENTRE);
-      pipeline = sharp({ create: { ...PORTRAIT, channels: 3, background: bg } }).composite([layer]);
+      const placed = await placeWholeSource(raw, box, scale, PORTRAIT, PORTRAIT.width / 2, PORTRAIT.height * OPTICAL_CENTRE, bg);
+      row.seam = placed.seam;
+      if (placed.seam > SEAM_TARGET) warn(`seam step ${placed.seam.toFixed(1)} levels (target ${SEAM_TARGET} or less)`);
+      pipeline = sharp(placed.data, { raw: { ...PORTRAIT, channels: 3 } });
     } else {
       const target = cls.rule === "collection" ? SQUARE : cls.rule === "sole" ? LANDSCAPE : PORTRAIT;
       const scale = Math.max(target.width / raw.width, target.height / raw.height);
@@ -357,5 +472,10 @@ for (const file of files) {
 }
 checkBackgrounds();
 printTable();
+const seams = rows.filter((r) => r.seam !== undefined).sort((a, b) => b.seam - a.seam);
+if (seams.length > 0) {
+  console.log(`\nSeam score (largest brightness step across an extended source edge; target ${SEAM_TARGET} levels or less), worst 5:`);
+  for (const r of seams.slice(0, 5)) console.log(`  ${r.seam.toFixed(2).padStart(5)}  ${r.file}`);
+}
 if (!DRY_RUN && rows.some((r) => !r.failed)) console.log("Run `npm run dev` or `npm run build` to refresh the image list (scripts/scan-images.mjs).");
 process.exit(rows.some((r) => r.failed) ? 1 : 0);
