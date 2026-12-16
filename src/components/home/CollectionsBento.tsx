@@ -18,7 +18,7 @@ import type { ResolvedImage } from "@/lib/images";
 import { motionMedia, motionScene } from "@/lib/motion";
 import { REVEAL_FROM, REVEAL_TARGET, Reveal, revealOnce, type RevealFrom } from "@/lib/motion-reveal";
 import { useGsapContext } from "@/lib/use-gsap-context";
-import type { CollectionHandle } from "@/types";
+import type { CollectionHandle, ObjectPosition } from "@/types";
 import styles from "./CollectionsBento.module.css";
 
 export interface BentoTile {
@@ -29,6 +29,8 @@ export interface BentoTile {
   tintToken: string;
   image: ResolvedImage;
   imageAlt: string;
+  /** CSS object-position of the cover-cropped image (collection data, imagePosition.tile). */
+  imagePosition: ObjectPosition;
 }
 
 const FROM: Record<CollectionHandle, RevealFrom> = { court: "left", loafer: "right", cork: "left" };
@@ -83,7 +85,7 @@ export function CollectionsBento({ tiles }: { tiles: readonly BentoTile[] }) {
               key={tile.handle}
               className={styles.tile}
               data-tile={tile.handle}
-              style={{ "--tile-tint": `var(${tile.tintToken})`, ...driftStyle } as CSSProperties}
+              style={{ "--tile-tint": `var(${tile.tintToken})`, "--image-position": tile.imagePosition, ...driftStyle } as CSSProperties}
               {...{ [REVEAL_TARGET]: "", [REVEAL_FROM]: FROM[tile.handle] }}
               aria-labelledby={`tile-${tile.handle}`}
             >

@@ -28,7 +28,7 @@ From `docs/halden-brief.md`. The system is quiet and tonal, so the shoes and the
 | `--color-text-muted` | umber | Secondary text |
 | `--color-accent` | cognac | The only accent |
 | `--color-accent-contrast` | oatmeal | Text and icons on the accent |
-| `--color-tile-court` / `-loafer` / `-cork` | sand / stone / cork | Collection tile tints |
+| `--color-tile-court` / `-loafer` / `-cork` | sand / stone-warm (#ccb29c, Phase 7a: matches the loafer photo edge) / cork | Collection tile tints |
 | `--color-dark-bg` / `--color-dark-text` | espresso / oatmeal | Dark sections |
 | `--color-hero-from` / `--color-hero-to` | sand / oatmeal | Hero panel tonal gradient |
 | `--color-hero-word` | sand-deep (#dccfb9, Phase 1) | The faint giant HALDEN word on the hero only (decorative) |

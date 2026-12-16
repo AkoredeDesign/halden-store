@@ -27,6 +27,7 @@ import { motionLimits, motionMedia, motionScene, seconds } from "@/lib/motion";
 import { REVEAL_DONE, REVEAL_TARGET } from "@/lib/motion-attributes";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { useGsapContext } from "@/lib/use-gsap-context";
+import type { ObjectPosition } from "@/types";
 import styles from "./CollectionHeader.module.css";
 
 interface CollectionHeaderProps {
@@ -35,11 +36,13 @@ interface CollectionHeaderProps {
   count: number;
   tintToken: string;
   image: ResolvedImage;
+  /** CSS object-position of the cover-cropped image (collection data, imagePosition.banner). */
+  imagePosition: ObjectPosition;
 }
 
 const { headingRiseYPercent, bannerDriftDesktopPx, bannerDriftPhonePx } = motionScene.collection;
 
-export function CollectionHeader({ title, description, count, tintToken, image }: CollectionHeaderProps) {
+export function CollectionHeader({ title, description, count, tintToken, image, imagePosition }: CollectionHeaderProps) {
   const ref = useRef<HTMLElement>(null);
   const [split, setSplit] = useState(false);
 
@@ -100,6 +103,7 @@ export function CollectionHeader({ title, description, count, tintToken, image }
   const driftStyle = {
     "--banner-tint": `var(${tintToken})`,
     "--banner-drift": `${bannerDriftDesktopPx}px`,
+    "--image-position": imagePosition,
   } as CSSProperties;
 
   return (

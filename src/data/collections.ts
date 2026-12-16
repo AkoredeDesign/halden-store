@@ -1,6 +1,10 @@
 import type { Collection, CollectionHandle } from "@/types";
 
-/** The three collections, in display order. Prices are USD estimates from the brief. */
+/**
+ * The three collections, in display order. Prices are USD estimates from the brief.
+ * imagePosition: measured in the real layouts at 320 to 1440 px so the shoes in
+ * each photo clear every edge of the 2:1 phone banner and the 16:9 tile.
+ */
 export const collections: readonly Collection[] = [
   {
     id: "gid://halden/Collection/court",
@@ -8,6 +12,7 @@ export const collections: readonly Collection[] = [
     title: "Court",
     description: "Low suede court shoes on rubber cupsoles.",
     tintToken: "--color-tile-court",
+    imagePosition: { banner: "50% 49%", tile: "50% 50%" },
     productHandles: ["ashby", "calder", "merrow"],
     priceRange: {
       minVariantPrice: { amount: "119.00", currencyCode: "USD" },
@@ -20,6 +25,7 @@ export const collections: readonly Collection[] = [
     title: "Loafer",
     description: "Suede loafers, from an unlined moc to a thick platform sole.",
     tintToken: "--color-tile-loafer",
+    imagePosition: { banner: "50% 36%", tile: "50% 56%" },
     productHandles: ["ellis", "soren", "quay"],
     priceRange: {
       minVariantPrice: { amount: "185.00", currencyCode: "USD" },
@@ -32,6 +38,7 @@ export const collections: readonly Collection[] = [
     title: "Cork",
     description: "Suede sandals and clogs on moulded cork footbeds.",
     tintToken: "--color-tile-cork",
+    imagePosition: { banner: "50% 32%", tile: "50% 52%" },
     productHandles: ["marlo", "tobin"],
     priceRange: {
       minVariantPrice: { amount: "109.00", currencyCode: "USD" },

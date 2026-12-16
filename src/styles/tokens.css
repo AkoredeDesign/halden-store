@@ -24,6 +24,10 @@
   /* One step darker than sand: only for the giant faint HALDEN word on the
    * hero (decorative, aria-hidden). Added in Phase 1. */
   --palette-sand-deep: #dccfb9;
+  /* Warmer stone, matched to the loafer photo where it meets the tile text
+   * panel (bottom edge 207 181 160 at 16:9, 200 174 152 at 4:3; stone is
+   * 205 195 178). Only for the loafer tint. Added in Phase 7a. */
+  --palette-stone-warm: #ccb29c;
 
   /* ---------------------------------------------------------------------
    * Semantic colour
@@ -40,7 +44,7 @@
   --color-accent-contrast: var(--palette-oatmeal);
 
   --color-tile-court: var(--palette-sand);
-  --color-tile-loafer: var(--palette-stone);
+  --color-tile-loafer: var(--palette-stone-warm);
   --color-tile-cork: var(--palette-cork);
   /* Banner tint for /collections/all (Phase 2). */
   --color-tile-all: var(--palette-sand);

@@ -41,6 +41,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
           count={items.length}
           tintToken={page.tintToken}
           image={getCollectionImage(page.handle)}
+          imagePosition={page.imagePosition.banner}
         />
         <CollectionBrowser items={items} options={options} />
       </div>

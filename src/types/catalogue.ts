@@ -23,12 +23,27 @@ export type CollectionPageHandle = CollectionHandle | "all";
 /** Banner tint for a collection page: a collection's tile tint, or the "all" tint. */
 export type CollectionPageTintToken = TileTintToken | "--color-tile-all";
 
+/** A CSS object-position, x then y, in percent, e.g. "50% 48%". */
+export type ObjectPosition = `${number}% ${number}%`;
+
+/**
+ * Where a collection photo is anchored when object-fit: cover crops it, so no
+ * shoe touches an edge: `banner` for the collection header (2:1 on phones),
+ * `tile` for the home page bento tile (16:9 on wider screens, 4:3 on phones).
+ */
+export interface CollectionImagePosition {
+  banner: ObjectPosition;
+  tile: ObjectPosition;
+}
+
 export interface Collection {
   id: string;
   handle: CollectionHandle;
   title: string;
   description: string;
   tintToken: TileTintToken;
+  /** Crop anchor of the collection photo (src/lib/images.ts getCollectionImage). */
+  imagePosition: CollectionImagePosition;
   /** Product handles, in display order. */
   productHandles: readonly ProductHandle[];
   priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
@@ -40,6 +55,7 @@ export interface CollectionPage {
   title: string;
   description: string;
   tintToken: CollectionPageTintToken;
+  imagePosition: CollectionImagePosition;
   /** Product handles, in display ("Featured") order. */
   productHandles: readonly ProductHandle[];
 }

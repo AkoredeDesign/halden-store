@@ -104,6 +104,7 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  object-position: var(--image-position, center); /* per collection: imagePosition in src/data/collections.ts */
 }
 
 @media (min-width: 768px) {

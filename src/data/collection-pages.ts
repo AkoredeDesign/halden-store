@@ -8,6 +8,7 @@ export const allCollectionPage: CollectionPage = {
   title: "All shoes",
   description: "Court shoes, loafers and cork sandals, all in suede.",
   tintToken: "--color-tile-all",
+  imagePosition: { banner: "50% 50%", tile: "50% 50%" },
   productHandles: products.map((product) => product.handle),
 };
 

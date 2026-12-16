@@ -26,6 +26,7 @@ const bentoTiles: BentoTile[] = collections.map((collection) => ({
   priceFrom: formatPrice(collection.priceRange.minVariantPrice),
   tintToken: collection.tintToken,
   image: getCollectionImage(collection.handle),
+  imagePosition: collection.imagePosition.tile,
   imageAlt: `${collection.title} collection: suede shoes on a warm surface`,
 }));
 
