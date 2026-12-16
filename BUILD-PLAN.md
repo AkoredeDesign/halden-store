@@ -189,6 +189,27 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - The pinned story's placeholder images show their caption cut off at the frame edge by the capped image drift; check again with the real Batch 2 close-ups.
 - `verify:prod` splits each argument on "=" for key text, so `/search?q=suede` is checked as `/search?q` with key text "suede". Split on the first "=" after the query string, or take key text with another separator. In Git Bash, paths like `/about` are rewritten to Windows paths: run it from PowerShell or with `MSYS_NO_PATHCONV=1`.
 
+### Phase 7a, first real images (2026-12-16, branch `phase-7/images`)
+
+Done:
+- `sharp` 0.35.6 pinned as a devDependency (`images:prepare` imports it directly; it was only there through `next`).
+- `src/lib/images.ts` declares the real output sizes: product views and hero 2000 x 2500, collections 2000 x 2000, materials suede and stitching 2000 x 2500, sole 3000 x 2000. Placeholders stay 4:5. Every frame sets its own aspect ratio and `object-fit`, so crops did not change.
+- The owner's sources came as `<name>.png.jpg`, with the hero in `image-source/collections/`. The script reads everything before the last dot as the name, so 55 of 58 were skipped. With the owner's go-ahead the files were renamed to one extension and the hero was moved to `image-source/` (image content untouched, script unchanged). The README now states the naming.
+- `images:prepare`: 58 files, 0 failed, 13994 kB in total (54 product views, the hero, cork, court and loafer). Warnings: every detail, pair and collection image is upscaled 1.54x to 2.44x (sources are 1024 to 1402 px). The 16 non-Ashby details are 3:2 sources centre-cropped to 4:5. 11 pairs get the warning that the subject touches the source frame edge. The hero has a light edge fringe (average 232 223 212), and no halo shows on the hero background. Backgrounds drift between files: details by up to 156 levels (those are close-ups of the shoe itself), court by 37 and loafer by 15 levels from the collection median, quay espresso side by 8.
+- Proxy fix: `src/proxy.ts` matched `/products/:handle` and `/collections/:handle`, and Proxy runs before public files, so every real image under `public/products/` and `public/collections/` was rewritten to 404. Files in the generated image list now pass; unknown handles and missing files still get a real 404.
+- Checks: lint, typecheck and build pass. test:smoke `--workers=1` passed 43 of 43 (3.2 min). Shots in `docs/screenshots/phase-7a/` (hero, New arrivals, Court collection and the Ashby gallery at 390; collection tiles and the cart drawer at 1440).
+
+Seen in the screenshots and the outputs, to fix:
+- Pair views: a lighter, hard-edged rectangle surrounds the shoes in every pair image. The script pastes the source window (subject plus a 5% margin) onto a flat fill in the median border colour, and the source's own shadow and vignette don't match that fill. It's faint at normal contrast and plain on a bright screen. Side views show the same seam more faintly, as horizontal bands above and below the shoe. Fix in the script (feathered edge or a fill sampled near the subject) or with sources that have a flatter background.
+- Home collection tiles at 1440: the loafer image is warmer than the tile's text panel below it, which shows as a visible tone step.
+- Court banner at 390 (2:1 crop of a square source): the heel of the back shoe touches the top edge.
+- `/collections/all` still shows the placeholder banner.
+- No crop cuts a shoe on the cards or the gallery, and the "New"/"Back in stock" tags and the heart don't overlap a shoe.
+
+Still missing (`check:images`, 58 of 62 present): `public/materials/suede.*`, `public/materials/stitching.*`, `public/materials/sole.*`, `public/collections/all.*`.
+
+Not done yet: AVIF, the performance pass, `measure:cls` and `measure:bundle` with real images, and Safari and Android checks.
+
 ## Open items
 
 Seeded from the brief's "Open" table.

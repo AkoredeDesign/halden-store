@@ -4,9 +4,9 @@ import type { Page } from "@playwright/test";
  * The key screenshots for a phase: at most 6 files in docs/screenshots/<phase>/,
  * each at 390 or 1440. Edit the list for the phase being reviewed (the pages
  * it changed). A shot may seed browser storage and act on the page first.
- * Phase 6b: the pinned materials story (390 and 1440, second panel), the
- * search overlay with results, the /search page, /favourites with saved shoes
- * and a product page with the heart pressed.
+ * Phase 7a (first real images): the hero and New arrivals on a phone, a
+ * collection page and a product gallery on a phone, the home collection tiles
+ * on desktop and the cart drawer with a line.
  */
 
 export const SHOT_SIZES = {
@@ -41,47 +41,45 @@ async function settle(page: Page, selector: string, block: "start" | "center" = 
   await scrollTo(page, selector, block);
 }
 
-/**
- * The pinned materials story at its middle panel: the section reserves 250svh and the stage pins for
- * 150svh, so its top plus 75% of the viewport height is halfway through. (The title sits in the sticky
- * stage, so scrolling to it lands at the end of the pinned range.)
- */
-async function storyMiddle(page: Page) {
-  await settle(page, "#materials-title");
-  await page.evaluate(() => {
-    const section = document.querySelector('[aria-labelledby="materials-title"]')!;
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + window.innerHeight * 0.75);
-  });
-  await page.waitForTimeout(400); // let the scrubbed slide settle at this scroll position
-}
+const CART = {
+  "halden:cart": [
+    { variantId: "gid://halden/ProductVariant/ashby-stone-42", handle: "ashby", colour: "stone", size: "42", quantity: 1, unitPrice: { amount: "129.00", currencyCode: "USD" } },
+  ],
+};
 
 export const SHOTS: readonly Shot[] = [
+  { name: "home-hero-phone", path: "/", size: "phone" },
   {
-    name: "story-phone",
+    name: "home-new-arrivals-phone",
     path: "/",
-    size: "phone",
-    act: (page) => storyMiddle(page),
-  },
-  {
-    name: "story-desktop",
-    path: "/",
-    size: "desktop",
-    act: (page) => storyMiddle(page),
-  },
-  {
-    name: "search-overlay-phone",
-    path: "/collections/all",
     size: "phone",
     act: async (page) => {
-      await page.getByRole("link", { name: "Search", exact: true }).click();
-      await page.getByRole("combobox", { name: "Search the shoes" }).fill("ash");
-      await page.getByRole("listbox").getByRole("option").first().waitFor();
+      await settle(page, "#new-arrivals-title");
+      await page.waitForTimeout(400); // let the last scroll's reveal settle
     },
   },
-  { name: "search-page-desktop", path: "/search?q=suede", size: "desktop" },
-  { name: "favourites-phone", path: "/favourites", size: "phone", storage: { local: { "halden:favourites": [{ handle: "ashby", colour: "stone" }, { handle: "ellis", colour: "sand" }, { handle: "soren", colour: "sand" }] } } },
-  { name: "product-saved-desktop", path: "/products/ashby", size: "desktop", storage: { local: { "halden:favourites": [{ handle: "ashby", colour: "stone" }, { handle: "ellis", colour: "sand" }, { handle: "soren", colour: "sand" }] } } },
+  { name: "collection-court-phone", path: "/collections/court", size: "phone" },
+  { name: "product-gallery-phone", path: "/products/ashby", size: "phone" },
+  {
+    name: "home-collections-desktop",
+    path: "/",
+    size: "desktop",
+    act: async (page) => {
+      await settle(page, "#collections-title");
+      await page.waitForTimeout(400); // let the last scroll's reveal settle
+    },
+  },
+  {
+    name: "cart-drawer-desktop",
+    path: "/collections/all",
+    size: "desktop",
+    storage: { local: CART },
+    act: async (page) => {
+      await page.locator("[data-cart-target]").click();
+      await page.locator('[data-cart-drawer][data-open="true"] [data-cart-line]').first().waitFor();
+      await page.waitForTimeout(600); // drawer slide-in
+    },
+  },
 ];
 
 export const MAX_SHOTS = 6;
