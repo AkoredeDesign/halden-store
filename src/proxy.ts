@@ -11,8 +11,13 @@
  * and the matcher keeps the proxy off every other path. Unknown handles are
  * rewritten to a path no route matches, so Next serves the site's own
  * not-found page with status 404. The pages still call notFound() as a backstop.
+ *
+ * Real images share these paths (public/products/ashby-stone-side.webp,
+ * public/collections/cork.webp), and Proxy runs before public files are
+ * served, so files in the generated image list (a plain string list) pass.
  */
 import { NextResponse, type NextRequest } from "next/server";
+import { availableImageFiles } from "@/data/generated/image-files";
 import { collectionPageHandles, productHandles } from "@/data/handles";
 
 const known: Record<string, ReadonlySet<string>> = {
@@ -20,12 +25,14 @@ const known: Record<string, ReadonlySet<string>> = {
   products: new Set(productHandles),
 };
 
+const imageFiles: ReadonlySet<string> = new Set(availableImageFiles);
+
 /** A path with no route, so the not-found page renders with status 404. */
 const NOT_FOUND_PATH = "/404";
 
 export function proxy(request: NextRequest) {
   const [, section = "", handle = ""] = request.nextUrl.pathname.split("/");
-  if (known[section]?.has(handle)) return NextResponse.next();
+  if (known[section]?.has(handle) || imageFiles.has(`${section}/${handle}`)) return NextResponse.next();
   return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
 }
 
