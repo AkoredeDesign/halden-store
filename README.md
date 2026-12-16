@@ -52,8 +52,10 @@ npm run test:e2e:dev   # Playwright against the dev server
 Put source photos in `image-source/` (git-ignored), named exactly as the site expects, in lower case, as png, jpg, jpeg or webp:
 
 - `image-source/<product>-<colour>-<view>.<ext>` (or under `image-source/products/`), view `side`, `pair`, `detail` or `hero`
-- `image-source/collections/<handle>.<ext>`
+- `image-source/collections/<handle>.<ext>`, handle `loafer`, `court`, `cork` or `all`
 - `image-source/materials/<suede|stitching|sole>.<ext>`
+
+One extension only: `ashby-stone-side.jpg`, not `ashby-stone-side.png.jpg` (the script reads everything before the last dot as the name, so a double extension is skipped). The hero is a product view, so it goes with the products, `image-source/ashby-stone-hero.png`, not in `collections/` (there it is skipped as an unknown collection). The hero must be a PNG or WebP with real transparency.
 
 ```bash
 npm run images:prepare -- --dry-run   # prints the table, writes nothing
