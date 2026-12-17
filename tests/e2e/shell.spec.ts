@@ -62,6 +62,39 @@ test("skip link is the first tab stop and becomes visible", async ({ page }) => 
   expect(box && box.y >= 0).toBeTruthy();
 });
 
+test("wordmark: Cormorant Garamond on the header logo and footer HALDEN only; logo name and link unchanged; footer HALDEN inside its column at 320, 390 and 768", async ({ page }) => {
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/about", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const logo = page.locator("header").getByRole("link", { name: "Halden", exact: true });
+    await expect(logo).toHaveAttribute("href", "/");
+    const m = await page.evaluate(() => {
+      const family = (el: Element) => getComputedStyle(el).fontFamily;
+      const logo = document.querySelector("header a[href='/']")!;
+      const word = document.querySelector("footer p[aria-hidden='true']")!;
+      const letters = [...word.children].map((el) => el.getBoundingClientRect());
+      const column = document.querySelector("footer .container")!;
+      const style = getComputedStyle(column);
+      const box = column.getBoundingClientRect();
+      return {
+        logo: family(logo),
+        footer: family(word),
+        heading: family(document.querySelector("h1")!),
+        left: Math.min(...letters.map((r) => r.left)),
+        right: Math.max(...letters.map((r) => r.right)),
+        colLeft: box.left + parseFloat(style.paddingLeft),
+        colRight: box.right - parseFloat(style.paddingRight),
+      };
+    });
+    expect(m.logo, `${width}`).toContain("Cormorant Garamond");
+    expect(m.footer, `${width}`).toContain("Cormorant Garamond");
+    expect(m.heading, `${width}`).toContain("Plus Jakarta Sans");
+    expect(m.left, `${width}`).toBeGreaterThanOrEqual(m.colLeft - 0.5);
+    expect(m.right, `${width}`).toBeLessThanOrEqual(m.colRight + 0.5);
+  }
+});
+
 test.describe("production only", () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(mode(testInfo) !== "start", "checks the production server");

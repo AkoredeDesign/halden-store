@@ -24,10 +24,13 @@
   padding: var(--hero-inset) var(--hero-inset) 0;
   /* Nothing may scroll sideways. */
   overflow-x: clip;
-  /* Wordmark size and cap height, shared by the wordmark and the shoe overlap
-   * (cqi: resolved against the panel where they are used). */
+  /* Wordmark size, and how far the shoe reaches up into it: --hero-shoe-overlap
+   * of the cap height above the baseline, plus the strip of the box below the
+   * baseline (cqi: resolved against the panel where they are used). */
   --hero-word-size: var(--font-size-hero-wordmark);
-  --hero-word-cap: calc(var(--hero-word-size) * var(--hero-wordmark-cap));
+  --hero-word-overlap: calc(
+    var(--hero-word-size) * (var(--hero-wordmark-cap) * var(--hero-shoe-overlap) + var(--hero-wordmark-below))
+  );
 }
 
 .panel {
@@ -97,7 +100,7 @@
   /* Up over the wordmark's lower --hero-shoe-overlap (the heel tab, raised by
    * the tilt, sets the top), less the row gap. */
   margin-block-start: calc(
-    var(--hero-word-cap) * var(--hero-shoe-overlap) * -1 + var(--hero-shoe-tilt-rise) * var(--hero-shoe-width-phone) -
+    var(--hero-word-overlap) * -1 + var(--hero-shoe-tilt-rise) * var(--hero-shoe-width-phone) -
       var(--space-6)
   );
   /* The image box is larger than the shoe (transparent canvas): never let it
@@ -296,7 +299,7 @@
   .stage {
     inline-size: min(var(--hero-shoe-width-tablet), var(--hero-shoe-max-height) * var(--hero-shoe-aspect-number));
     margin-block-start: calc(
-      var(--hero-word-cap) * var(--hero-shoe-overlap) * -1 + var(--hero-shoe-tilt-rise) *
+      var(--hero-word-overlap) * -1 + var(--hero-shoe-tilt-rise) *
         var(--hero-shoe-width-tablet) - var(--space-6)
     );
   }
@@ -336,7 +339,7 @@
   /* The stage fills its column, so 100% here is the stage width. */
   .stage {
     inline-size: 100%;
-    margin-block-start: calc(var(--hero-word-cap) * var(--hero-shoe-overlap) * -1 + var(--hero-shoe-tilt-rise) * 100%);
+    margin-block-start: calc(var(--hero-word-overlap) * -1 + var(--hero-shoe-tilt-rise) * 100%);
   }
 
   .title {

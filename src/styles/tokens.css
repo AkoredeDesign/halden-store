@@ -154,14 +154,17 @@
      Chrome with the web font, Phase 7b step 6), so the size follows from the
      width: pure CSS, no script, no layout shift. */
   --hero-wordmark-share: 0.92;
-  --hero-wordmark-em: 3.787;
+  --hero-wordmark-em: 3.852; /* 3.972 at 0 tracking, less 6 x 0.02 */
   --font-size-hero-wordmark: calc(100cqi * var(--hero-wordmark-share) / var(--hero-wordmark-em));
   /* Giant decorative wordmark in the footer (Phase 7b step 6): exactly the
-     footer's content width (100cqi of the footer, less the two gutters), at
-     most 20rem. HALDEN at --letter-spacing-wordmark is --footer-wordmark-em
-     em wide (measured, one span per letter). */
+     width of the footer's content column (the footer is the container; its
+     content is at most --container-width, less the two gutters), so it never
+     runs past the column. HALDEN at --letter-spacing-wordmark is
+     --footer-wordmark-em em wide (3.972 + 6 x 0.02, measured). */
   --footer-wordmark-em: 4.092;
-  --font-size-wordmark: min(20rem, (100cqi - 2 * var(--container-gutter)) / var(--footer-wordmark-em));
+  --font-size-wordmark: calc(
+    (min(100cqi, var(--container-width)) - 2 * var(--container-gutter)) / var(--footer-wordmark-em)
+  );
   /* Header and phone-menu logo: capitals, the footer's style at 24 px. */
   --font-size-logo: var(--font-size-xl);
 
@@ -209,11 +212,16 @@
   /* Tilted by --hero-shoe-angle, the heel tab rises about this share of the
      shoe width above the stage top; the overlap allows for it. */
   --hero-shoe-tilt-rise: 0.05;
-  /* Hero wordmark box, in em of its size (Cormorant Garamond 500, measured):
-     cap height; line height that puts the box bottom just under the
-     baseline (the letters' clip line), with the cap tops inside it. */
-  --hero-wordmark-cap: 0.75;
-  --hero-wordmark-line: 0.86;
+  /* Hero wordmark box, in em of its size (Cormorant Garamond 500, measured
+     in Chrome: ascent 0.924, descent 0.287, H 0.625, A apex 0.641): cap
+     height; line height that puts the box bottom just under the baseline
+     (the letters' clip line, below the serifs' 0.016 overshoot), with the
+     apex of the A inside it; how far that clip line is below the baseline
+     (0.72 / 2 - (0.924 - 0.287) / 2 = 0.042), so the shoe overlap is measured from
+     the baseline. */
+  --hero-wordmark-cap: 0.625;
+  --hero-wordmark-line: 0.72;
+  --hero-wordmark-below: 0.042;
   --hero-cue-bob-count: 4; /* bobs at most 4 x 1200 ms, under 5 s (WCAG 2.2.2) */
   --buy-bar-height: 72px; /* sticky buy bar on product pages, below 1024 px (Phase 3) */
   --cart-drawer-width: 420px; /* cart drawer, full width below this (Phase 4) */

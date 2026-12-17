@@ -213,7 +213,7 @@ test.describe("home page", () => {
     expect(boxes.shoe.top).toBeGreaterThan(boxes.wordmark.top);
   });
 
-  test("hero wordmark spans 85% to 95% of the panel's content width, centred, at 320, 390, 768, 1440 and 1920", async ({ page }) => {
+  test("hero wordmark spans 92% (91.5% to 92.5%) of the panel's content width, centred, at 320, 390, 768, 1440 and 1920", async ({ page }) => {
     for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1440, 900], [1920, 1080]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "networkidle" });
@@ -230,8 +230,8 @@ test.describe("home page", () => {
         const content = box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
         return { share: (right - left) / content, offset: (left + right) / 2 - (contentLeft + content / 2) };
       });
-      expect(m.share, `${width}`).toBeGreaterThanOrEqual(0.85);
-      expect(m.share, `${width}`).toBeLessThanOrEqual(0.95);
+      expect(m.share, `${width}`).toBeGreaterThanOrEqual(0.915);
+      expect(m.share, `${width}`).toBeLessThanOrEqual(0.925);
       expect(Math.abs(m.offset), `${width}`).toBeLessThan(width * 0.02);
     }
   });
