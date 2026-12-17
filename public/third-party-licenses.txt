@@ -17,3 +17,11 @@ Licensed under the SIL Open Font License, Version 1.1
 https://openfontlicense.org
 
 Next.js, React and React DOM are MIT licensed.
+
+Simple Icons 16.41.0 (Instagram, TikTok, X and YouTube marks in the footer;
+path data copied into src/components/footer/SocialLinks.tsx)
+https://simpleicons.org
+Licensed under CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+The marks themselves remain trademarks of their owners; they link only to
+Ecom Elevate's own accounts.
