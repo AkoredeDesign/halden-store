@@ -29,8 +29,6 @@ export const motionTokens = {
   "--motion-duration-hero-max": "1200ms",
   "--motion-duration-wipe": "450ms",
   "--motion-duration-reduced": "150ms",
-  "--motion-duration-ambient-drift": "8000ms",
-  "--motion-duration-marquee": "48000ms",
   "--motion-stagger-min": "60ms",
   "--motion-stagger": "70ms",
   "--motion-stagger-max": "80ms",
@@ -262,5 +260,14 @@ export const motionScene = {
     imageDriftDesktopPx: 40,
     /** Phones: capped by rule 8. */
     imageDriftPhonePx: motionLimits.phoneParallaxMaxPx,
+  },
+  /**
+   * Phase 7b step 5: the materials marquee no longer loops; its line slides
+   * sideways with the page scroll only (structural), this many px per px
+   * scrolled while it crosses the screen. Each group is wider than the screen
+   * plus the whole slide, so no gap ever shows.
+   */
+  marquee: {
+    scrollRatio: 0.4,
   },
 } as const;

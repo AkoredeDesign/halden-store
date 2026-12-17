@@ -28,7 +28,6 @@ import type { MaterialsPanel } from "@/data/materials-story";
 import { easeInOut, gsap, ScrollTrigger } from "@/lib/gsap";
 import type { ResolvedImage } from "@/lib/images";
 import { motionMedia, motionScene } from "@/lib/motion";
-import { isMotionPaused, onMotionPauseChange } from "@/lib/motion-pause";
 import { useGsapContext } from "@/lib/use-gsap-context";
 import styles from "./MaterialsStory.module.css";
 
@@ -69,7 +68,7 @@ function pinScene(section: HTMLElement): () => void {
     const position = step + easeInOut(raw - step);
     setTrackX(-position * viewport.clientWidth);
     setFill(progress);
-    const drift = isMotionPaused() ? 0 : phone.matches ? story.imageDriftPhonePx : story.imageDriftDesktopPx;
+    const drift = phone.matches ? story.imageDriftPhonePx : story.imageDriftDesktopPx;
     setDrift.forEach((set, index) => set(clamp(index - position, -1, 1) * drift));
     const nearest = Math.round(position);
     if (nearest !== current) {
@@ -98,14 +97,12 @@ function pinScene(section: HTMLElement): () => void {
     if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
   };
   section.addEventListener("focusin", onFocusIn);
-  const offPause = onMotionPauseChange(() => render(trigger.progress));
 
   section.setAttribute("data-story", "pinned");
   render(trigger.progress);
 
   return () => {
     section.removeEventListener("focusin", onFocusIn);
-    offPause();
     trigger.kill();
     gsap.set([track, fill, ...drifts], { clearProps: "transform" });
     for (const element of [...panels, ...ticks]) {

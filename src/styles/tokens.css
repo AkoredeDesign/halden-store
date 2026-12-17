@@ -59,7 +59,7 @@
   --color-glass-edge: rgb(244 239 231 / 0.9);
   --blur-glass: 14px;
 
-  /* Soft shadow under the floating hero shoe (ambient drift). */
+  /* Soft shadow under the floating hero shoe (still; no drift since Phase 7b step 5). */
   --color-shoe-shadow: rgb(42 32 26 / 0.24);
 
   /* Secondary text on dark sections (stone on espresso). */
@@ -240,8 +240,6 @@
   --motion-duration-hero-max: 1200ms;
   --motion-duration-wipe: 450ms;
   --motion-duration-reduced: 150ms;
-  --motion-duration-ambient-drift: 8000ms;
-  --motion-duration-marquee: 48000ms;
   --motion-stagger-min: 60ms;
   --motion-stagger: 70ms;
   --motion-stagger-max: 80ms;

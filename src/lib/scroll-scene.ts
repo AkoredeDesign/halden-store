@@ -1,6 +1,7 @@
 "use client";
 /**
- * Two light scroll-linked scenes for the content pages (Phase 6a), without
+ * Light scroll-linked scenes (content pages, Phase 6a; the home marquee,
+ * Phase 7b step 5), without
  * GSAP: one passive scroll listener per scene, work batched into one
  * requestAnimationFrame, and only while the element is near the screen
  * (IntersectionObserver). Transform only. Full spec: MOTION.md.
@@ -10,8 +11,10 @@
  *   box is taller than the frame by the drift, so no edge ever shows.
  * - useScrollDraw: a line is drawn (scaleY) as the reader scrolls through a
  *   timeline. It only ever grows, so it is drawn once (rule 1).
+ * - useScrollSlide: a row slides sideways with the page scroll (the materials
+ *   marquee). It moves only while the visitor scrolls, never by itself.
  *
- * Reduced motion: neither runs (no parallax; the line is drawn in full by CSS).
+ * Reduced motion: none of them runs (no parallax; the line is drawn in full by CSS).
  * No JavaScript: nothing runs; CSS shows the resting state (line drawn).
  */
 import { useEffect, useRef, type RefObject } from "react";
@@ -63,6 +66,27 @@ export function useParallax<T extends HTMLElement>(): RefObject<T | null> {
       const progress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / travel));
       box.style.transform = `translate3d(0, ${(progress * drift()).toFixed(2)}px, 0)`;
     });
+  }, []);
+  return ref;
+}
+
+/**
+ * Scroll slide: the ref'd row moves left by motionScene.marquee.scrollRatio px
+ * per px the page scrolls, counted from the moment its parent enters at the
+ * bottom of the screen. Transform only; the parent clips it.
+ */
+export function useScrollSlide<T extends HTMLElement>(): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const row = ref.current;
+    const frame = row?.parentElement;
+    if (!row || !frame || prefersReducedMotion()) return;
+    const update = () => {
+      const travelled = Math.max(0, window.innerHeight - frame.getBoundingClientRect().top);
+      row.style.transform = `translate3d(${(-travelled * motionScene.marquee.scrollRatio).toFixed(2)}px, 0, 0)`;
+    };
+    update();
+    return onScrollFrames(frame, update);
   }, []);
   return ref;
 }

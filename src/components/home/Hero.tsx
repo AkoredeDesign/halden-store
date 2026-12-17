@@ -15,17 +15,17 @@
  * settles from a slightly larger scale and a bigger tilt (transform only, it is
  * never faded, so LCP is not delayed); the headline rises word by word; the
  * buttons and the collection links fade up; the scroll cue bobs until the
- * first scroll.
+ * first scroll (at most 4 bobs, under 5 s).
  * Scroll: the shoe rises and tilts while the wordmark lags (two speeds; both
  * capped at 24 px on phones).
  * Desktop with a fine pointer: the shoe tilts a little toward the pointer.
- * Ambient (CSS, paused by the shared pause): the shoe floats and its shadow
- * drifts, both on the 8 s ambient token.
+ * Nothing loops: the idle float and shadow drift were removed in Phase 7b
+ * step 5. Once the load has played, the shoe moves only with scroll or pointer.
  * Reduced motion: none of it; everything is visible at once (the pre-hide CSS
  * only applies under prefers-reduced-motion: no-preference).
  *
  * Every element that moves is its own wrapper (data-motion-layer), so load,
- * scroll, pointer and ambient transforms never fight over one element.
+ * scroll and pointer transforms never fight over one element.
  *
  * Layout shift (fonts use display: swap): the wordmark's size comes from the
  * viewport width alone (CSS), and its letters stay hidden until their rise
@@ -269,26 +269,24 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
         </div>
 
         <div className={styles.stage}>
-          <div className={styles.shadow} data-hero-shadow="" data-motion-ambient="" aria-hidden="true" />
+          <div className={styles.shadow} data-hero-shadow="" aria-hidden="true" />
           <div className={styles.layer} data-hero-tilt="" data-motion-layer="">
             <div className={styles.layer} data-hero-drift="" data-motion-layer="">
               <div className={styles.layer} data-hero-shoe="" data-hero-load="" data-motion-layer="">
-                <div className={`${styles.layer} ${styles.float}`} data-motion-ambient="">
-                  <Image
-                    className={styles.shoe}
-                    src={image.src}
-                    alt={imageAlt}
-                    width={image.width}
-                    height={image.height}
-                    // The image is the 2000 x 2500 canvas, 1.25 x the stage width
-                    // (the shoe fills 80% of it): stage 45% of the content on
-                    // desktop (at most 1240 px), 70% on tablets, 108% on phones.
-                    sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, (min-width: 768px) 85vw, 135vw"
-                    preload
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                </div>
+                <Image
+                  className={styles.shoe}
+                  src={image.src}
+                  alt={imageAlt}
+                  width={image.width}
+                  height={image.height}
+                  // The image is the 2000 x 2500 canvas, 1.25 x the stage width
+                  // (the shoe fills 80% of it): stage 45% of the content on
+                  // desktop (at most 1240 px), 70% on tablets, 108% on phones.
+                  sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, (min-width: 768px) 85vw, 135vw"
+                  preload
+                  loading="eager"
+                  fetchPriority="high"
+                />
               </div>
             </div>
           </div>
@@ -348,7 +346,7 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
         </div>
 
         <div className={styles.cue} aria-hidden="true">
-          <span className={styles.cueLine} data-motion-ambient="" />
+          <span className={styles.cueLine} />
           Scroll
         </div>
       </div>

@@ -370,7 +370,7 @@
   }
 }
 
-/* ---- Motion: pre-hide and ambient (no-preference only) ------------- */
+/* ---- Motion: pre-hide and the scroll cue (no-preference only) ------ */
 @media (prefers-reduced-motion: no-preference) {
   /* Before the load sequence has run. Values come from motionScene through
    * the custom properties set on .hero, and match the GSAP "from" values. */
@@ -403,16 +403,8 @@
     transform: rotate(var(--hero-shoe-from-rotate)) scale(var(--hero-shoe-from-scale));
   }
 
-  /* Ambient: the shoe floats and its shadow drifts, on one slow token;
-   * paused by the shared pause. */
-  .float {
-    animation: hero-float var(--motion-duration-ambient-drift) var(--motion-ease-in-out) infinite alternate;
-  }
-
-  .shadow {
-    animation: hero-shadow-drift var(--motion-duration-ambient-drift) var(--motion-ease-in-out) infinite alternate;
-  }
-
+  /* The scroll cue bobs at most --hero-cue-bob-count times (under 5 s) and
+   * stops on the first scroll. Nothing else here loops (Phase 7b step 5). */
   .cueLine {
     transform-origin: 50% 0;
     animation: hero-cue-bob var(--motion-duration-hero-max) var(--motion-ease-in-out) var(--hero-cue-bob-count);
@@ -420,29 +412,6 @@
 
   .hero[data-scrolled] .cueLine {
     animation: none;
-  }
-}
-
-@keyframes hero-float {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(0, calc(var(--motion-distance-lift) * -1), 0);
-  }
-}
-
-/* The shadow tightens and darkens a little as the shoe comes down. */
-@keyframes hero-shadow-drift {
-  from {
-    transform: scale(1.04, 1);
-    opacity: 1;
-  }
-
-  to {
-    transform: scale(0.92, 1);
-    opacity: 0.8;
   }
 }
 

@@ -143,11 +143,6 @@ h1[tabindex="-1"]:focus {
   }
 }
 
-/* Ambient motion stops while the shared pause is on (src/lib/motion-pause.ts). */
-:root[data-motion-paused] [data-motion-ambient] {
-  animation-play-state: paused;
-}
-
 /* Screen-reader-only text. */
 .visually-hidden {
   position: absolute;

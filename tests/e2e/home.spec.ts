@@ -13,6 +13,7 @@ import {
   watchConsole,
   widths,
 } from "./helpers";
+import { motionScene } from "../../src/lib/motion";
 
 /** Must match --hero-peek in src/styles/tokens.css (8svh). */
 const PEEK_SHARE = 0.08;
@@ -335,24 +336,76 @@ test.describe("home page", () => {
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
   });
 
-  test("marquee pause stops the marquee, the hero shoe float and its shadow drift", async ({ page }) => {
+  test("nothing loops: no endless CSS animation, no pause control, no idle animation frames", { tag: "@smoke" }, async ({ page }) => {
+    // Count every requestAnimationFrame callback the page runs, except GSAP
+    // ScrollTrigger's built-in keep-alive (`_rafBugFix`: an empty callback that
+    // only asks for the next frame while ScrollTrigger is enabled; it moves
+    // nothing and cannot be turned off without disabling every scroll scene).
+    await page.addInitScript(() => {
+      const w = window as unknown as { __rafCalls: number };
+      w.__rafCalls = 0;
+      const keepAlive = /^function\s*[\w$]*\(\)\s*\{\s*return\s+[\w$]+\s*&&\s*requestAnimationFrame\([\w$]+\);?\s*\}$/;
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) => {
+        const counted = !keepAlive.test(callback.toString());
+        return raf((time) => {
+          if (counted) w.__rafCalls += 1;
+          callback(time);
+        });
+      };
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
-    const pause = page.getByRole("button", { name: "Pause motion" });
-    await pause.scrollIntoViewIfNeeded();
-    await pause.click();
-    await expect(page.locator("html")).toHaveAttribute("data-motion-paused", "");
-    const states = await page
-      .locator("[data-motion-ambient]")
-      .evaluateAll((els) =>
-        els
-          // The scroll cue has already stopped (animation: none) after the scroll.
-          .filter((el) => getComputedStyle(el).animationName !== "none")
-          .map((el) => getComputedStyle(el).animationPlayState),
-      );
-    expect(states.length).toBeGreaterThanOrEqual(3);
-    expect(new Set(states)).toEqual(new Set(["paused"]));
-    await page.getByRole("button", { name: "Play motion" }).click();
-    await expect(page.locator("html")).not.toHaveAttribute("data-motion-paused", "");
+    await waitForHero(page);
+    await scrollThrough(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await waitForAnimations(page);
+    const endless = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations === Infinity)
+        .map((animation) => (animation as CSSAnimation).animationName ?? String(animation)),
+    );
+    expect(endless).toEqual([]);
+    await expect(page.getByRole("button", { name: /pause motion|play motion/i })).toHaveCount(0);
+    expect(await page.locator("[data-motion-paused], [data-motion-ambient]").count()).toBe(0);
+    // Once everything has settled, frames stop: count them over 500 ms windows
+    // until one is quiet (GSAP's ticker sleeps about 2 s after its last tween).
+    // ScrollTrigger's own scroll check runs every 250 ms (2 frames a window);
+    // an endless loop would be about 30.
+    const framesIn500ms = () =>
+      page.evaluate(async () => {
+        const w = window as unknown as { __rafCalls: number };
+        const start = w.__rafCalls;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return w.__rafCalls - start;
+      });
+    await expect.poll(framesIn500ms, { timeout: 8000 }).toBeLessThanOrEqual(3);
+  });
+
+  test("marquee slides only with the page scroll, never by itself", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await waitForHero(page);
+    const track = page.locator("[data-marquee-track]");
+    const x = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    await track.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2));
+    await expect.poll(x).toBeLessThan(0);
+    const resting = await x();
+    // Checks that nothing happens: a fixed wait.
+    await page.waitForTimeout(1500);
+    expect(await x()).toBe(resting);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(x).toBeLessThan(resting);
+    // One group is wider than the screen plus the longest slide, so no gap shows.
+    for (const width of [320, 1920]) {
+      await page.setViewportSize({ width, height: 1080 });
+      const fit = await track.evaluate((el) => {
+        const frame = el.parentElement!.getBoundingClientRect();
+        return { group: el.firstElementChild!.getBoundingClientRect().width, frame: frame.width, height: frame.height, viewport: innerHeight };
+      });
+      expect(fit.group, `${width}`).toBeGreaterThan(fit.frame + (fit.viewport + fit.height) * motionScene.marquee.scrollRatio);
+    }
   });
 
   test("favourite heart toggles and persists after reload", async ({ page }) => {
@@ -544,8 +597,8 @@ test.describe("home page, reduced motion", () => {
     await page.mouse.wheel(0, 1200);
     await page.waitForTimeout(300);
     expect((await page.locator("header").first().boundingBox())!.y).toBe(0);
-    // The marquee is static and its pause button is hidden.
-    await expect(page.getByRole("button", { name: "Pause motion" })).toBeHidden();
+    // The marquee is still.
+    await expect(page.locator("[data-marquee-track]")).toHaveCSS("transform", "none");
   });
 });
 

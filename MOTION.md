@@ -9,7 +9,7 @@ Every animation belongs to exactly one layer.
 1. **Signature**: a few big, memorable moments per page (hero, materials story).
 2. **Structural**: shows how the page is built (sections and grids entering, headings revealing).
 3. **Feedback**: answers what the visitor just did (hover, tap, add to bag).
-4. **Ambient**: keeps the page quietly alive (marquee, soft shadow drift).
+4. **Ambient**: small self-running cues that end on their own within 5 seconds (the hero scroll cue). Since Phase 7b step 5 nothing loops or runs by itself for longer: the marquee is scroll-linked (structural) and the hero float and shadow drift are gone. The brief still names the marquee and shadow drift here; the owner's step 5 prompt replaced that.
 
 ## Tokens
 
@@ -24,14 +24,12 @@ One shared timing file: `src/lib/motion.ts`, mirrored by name and value in `src/
 | `--motion-stagger-min` / `--motion-stagger` / `-max` | 60 / 70 / 80 ms | Between siblings (70 ms on the mobile product grid) |
 | `--motion-duration-wipe` | 450 ms | Page change wipe |
 | `--motion-duration-reduced` | 150 ms | Reveal fade under reduced motion |
-| `--motion-duration-ambient-drift` | 8000 ms | Hero shoe float and shadow drift |
-| `--motion-duration-marquee` | 48000 ms | One loop of the materials marquee (Phase 1) |
 | `--motion-distance-lift` | 6 px | Card and tile lift on hover or tap (Phase 1) |
 | `--motion-distance-rise` | 24 px | Rise distance for "up" reveals and chips (Phase 1) |
 | `--motion-distance-slide` | 48 px | Product gallery slide-in on load (Phase 3) |
 | `--motion-ease-out` | cubic-bezier(0.22, 1, 0.36, 1) | Reveals, drawers |
 | `--motion-ease-in-out` | cubic-bezier(0.65, 0, 0.35, 1) | Page wipes, pinned sections |
-| `--motion-ease-linear` | linear | Reduced-motion fade, marquee |
+| `--motion-ease-linear` | linear | Reduced-motion fade, word hold |
 
 In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one place ms become s), `px("--motion-distance-lift")`, `easing("--motion-ease-out")`, `bezierEase(...)` (the token curve as a GSAP ease, no CustomEase plugin) or `bezierPoints(...)` from `motion.ts`. Limits (600 ms max hidden, 24 px phone parallax, 600 px pin height, 4000 ms no-flash failsafe) are in `motionLimits`; media queries in `motionMedia`; Phase 1 scene values (scales, angles, percentages) in `motionScene`.
 
@@ -46,7 +44,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 | Product grid | Mobile 2 columns: left column from the left, right column from the right, 70 ms stagger; desktop: rise with stagger. Once per card | Structural |
 | New arrivals row | Swipe row with scroll-snap; the centred card scales 0.92 to 1; thin progress bar fills | Structural |
 | Materials story | One pinned section: suede, stitching and sole panels slide sideways as you scroll down; the only pinned section on the site | Signature |
-| Marquee | Slow ticker of materials (Suede, Cork, Gum sole, Leather lining) | Ambient |
+| Marquee | Row of materials (Suede, Cork, Gum sole, Leather lining, Brass buckle) that slides sideways with the page scroll only (Phase 7b step 5; was a looping ticker) | Structural |
 | Card hover or tap | Lift 6 px, image tilts toward the pointer (desktop only), colour dot swaps the image with a 320 ms crossfade | Feedback |
 | Page change | Sand panel wipes across in 450 ms, new page reveals its first section | Structural |
 | Product gallery | Swipe with snap; cursor-follow zoom on desktop, tap to zoom on phones; thumbnails slide the active frame | Feedback |
@@ -56,7 +54,6 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 | Cart drawer | Backdrop fades; items stagger in; free-shipping bar fills with ease-out | Feedback |
 | Reviews | Star bars fill and numbers count up on entry; review cards rise (built in Phase 5, see below) | Structural |
 | Footer | Giant HALDEN wordmark reveals letter by letter | Signature |
-| Hero shoe and shadow | Slow 8 second float of the shoe, the shadow tightening with it | Ambient |
 
 ## Rules
 
@@ -69,6 +66,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 7. No JavaScript: all content is visible; reveal classes are added by script.
 8. Phones: no pointer tilt, parallax capped at 24 px, native scrolling (no smooth-scroll library), pinned section only on viewports taller than 600 px.
 9. It must hold 60 fps on a mid-range Android phone. If a scene drops frames, it is simplified, not shipped.
+10. Nothing loops forever or runs by itself for more than 5 seconds (Phase 7b step 5). Keep: one-time entrances, scroll-driven motion and parallax, pointer tilt on desktop, hover effects. Nothing auto-advances or auto-cycles; it follows scroll or a click instead. So there is no pause control. Checked by the home test "nothing loops": no CSS animation with infinite iterations, and animation frames stop once the page settles. One known exception that moves nothing: GSAP ScrollTrigger's own keep-alive (`_rafBugFix` in gsap 3.15.1, an empty requestAnimationFrame loop while ScrollTrigger is enabled, a repaint fix for Firefox) plus its 250 ms scroll check. They run on every page that loads GSAP and cannot be turned off without disabling every scroll scene; browsers pause them in background tabs.
 
 These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/lib/reveal.ts`.
 
@@ -87,7 +85,7 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 - `src/lib/use-gsap-context.ts`: `useGsapContext(setup, deps, ref?)` runs setup inside a `gsap.context` scoped to the element and reverts everything on unmount.
 - `src/lib/motion-reveal.tsx`: `Reveal` component and `useReveal` hook (`from`: left, right, up, none; `items` and `stagger`; `start`). ScrollTrigger `once: true`. Per-item direction with `data-motion-from`. When done, targets get `data-motion-done` and GSAP's inline styles are cleared.
 - No-flash: `src/lib/no-flash.ts` is an inline head script that adds `html.js`. CSS hides `[data-motion-reveal]` and the hero pre-states only under `.js` AND `prefers-reduced-motion: no-preference`. If the motion script has not started within 4 s, the class is removed (only on pages that have motion targets).
-- `src/lib/motion-pause.ts`: one shared pause state, set by the marquee button, applied as `html[data-motion-paused]`; every `[data-motion-ambient]` animation pauses.
+- No pause control (removed in Phase 7b step 5 with `src/lib/motion-pause.ts`): nothing loops or runs by itself for more than 5 seconds, so WCAG 2.2.2 needs none. See rule 10.
 
 ### Scenes, by layer
 
@@ -96,15 +94,14 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 | Hero load (Phase 7b step 4): HALDEN letters rise one by one (110% from below the clip line, `--motion-stagger` 70 ms, hero-min 900 ms), the shoe settles from scale 1.06 and 8 deg more tilt (hero-min), headline word by word, buttons and collection links fade up | Signature | GSAP timeline, hero tokens (`motionScene.hero.shoeSettleScaleFrom`, `shoeSettleRotateDeg`). The shoe is scaled and rotated, never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. The letters start only once the web font is ready (600 ms failsafe, `maxHiddenMs`) and stay `visibility: hidden` until then (`data-letters-ready`). The wordmark box width is computed from its size, not its letters, so the font swap moves nothing (layout shift 0). The panel veil and backdrop scale were removed with the panel in step 4 and stay removed now the panel is back (step 5: the panel does not move). |
 | Hero scroll: shoe rises 64 px and tilts 4 deg (24 px on phones), wordmark moves down 96 px (24 px on phones) | Signature | ScrollTrigger scrub in `gsap.matchMedia`; phones capped by rule 8. |
 | Hero pointer tilt | Feedback | Desktop fine pointer only, `gsap.quickTo`. |
-| Scroll cue bob | Ambient | CSS, at most 4 bobs (under 5 s), stops on first scroll, pausable. |
-| Hero shoe float (6 px) and shadow drift (8 s, paired) | Ambient | CSS keyframes on their own wrappers (`data-motion-ambient`), paused by the shared pause; none under reduced motion. Added in Phase 7b step 4 (the shadow used to drift sideways alone). |
+| Scroll cue bob | Ambient | CSS, at most 4 bobs (4.8 s, under 5 s), stops on first scroll. |
 | Header: transparent over hero, solid after, hides on scroll down | Structural | Passive scroll listener and CSS transitions (no GSAP). |
 | Phone menu panel slides in | Feedback | CSS transform. |
 | Collections tiles slide in from their own side (12 percent of viewport width) | Structural | `revealOnce` per tile; section clips overflow-x. |
 | Tile image drift (8 percent of the frame) | Structural | ScrollTrigger scrub. |
 | New arrivals: centred card 0.92 to 1, progress bar | Structural | Scroll listener with rAF (no GSAP); scaling below 1024 px only. |
 | Card lift 6 px, colour crossfade 320 ms, pointer tilt | Feedback | CSS only (reusable in Phase 2). |
-| Materials marquee | Ambient | CSS keyframes, 48 s loop, visible pause button. |
+| Materials marquee | Structural | Phase 7b step 5: slides left 0.4 px per px scrolled while it crosses the screen (`useScrollSlide` in `src/lib/scroll-scene.ts`, `motionScene.marquee.scrollRatio`; rAF only on scroll, only while on screen; no GSAP). Never moves by itself. Each group is wider than the screen plus the longest slide. Still under reduced motion and without JavaScript. Until step 5: a 48 s CSS loop with a pause button. |
 | Promise strip (Phase 7b): hairlines draw from the start edge, text fades up | Structural | Once on entry: rules scaleX 0 to 1 and `revealOnce` (up) on each item's text, both with the stagger token. Reduced motion and no JavaScript: drawn and visible at once. |
 | Promise strip links underline | Feedback | Hover and focus: a hairline scaleX 0 to 1, fast token (as the header nav). |
 | Section headings | Structural | GSAP `Reveal` (up, stagger). |
@@ -237,7 +234,7 @@ No GSAP: CSS keyframes keyed on a play state, one Web Animations call per list c
 | "Write a sample review" opens and closes | Feedback | The accordion pattern from Phase 3: the panel's grid row 0fr to 1fr, base token, the chevron turns (the named height exception, user-started only). |
 | Confirmation after submit | Feedback | Fades in with an 8 px rise, base token. |
 
-No looping motion: nothing in the reviews needs the pause state.
+No looping motion in the reviews.
 
 ### Reduced motion and no JavaScript
 
@@ -296,7 +293,7 @@ GSAP only for the materials story (home page, which already loads it). Search an
 - **Native scrolling only.** No snapping, no scroll hijack, no smooth-scroll library.
 - **Mobile address bar.** Heights use `svh`, `ScrollTrigger.config({ ignoreMobileResize: true })`, and the trigger uses `invalidateOnRefresh`, so a refresh or resize rebuilds positions and panel widths.
 - **Keyboard and screen readers.** The DOM order is the reading order: heading, then panel 01, 02, 03, each with a label, heading, text, link and image. All text is always in the DOM. Tab into a panel's link scrolls the page (instantly) to where that panel rests.
-- **Pause motion.** With the shared pause on (marquee button), the image drift stops and the images rest centred. The slide itself follows the visitor's own scrolling, so it is not automatic motion and keeps working.
+- **No pause control needed.** The slide and the image drift both follow the visitor's own scrolling; nothing in the story moves or advances by itself (checked in Phase 7b step 5, when the shared pause was removed).
 - **Cleanup.** On unmount (route change) the trigger is killed, inline transforms are cleared and the panels' state attributes removed; `gsap.matchMedia` reverts the scene when the query stops matching (resize under 601 px, reduced motion turned on).
 
 ### Scenes, by layer
