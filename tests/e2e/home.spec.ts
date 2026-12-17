@@ -344,10 +344,31 @@ test.describe("home page", () => {
     const notice = "Concept store by Ecom Elevate. No real orders.";
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
-    await expect(page.locator("footer").getByText(notice, { exact: true })).toBeVisible();
+    // Footer: one small line in the bottom bar; the old second line is gone.
+    await expect(page.locator("footer [data-footer-notice]")).toHaveText(notice);
+    await expect(page.locator("footer [data-footer-notice]")).toBeVisible();
+    await expect(page.locator("footer").getByText(notice, { exact: true })).toHaveCount(1);
+    await expect(page.locator("footer").getByText("Halden is an invented brand")).toHaveCount(0);
     await waitForHero(page);
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Menu" }).getByText(notice, { exact: true })).toBeVisible();
+  });
+
+  test("footer order: social sits under the newsletter, link columns after (phone) or beside (desktop)", async ({ page }) => {
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+    const news = "footer h2:has-text('Notes from Halden')";
+    const social = "footer #footer-social-title";
+    const nav = "footer nav[aria-label='Footer']";
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    let [n, s, l] = [await box(news), await box(social), await box(nav)];
+    expect(n.y).toBeLessThan(s.y);
+    expect(s.y).toBeLessThan(l.y);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    [n, s, l] = [await box(news), await box(social), await box(nav)];
+    expect(s.y).toBeGreaterThan(n.y);
+    expect(Math.abs(s.x - n.x)).toBeLessThan(2);
+    expect(l.x).toBeGreaterThan(s.x + s.width);
   });
 });
 

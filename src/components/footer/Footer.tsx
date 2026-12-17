@@ -1,7 +1,8 @@
 /**
- * Site footer: link columns (Shop, Help, Company), newsletter (nothing sent or
- * stored), Ecom Elevate's social links, the visible concept-store notice, and
- * the giant HALDEN wordmark.
+ * Site footer: newsletter (nothing sent or stored) with Ecom Elevate's social
+ * links under it in the left column, link columns (Shop, Help, Company) on the
+ * right, one small concept-store line in the bottom bar, and the giant HALDEN
+ * wordmark. Phones stack them in that order: newsletter, social, link columns.
  * A dark espresso panel. No GSAP is loaded from here.
  */
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
@@ -16,7 +17,10 @@ export function Footer() {
   return (
     <footer className={styles.footer} data-surface="dark">
       <div className={`container ${styles.top}`}>
-        <NewsletterForm />
+        <div className={styles.lead}>
+          <NewsletterForm />
+          <SocialLinks />
+        </div>
         <nav className={styles.columns} aria-label="Footer">
           {footerNav.map((column) => (
             <div key={column.title} className={styles.column}>
@@ -35,9 +39,9 @@ export function Footer() {
         </nav>
       </div>
       <div className={`container ${styles.bottom}`}>
-        <SocialLinks />
-        <p className={styles.notice}>{CONCEPT_NOTICE}</p>
-        <p className={styles.small}>Halden is an invented brand. All names, products and reviews are samples.</p>
+        <p className={styles.notice} data-footer-notice>
+          {CONCEPT_NOTICE}
+        </p>
       </div>
       <FooterWordmark />
     </footer>

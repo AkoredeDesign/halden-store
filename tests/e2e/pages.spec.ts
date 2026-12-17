@@ -54,7 +54,8 @@ for (const target of contentPages) {
       expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
       expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
       await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(target.heading);
-      await expect(page.locator("footer").getByText(CONCEPT_NOTICE, { exact: true })).toBeVisible();
+      await expect(page.locator("footer [data-footer-notice]")).toHaveText(CONCEPT_NOTICE);
+      await expect(page.locator("footer [data-footer-notice]")).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
       // Headings in order: one h1, then no level skipped.
       const levels = await headingLevels(page);

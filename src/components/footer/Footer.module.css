@@ -13,6 +13,13 @@
   gap: var(--space-12);
 }
 
+/* ---- Left column: newsletter, then social -------------------------- */
+.lead {
+  display: grid;
+  align-content: start;
+  gap: var(--space-12);
+}
+
 /* ---- Newsletter ---------------------------------------------------- */
 .newsletter {
   display: grid;
@@ -134,7 +141,6 @@
 .social {
   display: grid;
   gap: var(--space-1);
-  margin-block-end: var(--space-6);
 }
 
 .socialTitle {
@@ -192,17 +198,17 @@
   }
 }
 
-/* ---- Notice and wordmark ------------------------------------------- */
+/* ---- Bottom bar and wordmark ---------------------------------------- */
+/* One small muted line: the concept-store notice. */
 .bottom {
-  display: grid;
-  gap: var(--space-1);
   margin-block-start: var(--space-12);
   padding-block-start: var(--space-6);
   border-block-start: var(--border-hairline) solid var(--color-dark-text-muted);
 }
 
 .notice {
-  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+  color: var(--color-dark-text-muted);
 }
 
 .small {
