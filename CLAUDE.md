@@ -10,7 +10,7 @@ Companion docs: `DESIGN.md` (tokens, type, shape, components, voice), `MOTION.md
 
 - Next.js 16 (App Router, `src/`, alias `@/`), React 19, TypeScript strict.
 - CSS Modules only. No Tailwind, no UI library, no CSS-in-JS.
-- Fonts via `next/font` (self-hosted), chosen in one place: `src/styles/fonts.ts`.
+- Fonts via `next/font` (self-hosted), chosen in one place: `src/styles/fonts.ts`. Two families: Plus Jakarta Sans for all text, Cormorant Garamond 500 for the HALDEN wordmark only.
 - Runtime dependencies: `next`, `react`, `react-dom`, and `gsap` (with ScrollTrigger; Standard "no charge" licence checked in Phase 1). Import GSAP only through `src/lib/gsap.ts`, only in client components of pages that need scroll or sequence scenes; never in server components, the header or the footer.
 - Dev tooling: ESLint, Playwright with `@axe-core/playwright` (runs on the installed Google Chrome, no browser download).
 - Scripts run on Node 22.18+ (native TypeScript stripping; `scripts/lib/register-ts.mjs` adds the `@/` alias).
@@ -122,7 +122,7 @@ Reports
 ## Where things live
 
 - `src/styles/tokens.css`, `src/lib/motion.ts`, `src/lib/contrast.ts`: tokens and rules.
-- `src/styles/fonts.ts`: the one place the site font (Plus Jakarta Sans, variable) is chosen.
+- `src/styles/fonts.ts`: the one place the fonts are chosen (Plus Jakarta Sans, variable, for everything; Cormorant Garamond 500 for the wordmark only).
 - `src/data/`: typed, Shopify-shaped catalogue (`collections.ts`, `products.ts`, `sizes.ts`, `store.ts`) and the sample reviews (`reviews.ts`). Types in `src/types/`.
 - `src/lib/images.ts`: `getProductImage(handle, colour, view)`; real file in `public/products/` wins, else `public/placeholders/`.
 - `src/lib/reveal.ts`: IntersectionObserver reveals (used where GSAP is not loaded, e.g. the footer wordmark), `observePlayOnce` (play-once scenes, Phase 5 reviews), `useReducedMotion`, `prefersReducedMotion`.

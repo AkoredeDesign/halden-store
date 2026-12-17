@@ -45,6 +45,7 @@ Type
 • Headings: a refined serif (large, tight, sentence case), used for hero lines, collection names and product titles.
 • Everything else: a clean sans (navigation, prices, labels, buttons, body). Prices and sizes use tabular figures.
 • Self-hosted fonts via next/font, two families, no more than four weights in total.
+• Wordmark (Phase 7b step 6): Cormorant Garamond 500, only for HALDEN: the giant hero wordmark, the header and phone-menu logo (capitals) and the footer wordmark. All other text is Plus Jakarta Sans (400 to 600), so the site uses two families and four weights.
 Shape and surface
 • Big rounded panels (28 to 36 px) for hero and collection tiles; 20 px for product cards; pill buttons and chips.
 • Cards are one step darker than the page, with a soft shadow only on hover.
@@ -60,7 +61,7 @@ Motion is obvious on every page and always has a reason. It comes in four layers
 1.  Signature: a few big, memorable moments per page (hero, materials story).
 2.  Structural: shows how the page is built (sections and grids entering, headings revealing).
 3.  Feedback: answers what the visitor just did (hover, tap, add to bag).
-4.  Ambient: keeps the page quietly alive (marquee, soft shadow drift).
+4.  Ambient: small cues that run by themselves and end within 5 seconds (the hero scroll cue). Nothing loops.
 Timing tokens (one shared file, motion.ts)
 Token
 Value
