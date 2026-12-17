@@ -78,7 +78,8 @@ async function edgeZoom(page: Page) {
       .map(([url, w]) => ({ url, w: Number.parseInt(w, 10) }))
       .sort((a, b) => a.w - b.w);
     const src = (candidates.find((c) => c.w >= twice) ?? candidates[candidates.length - 1]).url;
-    const scale = (twice * ZOOM) / img.naturalWidth;
+    // Crop centres are in px of the full 2000 px canvas (the width attribute), not of the loaded variant.
+    const scale = (twice * ZOOM) / Number(img.getAttribute("width"));
     const root = getComputedStyle(document.documentElement);
     const overlay = document.createElement("div");
     Object.assign(overlay.style, {

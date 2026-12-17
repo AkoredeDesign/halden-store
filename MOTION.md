@@ -24,7 +24,7 @@ One shared timing file: `src/lib/motion.ts`, mirrored by name and value in `src/
 | `--motion-stagger-min` / `--motion-stagger` / `-max` | 60 / 70 / 80 ms | Between siblings (70 ms on the mobile product grid) |
 | `--motion-duration-wipe` | 450 ms | Page change wipe |
 | `--motion-duration-reduced` | 150 ms | Reveal fade under reduced motion |
-| `--motion-duration-ambient-drift` | 8000 ms | Hero shoe shadow drift |
+| `--motion-duration-ambient-drift` | 8000 ms | Hero shoe float and shadow drift |
 | `--motion-duration-marquee` | 48000 ms | One loop of the materials marquee (Phase 1) |
 | `--motion-distance-lift` | 6 px | Card and tile lift on hover or tap (Phase 1) |
 | `--motion-distance-rise` | 24 px | Rise distance for "up" reveals and chips (Phase 1) |
@@ -39,8 +39,8 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 
 | Where | What moves | Layer |
 | --- | --- | --- |
-| Hero, load | Panel unmasks and scales 1.08 to 1; the shoe slides in and settles at its angle; "HALDEN" letters rise; headline reveals word by word; sentence and buttons fade up (the glass chips were removed in Phase 7b) | Signature |
-| Hero, scroll | Shoe drifts and tilts; the giant word moves slower (parallax); hero scales down slightly as it leaves; scroll cue bobs until first scroll | Signature |
+| Hero, load | "HALDEN" letters rise one by one from below their clip line; the shoe settles from a slightly larger scale and a bigger tilt; headline reveals word by word; buttons and collection links fade up (Phase 7b step 4: no panel, veil or sentence) | Signature |
+| Hero, scroll | Shoe rises and tilts while the giant word moves down (two speeds, parallax); scroll cue bobs until first scroll (below 1024 px) | Signature |
 | Header | Transparent over hero, solid after; hides on scroll down, returns on scroll up | Structural |
 | Collections (3 tiles) | Tiles slide in from their own side (about 12 percent of screen width plus fade); image inside drifts 8 percent against the scroll | Structural |
 | Product grid | Mobile 2 columns: left column from the left, right column from the right, 70 ms stagger; desktop: rise with stagger. Once per card | Structural |
@@ -56,7 +56,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 | Cart drawer | Backdrop fades; items stagger in; free-shipping bar fills with ease-out | Feedback |
 | Reviews | Star bars fill and numbers count up on entry; review cards rise (built in Phase 5, see below) | Structural |
 | Footer | Giant HALDEN wordmark reveals letter by letter | Signature |
-| Hero shoe shadow | Slow 8 second drift | Ambient |
+| Hero shoe and shadow | Slow 8 second float of the shoe, the shadow tightening with it | Ambient |
 
 ## Rules
 
@@ -93,11 +93,11 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 
 | Where | Layer | How |
 | --- | --- | --- |
-| Hero load: veil lifts, backdrop 1.08 to 1, shoe slides in and settles, HALDEN letters rise, headline word by word, sentence and buttons fade up | Signature | GSAP timeline, hero tokens. The shoe moves but is never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. Phase 7b: no chips. The HALDEN letters and the headline words start only once the web font is ready (at most `maxHiddenMs`); the letters stay `visibility: hidden` until their rise starts (`data-letters-ready`), because the font swap moves them sideways. |
-| Hero scroll: shoe drifts and tilts, giant word parallax (96 px desktop, 24 px phones), panel scales to 0.94 | Signature | ScrollTrigger scrub in `gsap.matchMedia`. |
+| Hero load (Phase 7b step 4): HALDEN letters rise one by one (110% from below the clip line, `--motion-stagger` 70 ms, hero-min 900 ms), the shoe settles from scale 1.06 and 8 deg more tilt (hero-min), headline word by word, buttons and collection links fade up | Signature | GSAP timeline, hero tokens (`motionScene.hero.shoeSettleScaleFrom`, `shoeSettleRotateDeg`). The shoe is scaled and rotated, never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. The letters start only once the web font is ready (600 ms failsafe, `maxHiddenMs`) and stay `visibility: hidden` until then (`data-letters-ready`). The wordmark box width is computed from its size, not its letters, so the font swap moves nothing (layout shift 0). The panel veil and backdrop scale are gone with the panel. |
+| Hero scroll: shoe rises 64 px and tilts 4 deg (24 px on phones), wordmark moves down 96 px (24 px on phones) | Signature | ScrollTrigger scrub in `gsap.matchMedia`; phones capped by rule 8. |
 | Hero pointer tilt | Feedback | Desktop fine pointer only, `gsap.quickTo`. |
 | Scroll cue bob | Ambient | CSS, at most 4 bobs (under 5 s), stops on first scroll, pausable. |
-| Hero shoe shadow drift (8 s) | Ambient | CSS keyframes, pausable. |
+| Hero shoe float (6 px) and shadow drift (8 s, paired) | Ambient | CSS keyframes on their own wrappers (`data-motion-ambient`), paused by the shared pause; none under reduced motion. Added in Phase 7b step 4 (the shadow used to drift sideways alone). |
 | Header: transparent over hero, solid after, hides on scroll down | Structural | Passive scroll listener and CSS transitions (no GSAP). |
 | Phone menu panel slides in | Feedback | CSS transform. |
 | Collections tiles slide in from their own side (12 percent of viewport width) | Structural | `revealOnce` per tile; section clips overflow-x. |
@@ -113,7 +113,7 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 ### What changed from the plan, and why
 
 - **Reduced motion shows everything at once** instead of a 150 ms fade on entry (rule 6). The Phase 1 brief asks that, with reduced motion, every section and word is visible without scrolling or waiting; a fade on entry would still keep off-screen content hidden until scrolled to. Parallax, pinning and sequences are off as planned.
-- **The hero "unmask" is a page-coloured veil that slides up** (transform), not a clip-path, because rule 3 allows transform and opacity only. The shoe underneath is painted from the first frame.
+- **The hero "unmask" was a page-coloured veil that slid up** (transform), not a clip-path, because rule 3 allows transform and opacity only. Removed in Phase 7b step 4 with the hero panel.
 - **Scroll cue** bobs at most 4 times (4 x 1200 ms) rather than indefinitely, so it never needs its own pause control (WCAG 2.2.2). It also stops on the first scroll.
 - **The centred-card scale in New arrivals runs below 1024 px only.** On desktop four cards show side by side and none is centred.
 - **The header uses no GSAP**, and neither do the footer and product card, so pages without scroll scenes do not load GSAP.
