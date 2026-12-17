@@ -1,11 +1,16 @@
+/*
+ * Promise strip: a typographic row between hairline rules. No card
+ * backgrounds, no icons. Phones: a 2 x 2 grid, each item under its own rule.
+ * From 1024 px: four columns.
+ */
 .section {
-  padding-block: var(--space-8) var(--space-16);
+  padding-block: var(--space-12) var(--space-16);
 }
 
 .list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-8) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -14,19 +19,31 @@
 .item {
   display: grid;
   align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-5);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  gap: var(--space-4);
+  min-inline-size: 0;
 }
 
-.icon {
-  color: var(--color-accent);
+/* The hairline above each item; it draws from the start edge (scaleX). */
+.rule {
+  display: block;
+  block-size: var(--border-hairline);
+  background: var(--color-border);
+  transform-origin: 0 50%;
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
 }
 
 .title {
-  font-size: var(--font-size-lg);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-snug);
+  letter-spacing: normal;
 }
 
 .text {
@@ -34,13 +51,51 @@
   color: var(--color-text-muted);
 }
 
+/* 44 px tall target. Hover and keyboard focus: an underline that scales in
+ * from the start edge (transform only, as in the header nav). */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target-min);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--space-2);
+  block-size: var(--border-hairline);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
 @media (min-width: 1024px) {
   .list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-5);
+    column-gap: var(--space-8);
   }
+}
 
-  .item {
-    padding: var(--space-6);
+/* Before the row has been set up by script: the rules wait at scaleX 0.
+ * Only with JavaScript and no reduced-motion preference. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .list:not([data-rules-drawn]) .rule {
+    transform: scaleX(0);
   }
 }

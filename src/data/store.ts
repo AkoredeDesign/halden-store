@@ -46,26 +46,43 @@ export const CONCEPT_NOTICE = "Concept store by Ecom Elevate. No real orders.";
 
 const freeShippingDollars = Number.parseFloat(FREE_SHIPPING_THRESHOLD.amount);
 
-export type PromiseIcon = "shipping" | "returns" | "exchange" | "care";
+export type PromiseId = "shipping" | "returns" | "exchange" | "care";
 
-/** The promises row on the home page, built from the store rules above. */
-export const storePromises: readonly { icon: PromiseIcon; title: string; text: string }[] = [
+export interface StorePromise {
+  id: PromiseId;
+  title: string;
+  text: string;
+  /** Where to read more, when a page covers it. */
+  link?: { href: string; label: string };
+}
+
+/** The promise strip on the home page (a typographic row, Phase 7b), built from the store rules above. */
+export const storePromises: readonly StorePromise[] = [
   {
-    icon: "shipping",
+    id: "shipping",
     title: `Free shipping over $${freeShippingDollars}`,
     text: `Orders of $${freeShippingDollars} or more ship at no cost.`,
   },
   {
-    icon: "returns",
+    id: "returns",
     title: `${RETURN_WINDOW_DAYS}-day returns`,
     text: `Send unworn pairs back within ${RETURN_WINDOW_DAYS} days.`,
+    link: { href: "/shipping-returns", label: "Returns policy" },
   },
   ...(FREE_SIZE_EXCHANGE
-    ? [{ icon: "exchange" as const, title: "Free size exchange", text: "Swap for another size at no cost." }]
+    ? [
+        {
+          id: "exchange" as const,
+          title: "Free size exchange",
+          text: "Swap for another size at no cost.",
+          link: { href: "/size-guide", label: "Find your size" },
+        },
+      ]
     : []),
   {
-    icon: "care",
+    id: "care",
     title: "Suede care guide",
-    text: "How to brush, protect and dry suede, on every product page.",
+    text: "How to brush, protect and dry suede.",
+    link: { href: "/care", label: "Read the care guide" },
   },
 ];
