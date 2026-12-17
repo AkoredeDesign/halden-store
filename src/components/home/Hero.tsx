@@ -5,8 +5,9 @@
  * Load (hero tokens): the veil lifts off the panel and its backdrop scales
  * 1.08 to 1; the shoe slides in and settles at its angle (transform only, it is
  * never faded, so LCP is not delayed); the HALDEN letters rise; the headline
- * reveals word by word; the chips float in one after another; the scroll cue
- * bobs until the first scroll.
+ * reveals word by word; the sentence and buttons fade up; the scroll cue bobs
+ * until the first scroll. (The eyebrow and the three glass chips were removed
+ * in Phase 7b: their messages live in the promise strip.)
  * Scroll: the shoe drifts and tilts, the giant word lags (parallax, 24 px cap on
  * phones), the panel scales down a little as it leaves.
  * Desktop with a fine pointer: the shoe tilts a little toward the pointer.
@@ -46,17 +47,15 @@ const preHide = {
   "--hero-shoe-x": `${motionScene.hero.shoeEnterXPercent}%`,
   "--hero-shoe-rotate": `${motionScene.hero.shoeEnterRotateDeg}deg`,
   "--hero-fade-y": `${px("--motion-distance-rise") / 2}px`,
-  "--hero-chip-y": `${px("--motion-distance-rise")}px`,
 } as CSSProperties;
 const WORDMARK = "HALDEN";
 
 interface HeroProps {
   image: ResolvedImage;
   imageAlt: string;
-  chips: readonly string[];
 }
 
-export function Hero({ image, imageAlt, chips }: HeroProps) {
+export function Hero({ image, imageAlt }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   /** performance.now() when the load sequence started (null: not started). */
@@ -123,12 +122,6 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
           { opacity: 0, y: px("--motion-distance-rise") / 2 },
           { opacity: 1, y: 0, duration: slow, stagger: step },
           step * 6,
-        )
-        .fromTo(
-          q("[data-hero-chip]"),
-          { opacity: 0, y: px("--motion-distance-rise") },
-          { opacity: 1, y: 0, duration: slow, stagger: seconds("--motion-duration-base") },
-          slow,
         );
 
       // ---- Scroll scene and pointer tilt -------------------------------
@@ -236,9 +229,6 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
         </div>
 
         <div className={styles.copy}>
-          <p className={styles.eyebrow} data-hero-fade="" data-hero-load="" data-motion-layer="">
-            Court collection
-          </p>
           <h1 ref={titleRef} id="hero-title" className={styles.title} data-split={split ? "" : undefined}>
             <span className="visually-hidden">{HEADLINE}</span>
             {split ? (
@@ -284,20 +274,6 @@ export function Hero({ image, imageAlt, chips }: HeroProps) {
               </div>
             </div>
           </div>
-          <ul className={styles.chips} aria-label="Store promises">
-            {chips.map((chip, index) => (
-              <li
-                key={chip}
-                className={styles.chip}
-                data-chip={index}
-                data-hero-chip=""
-                data-hero-load=""
-                data-motion-layer=""
-              >
-                {chip}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className={styles.actions} data-hero-fade="" data-hero-load="" data-motion-layer="">

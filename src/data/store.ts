@@ -46,13 +46,6 @@ export const CONCEPT_NOTICE = "Concept store by Ecom Elevate. No real orders.";
 
 const freeShippingDollars = Number.parseFloat(FREE_SHIPPING_THRESHOLD.amount);
 
-/** The three glass chips on the home hero, built from the store rules above. */
-export const heroChips: readonly string[] = [
-  `Free returns for ${RETURN_WINDOW_DAYS} days`,
-  ...(FREE_SIZE_EXCHANGE ? ["Free size exchange"] : []),
-  "Fit notes on every pair",
-];
-
 export type PromiseIcon = "shipping" | "returns" | "exchange" | "care";
 
 /** The promises row on the home page, built from the store rules above. */

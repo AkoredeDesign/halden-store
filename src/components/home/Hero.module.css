@@ -10,6 +10,8 @@
  */
 .hero {
   padding: var(--hero-inset) var(--hero-inset) 0;
+  /* The larger shoe may bleed past its stage; nothing may scroll sideways. */
+  overflow-x: clip;
 }
 
 .panel {
@@ -63,16 +65,11 @@
 /* ---- Copy ---------------------------------------------------------- */
 .copy {
   grid-area: copy;
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: var(--space-3);
   max-inline-size: 36rem;
-}
-
-.eyebrow {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-label);
-  color: var(--color-text-muted);
 }
 
 .title {
@@ -110,6 +107,8 @@
 
 .actions {
   grid-area: actions;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -124,7 +123,7 @@
   }
 }
 
-/* ---- Stage: shoe, shadow, chips ------------------------------------ */
+/* ---- Stage: shoe and shadow ---------------------------------------- */
 .stage {
   grid-area: stage;
   position: relative;
@@ -141,8 +140,9 @@
   block-size: 100%;
   object-fit: contain;
   rotate: var(--hero-shoe-angle);
-  /* The cut-out sits a little larger than the stage so the shoe reads big. */
-  scale: 1.25;
+  /* The cut-out sits larger than the stage so the shoe reads big; it may
+   * overlap the giant word (Phase 7b: about 35% bigger than before). */
+  scale: var(--hero-shoe-scale-phone);
 }
 
 .shadow {
@@ -154,42 +154,6 @@
   background: radial-gradient(closest-side, var(--color-shoe-shadow), transparent);
 }
 
-.chips {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--space-8);
-  padding: var(--space-1) var(--space-3);
-  border: var(--border-hairline) solid var(--color-glass-edge);
-  border-radius: var(--radius-pill);
-  background: var(--color-glass);
-  backdrop-filter: blur(var(--blur-glass));
-  -webkit-backdrop-filter: blur(var(--blur-glass));
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-}
-
-.chip[data-chip="0"] {
-  inset-block-start: 0;
-  inset-inline-start: 0;
-}
-
-.chip[data-chip="1"] {
-  inset-block-start: 42%;
-  inset-inline-end: 0;
-}
-
-.chip[data-chip="2"] {
-  inset-block-end: 0;
-  inset-inline-start: 4%;
-}
 
 /* ---- Scroll cue (sits in the bottom safe zone) --------------------- */
 .cue {
@@ -257,21 +221,7 @@
   }
 
   .shoe {
-    scale: 1.1;
-  }
-
-  .chip {
-    min-block-size: var(--space-10);
-    padding-inline: var(--space-4);
-    font-size: var(--font-size-sm);
-  }
-
-  .chip[data-chip="0"] {
-    inset-block-start: 18%;
-  }
-
-  .chip[data-chip="2"] {
-    inset-block-end: 14%;
+    scale: var(--hero-shoe-scale-desktop);
   }
 }
 
@@ -333,11 +283,6 @@
   :global(.js) .hero:not([data-hero-ready]) [data-hero-fade] {
     opacity: 0;
     transform: translate3d(0, var(--hero-fade-y), 0);
-  }
-
-  :global(.js) .hero:not([data-hero-ready]) .chip {
-    opacity: 0;
-    transform: translate3d(0, var(--hero-chip-y), 0);
   }
 
   /* The shoe is moved, never hidden (LCP). */

@@ -168,6 +168,9 @@
   --hero-inset: var(--space-2);
   --hero-safe-bottom: var(--space-20); /* nothing important in the bottom 80 px on phones */
   --hero-shoe-angle: -6deg;
+  /* Shoe cut-out scale inside its stage (Phase 7b: 35% up from 1.25 and 1.1). */
+  --hero-shoe-scale-phone: 1.7;
+  --hero-shoe-scale-desktop: 1.5;
   --hero-cue-bob-count: 4; /* bobs at most 4 x 1200 ms, under 5 s (WCAG 2.2.2) */
   --buy-bar-height: 72px; /* sticky buy bar on product pages, below 1024 px (Phase 3) */
   --cart-drawer-width: 420px; /* cart drawer, full width below this (Phase 4) */

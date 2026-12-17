@@ -5,7 +5,7 @@ import { Marquee } from "@/components/home/Marquee";
 import { MaterialsStory } from "@/components/home/MaterialsStory";
 import { Promises } from "@/components/home/Promises";
 import { NewArrivals } from "@/components/home/NewArrivals";
-import { collections, getProduct, heroChips, products, storePromises } from "@/data";
+import { collections, getProduct, products, storePromises } from "@/data";
 import { toCardProduct } from "@/lib/card-product";
 import { formatPrice } from "@/lib/format";
 import { getCollectionImage, getMaterialsImage, getProductImage } from "@/lib/images";
@@ -46,7 +46,6 @@ export default function Home() {
       <Hero
         image={getProductImage(heroProduct.handle, "stone", "hero")}
         imageAlt={`${heroProduct.title} court shoe in Stone suede, three-quarter view`}
-        chips={heroChips}
       />
       <CollectionsBento tiles={bentoTiles} />
       <Marquee items={MATERIALS} />
