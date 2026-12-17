@@ -39,7 +39,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 
 | Where | What moves | Layer |
 | --- | --- | --- |
-| Hero, load | "HALDEN" letters rise one by one from below their clip line; the shoe settles from a slightly larger scale and a bigger tilt; headline reveals word by word; buttons and collection links fade up (Phase 7b step 4: no panel, veil or sentence) | Signature |
+| Hero, load | "HALDEN" letters rise one by one from below their clip line; the shoe settles from a slightly larger scale and a bigger tilt; headline reveals word by word; buttons and collection links fade up (Phase 7b step 4: no veil or sentence; the panel is back in step 5 as a still surface) | Signature |
 | Hero, scroll | Shoe rises and tilts while the giant word moves down (two speeds, parallax); scroll cue bobs until first scroll (below 1024 px) | Signature |
 | Header | Transparent over hero, solid after; hides on scroll down, returns on scroll up | Structural |
 | Collections (3 tiles) | Tiles slide in from their own side (about 12 percent of screen width plus fade); image inside drifts 8 percent against the scroll | Structural |
@@ -93,7 +93,7 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 
 | Where | Layer | How |
 | --- | --- | --- |
-| Hero load (Phase 7b step 4): HALDEN letters rise one by one (110% from below the clip line, `--motion-stagger` 70 ms, hero-min 900 ms), the shoe settles from scale 1.06 and 8 deg more tilt (hero-min), headline word by word, buttons and collection links fade up | Signature | GSAP timeline, hero tokens (`motionScene.hero.shoeSettleScaleFrom`, `shoeSettleRotateDeg`). The shoe is scaled and rotated, never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. The letters start only once the web font is ready (600 ms failsafe, `maxHiddenMs`) and stay `visibility: hidden` until then (`data-letters-ready`). The wordmark box width is computed from its size, not its letters, so the font swap moves nothing (layout shift 0). The panel veil and backdrop scale are gone with the panel. |
+| Hero load (Phase 7b step 4): HALDEN letters rise one by one (110% from below the clip line, `--motion-stagger` 70 ms, hero-min 900 ms), the shoe settles from scale 1.06 and 8 deg more tilt (hero-min), headline word by word, buttons and collection links fade up | Signature | GSAP timeline, hero tokens (`motionScene.hero.shoeSettleScaleFrom`, `shoeSettleRotateDeg`). The shoe is scaled and rotated, never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. The letters start only once the web font is ready (600 ms failsafe, `maxHiddenMs`) and stay `visibility: hidden` until then (`data-letters-ready`). The wordmark box width is computed from its size, not its letters, so the font swap moves nothing (layout shift 0). The panel veil and backdrop scale were removed with the panel in step 4 and stay removed now the panel is back (step 5: the panel does not move). |
 | Hero scroll: shoe rises 64 px and tilts 4 deg (24 px on phones), wordmark moves down 96 px (24 px on phones) | Signature | ScrollTrigger scrub in `gsap.matchMedia`; phones capped by rule 8. |
 | Hero pointer tilt | Feedback | Desktop fine pointer only, `gsap.quickTo`. |
 | Scroll cue bob | Ambient | CSS, at most 4 bobs (under 5 s), stops on first scroll, pausable. |

@@ -49,8 +49,8 @@
   --color-dark-bg: var(--palette-espresso);
   --color-dark-text: var(--palette-oatmeal);
 
-  /* Sand to Oatmeal tonal gradient: the /dev/fonts sample surface. The home
-   * hero panel used it until Phase 7b step 4; the hero now sits on the page. */
+  /* Sand to Oatmeal tonal gradient: the home hero panel (back in Phase 7b
+   * step 5) and the /dev/fonts sample surface. */
   --color-hero-from: var(--palette-sand);
   --color-hero-to: var(--palette-oatmeal);
 
@@ -107,7 +107,7 @@
   --radius-36: 36px;
   --radius-card: var(--radius-20); /* product cards */
   --radius-panel: var(--radius-28); /* collection tiles */
-  --radius-hero: var(--radius-36); /* /dev/fonts samples (the hero panel until Phase 7b step 4) */
+  --radius-hero: var(--radius-36); /* hero panel from 768 px (28 on phones); /dev/fonts samples */
 
   /* ---------------------------------------------------------------------
    * Shadow: hover only (cards rest flat)
@@ -141,17 +141,15 @@
   --font-size-hero: min(13cqi, 4rem);
   --font-size-hero-phone: min(13cqi, var(--font-size-3xl));
   --font-size-hero-tablet: min(13cqi, var(--font-size-4xl));
-  /* Giant HALDEN on the hero (Phase 7b step 4): 92% of the content width at
-     every viewport width (content = the 1280 px container minus its gutters).
-     HALDEN at weight 500 with --letter-spacing-hero-wordmark is
-     --hero-wordmark-em em wide (measured in Chrome with the web font), so the
-     size follows from the width: pure CSS, no script, no layout shift. */
+  /* Giant HALDEN on the hero (Phase 7b step 4; in the panel from step 5): 92%
+     of the hero panel's content width at every viewport width. 100cqi is
+     that content box (the panel is an inline-size container). HALDEN at
+     weight 500 with --letter-spacing-hero-wordmark is --hero-wordmark-em em
+     wide (measured in Chrome with the web font), so the size follows from the
+     width: pure CSS, no script, no layout shift. */
   --hero-wordmark-share: 0.92;
   --hero-wordmark-em: 3.787;
-  --font-size-hero-wordmark: calc(
-    (min(100vw, var(--container-width)) - 2 * var(--container-gutter)) * var(--hero-wordmark-share) /
-      var(--hero-wordmark-em)
-  );
+  --font-size-hero-wordmark: calc(100cqi * var(--hero-wordmark-share) / var(--hero-wordmark-em));
   /* Giant decorative wordmark in the footer, sized to fit the width. */
   --font-size-wordmark: clamp(5rem, 21vw, 20rem);
 

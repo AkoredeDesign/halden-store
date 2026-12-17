@@ -87,17 +87,41 @@ test.describe("home page", () => {
     });
   }
 
-  test("hero at 390x844: viewport minus the peek, next section visible", async ({ page }) => {
+  test("hero at 390x844: the panel is the viewport minus the peek, inside the first screen, next section visible", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
     await waitForHero(page);
     const result = await page.evaluate(() => {
       const hero = document.querySelector("[data-hero]")!;
+      const panel = document.querySelector("[data-hero-panel]")!.getBoundingClientRect();
       const next = hero.nextElementSibling!.getBoundingClientRect();
-      return { heroHeight: hero.getBoundingClientRect().height, nextTop: next.top, viewport: window.innerHeight };
+      return { panelHeight: panel.height, panelBottom: panel.bottom, nextTop: next.top, viewport: window.innerHeight };
     });
-    expect(Math.abs(result.heroHeight - result.viewport * (1 - PEEK_SHARE))).toBeLessThanOrEqual(4);
+    expect(Math.abs(result.panelHeight - result.viewport * (1 - PEEK_SHARE))).toBeLessThanOrEqual(4);
+    expect(result.panelBottom).toBeLessThanOrEqual(result.viewport);
     expect(result.nextTop).toBeLessThan(result.viewport);
+  });
+
+  test("hero panel: inset, rounded, Sand to Oatmeal gradient, clipped; the header sits over its top", { tag: "@smoke" }, async ({ page }) => {
+    for (const [width, radius] of [[390, "28px"], [1440, "36px"]] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await waitForHero(page);
+      const panel = page.locator("[data-hero-panel]");
+      const style = await panel.evaluate((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const header = document.querySelector("header")!.getBoundingClientRect();
+        return { radius: s.borderTopLeftRadius, overflow: s.overflow, image: s.backgroundImage, left: r.left, top: r.top, right: innerWidth - r.right, headerBottom: header.bottom };
+      });
+      expect(style.radius, `${width}`).toBe(radius);
+      expect(style.overflow).toBe("clip");
+      expect(style.image).toMatch(/^linear-gradient\(160deg/);
+      expect(style.left).toBe(8);
+      expect(style.top).toBe(8);
+      expect(Math.round(style.right)).toBeGreaterThanOrEqual(8);
+      expect(style.headerBottom).toBeGreaterThan(style.top);
+    }
   });
 
   // Portrait phones. (Landscape phones scroll to the buttons: a wordmark at
@@ -135,7 +159,11 @@ test.describe("home page", () => {
     await expect(hero.locator("[data-hero-chip]")).toHaveCount(0);
     await expect(hero).not.toContainText("Court collection");
     // The only paragraph is the collections label (no eyebrow, no sentence).
+    // On phones it is visually hidden: the collections section's heading
+    // "Three collections" follows right below, so it is not shown twice.
     await expect(hero.locator("p")).toHaveText(["Three collections"]);
+    expect((await hero.locator("p").boundingBox())!.width).toBeLessThanOrEqual(1);
+    await expect(hero.getByRole("list", { name: "Three collections" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Soft suede, made to wear in.");
     await expect(hero.locator("[data-hero-wordmark]")).toHaveAttribute("aria-hidden", "true");
     await expect(hero.locator("[data-hero-wordmark]")).toHaveText("HALDEN");
@@ -159,6 +187,21 @@ test.describe("home page", () => {
         viewport: window.innerHeight,
       };
     });
+    // The shoe and its shadow sit inside the panel, clear of its rounded corners.
+    const clip = await page.evaluate(() => {
+      const panel = document.querySelector("[data-hero-panel]")!;
+      const p = panel.getBoundingClientRect();
+      const radius = parseFloat(getComputedStyle(panel).borderTopLeftRadius);
+      const shoe = document.querySelector("[data-hero-tilt]")!.getBoundingClientRect();
+      const shadow = document.querySelector("[data-hero-shadow]")!.getBoundingClientRect();
+      return { p, radius, shoe, shadow };
+    });
+    for (const [name, r] of [["shoe", clip.shoe], ["shadow", clip.shadow]] as const) {
+      expect(r.left, name).toBeGreaterThanOrEqual(clip.p.left);
+      expect(r.right, name).toBeLessThanOrEqual(clip.p.right);
+      expect(r.top, name).toBeGreaterThanOrEqual(clip.p.top + clip.radius);
+      expect(r.bottom, name).toBeLessThanOrEqual(clip.p.bottom - clip.radius);
+    }
     for (const [name, box] of Object.entries(boxes)) {
       if (typeof box === "number") continue;
       expect(box.top, name).toBeGreaterThanOrEqual(0);
@@ -169,8 +212,8 @@ test.describe("home page", () => {
     expect(boxes.shoe.top).toBeGreaterThan(boxes.wordmark.top);
   });
 
-  test("hero wordmark spans 85% to 95% of the content width, centred, at 390, 768, 1440 and 1920", async ({ page }) => {
-    for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [1920, 1080]]) {
+  test("hero wordmark spans 85% to 95% of the panel's content width, centred, at 320, 390, 768, 1440 and 1920", async ({ page }) => {
+    for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1440, 900], [1920, 1080]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
@@ -179,7 +222,7 @@ test.describe("home page", () => {
         const letters = [...document.querySelectorAll("[data-hero-letter]")].map((el) => el.getBoundingClientRect());
         const left = Math.min(...letters.map((r) => r.left));
         const right = Math.max(...letters.map((r) => r.right));
-        const inner = document.querySelector("[data-hero]")!.firstElementChild as HTMLElement;
+        const inner = document.querySelector<HTMLElement>("[data-hero-panel]")!;
         const style = getComputedStyle(inner);
         const box = inner.getBoundingClientRect();
         const contentLeft = box.left + parseFloat(style.paddingLeft);

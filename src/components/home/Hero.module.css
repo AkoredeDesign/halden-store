@@ -1,27 +1,39 @@
 /*
- * Home hero (signature layer), Phase 7b step 4. Transform and opacity only.
+ * Home hero (signature layer), Phase 7b step 5. Transform and opacity only.
  *
- * No panel: the hero sits on the page colour. Height: almost full screen,
- * 100svh (100vh fallback) minus --hero-peek, so the top of the next section
- * shows below it; min-block-size, so a short screen grows the hero instead of
- * cutting it. The composition is centred in that height.
+ * The rounded panel is back (as before step 4): inset --hero-inset from the
+ * screen edges, --radius-28 on phones and --radius-hero from 768, the Sand to
+ * Oatmeal gradient, overflow clipped so the corners cut cleanly. The fixed
+ * header sits over its top. Height: 100svh (100vh fallback) minus --hero-peek,
+ * so the top of the next section shows below it; min-block-size, so a short
+ * screen grows the panel instead of cutting it. The composition is centred.
+ *
+ * The panel is an inline-size container: the giant wordmark is sized in cqi
+ * of the panel's content box (92% of it), which also keeps the scrollbar out
+ * of the sum.
  *
  * Order (all widths): wordmark, shoe (pulled up over the wordmark's lower
  * --hero-shoe-overlap), headline and buttons, collection links.
- * Phones: stacked; only the scroll cue sits in the bottom --hero-safe-bottom.
+ * Phones: stacked; only the scroll cue sits in the bottom --hero-safe-bottom;
+ * the "Three collections" label is visually hidden (the next section's heading
+ * says the same words just below).
  * Tablets: the copy and the links share the last row.
  * Desktop (1024 and up): copy bottom left, shoe in the middle, links bottom right.
  */
 .hero {
-  /* The phone shoe bleeds past the gutters; nothing may scroll sideways. */
+  padding: var(--hero-inset) var(--hero-inset) 0;
+  /* Nothing may scroll sideways. */
   overflow-x: clip;
-  /* Wordmark size and cap height, shared by the wordmark and the shoe overlap. */
+  /* Wordmark size and cap height, shared by the wordmark and the shoe overlap
+   * (cqi: resolved against the panel where they are used). */
   --hero-word-size: var(--font-size-hero-wordmark);
   --hero-word-cap: calc(var(--hero-word-size) * var(--hero-wordmark-cap));
 }
 
-.inner {
+.panel {
   position: relative;
+  isolation: isolate;
+  container-type: inline-size;
   display: grid;
   grid-template-areas:
     "word"
@@ -32,11 +44,12 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   row-gap: var(--space-6);
-  max-inline-size: var(--container-width);
   min-block-size: calc(100vh - var(--hero-peek-fallback));
   min-block-size: calc(100svh - var(--hero-peek));
-  margin-inline: auto;
   padding: calc(var(--header-height) + var(--space-4)) var(--container-gutter) var(--hero-safe-bottom);
+  overflow: clip;
+  border-radius: var(--radius-28);
+  background: linear-gradient(160deg, var(--color-hero-from) 0%, var(--color-hero-to) 100%);
 }
 
 /* ---- Giant HALDEN (decorative) -------------------------------------- */
@@ -187,7 +200,15 @@
   column-gap: var(--space-4);
 }
 
+/* Phones: visually hidden (it still names the list); the collections
+ * section's own "Three collections" heading follows right below. */
 .collectionsLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
@@ -249,7 +270,21 @@
 
 /* ---- Tablet ----------------------------------------------------------- */
 @media (min-width: 768px) {
-  .inner {
+  /* The content lines up with the header, which sits in the 1280 px container. */
+  .panel {
+    padding-inline: max(var(--space-12), calc((100% - var(--container-width)) / 2 + var(--container-gutter)));
+    border-radius: var(--radius-hero);
+  }
+
+  .collectionsLabel {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .panel {
     grid-template-areas:
       "word word"
       "stage stage"
@@ -288,7 +323,7 @@
 
 /* ---- Desktop: copy | shoe | links ------------------------------------ */
 @media (min-width: 1024px) {
-  .inner {
+  .panel {
     grid-template-areas:
       "word word word"
       "copy stage links";
@@ -318,7 +353,7 @@
 }
 
 @media (min-width: 1280px) {
-  .inner {
+  .panel {
     grid-template-columns: minmax(0, 1fr) var(--hero-shoe-width-desktop) minmax(0, 1fr);
     column-gap: var(--space-6);
   }
@@ -326,7 +361,7 @@
 
 /* Short landscape phones: a smaller shoe, no cue. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .inner {
+  .panel {
     padding-block-end: var(--space-6);
   }
 

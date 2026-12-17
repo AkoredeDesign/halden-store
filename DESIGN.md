@@ -30,7 +30,7 @@ From `docs/halden-brief.md`. The system is quiet and tonal, so the shoes and the
 | `--color-accent-contrast` | oatmeal | Text and icons on the accent |
 | `--color-tile-court` / `-loafer` / `-cork` | sand / stone-warm (#ccb29c, Phase 7a: matches the loafer photo edge) / cork | Collection tile tints |
 | `--color-dark-bg` / `--color-dark-text` | espresso / oatmeal | Dark sections |
-| `--color-hero-from` / `--color-hero-to` | sand / oatmeal | Tonal gradient, now only the /dev/fonts sample surface (the hero panel is gone since Phase 7b step 4) |
+| `--color-hero-from` / `--color-hero-to` | sand / oatmeal | Tonal gradient (160 deg) of the home hero panel (removed in Phase 7b step 4, back in step 5) and the /dev/fonts sample surface |
 | `--color-glass` / `--color-glass-edge`, `--blur-glass` | translucent oatmeal, 14 px | Frosted glass chips |
 | `--color-shoe-shadow` | translucent espresso | Soft shadow under the hero shoe |
 | `--color-dark-text-muted` | stone (9.1:1 on espresso) | Secondary text on dark sections (footer) |
@@ -59,13 +59,13 @@ Light theme only: no dark mode and no toggle.
 - Headings below 28 px, product names on cards, small labels, nav links and buttons: weight 600 (`--font-weight-semibold`), normal tracking (labels keep `--letter-spacing-label`).
 - Body: weight 400. Prices: weight 600 with tabular figures. Prices and sizes use tabular figures (`font-variant-numeric: tabular-nums`).
 - Wordmark "Halden" (header, phone menu, giant HALDEN in the footer): weight 600, light positive tracking (`--letter-spacing-wordmark` 0.02em).
-- Hero wordmark (Phase 7b step 4): giant HALDEN in solid espresso (`--color-text`), weight 500, tight tracking (`--letter-spacing-hero-wordmark` -0.04em), decorative and aria-hidden. `--font-size-hero-wordmark` makes it 92% of the content width at every viewport width: HALDEN is 3.787 em wide (measured), so the size is a pure CSS function of the width (no script, no layout shift).
+- Hero wordmark (Phase 7b step 4): giant HALDEN in solid espresso (`--color-text`), weight 500, tight tracking (`--letter-spacing-hero-wordmark` -0.04em), decorative and aria-hidden. `--font-size-hero-wordmark` makes it 92% of the hero panel's content width at every viewport width (step 5: `100cqi` of the panel, an inline-size container): HALDEN is 3.787 em wide (measured), so the size is a pure CSS function of the width (no script, no layout shift).
 - Self-hosted through `next/font` as one variable file (weights 400 to 600 used). `display: swap` with preloading and next/font's size-matched fallback (Phase 2, owner's decision): the web font always shows, even on a slow first visit. Cost: a layout shift under 0.001 on desktop as the nav and headings take the web font; 0 on phones. The font is chosen in one place, `src/styles/fonts.ts`; `/dev/fonts` keeps it beside two experiments (Bodoni Moda, Jost) that never load on the site.
 - Scale: `--font-size-xs` 12 to `--font-size-4xl` 56, plus fluid `--font-size-display`, `--font-size-hero` (hero headline, two set lines sized to the copy block: at most 40 px on phones, 56 on tablets, 64 on desktop), `--font-size-hero-wordmark` (hero HALDEN) and `--font-size-wordmark` (footer HALDEN). Line heights: tight 1.04, snug 1.2, body 1.55.
 
 ## Shape and surface
 
-- Big rounded panels for collection tiles and the footer: `--radius-28` (`--radius-panel`). The home hero has no panel since Phase 7b step 4; `--radius-hero` (36) remains for the /dev/fonts samples.
+- Big rounded panels for collection tiles and the footer: `--radius-28` (`--radius-panel`). The home hero panel (back in Phase 7b step 5 after step 4 removed it): inset `--hero-inset` 8 px, `--radius-28` on phones, `--radius-hero` 36 from 768, overflow clipped; the header sits over its top. `--radius-hero` also rounds the /dev/fonts samples.
 - Product cards: `--radius-20` (`--radius-card`). Buttons and chips: `--radius-pill`.
 - Cards are one step darker than the page (`--color-surface` on `--color-page`), with a soft shadow only on hover (`--shadow-hover`).
 - Spacing on a 4 px scale (`--space-1` = 4 px up to `--space-32` = 128 px), generous vertical rhythm, content width 1280 px (`--container-width`).

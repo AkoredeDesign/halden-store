@@ -2,11 +2,13 @@
 /**
  * Home hero: the signature moment (MOTION.md, "Hero, load" and "Hero, scroll").
  *
- * Layout (Phase 7b step 4): no panel. On the page colour, a giant solid HALDEN
- * wordmark (decorative, aria-hidden) spans 92% of the content width; the
+ * Layout (Phase 7b step 5): a rounded Sand to Oatmeal panel (the header sits
+ * over its top). In it, a giant solid HALDEN wordmark (decorative,
+ * aria-hidden) spans 92% of the panel's content width; the
  * floating Ashby cut-out sits in front of it, over its lower 40%. Desktop:
  * the headline and the two buttons bottom left, "Three collections" with
- * Court, Loafer and Cork bottom right. Phones: the same order, stacked.
+ * Court, Loafer and Cork bottom right. Phones: the same order, stacked (the
+ * "Three collections" label visually hidden there).
  *
  * Load (hero tokens): the HALDEN letters rise one by one from below their clip
  * line once the web font is ready (at most motionLimits.maxHiddenMs); the shoe
@@ -255,7 +257,7 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
       data-motion-hero=""
       aria-labelledby="hero-title"
     >
-      <div className={styles.inner}>
+      <div className={styles.panel} data-hero-panel="">
         <div className={styles.wordmarkRow}>
           <div className={styles.wordmark} data-hero-wordmark="" data-motion-layer="" aria-hidden="true">
             {WORDMARK.split("").map((letter, index) => (
@@ -267,7 +269,7 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
         </div>
 
         <div className={styles.stage}>
-          <div className={styles.shadow} data-motion-ambient="" aria-hidden="true" />
+          <div className={styles.shadow} data-hero-shadow="" data-motion-ambient="" aria-hidden="true" />
           <div className={styles.layer} data-hero-tilt="" data-motion-layer="">
             <div className={styles.layer} data-hero-drift="" data-motion-layer="">
               <div className={styles.layer} data-hero-shoe="" data-hero-load="" data-motion-layer="">
