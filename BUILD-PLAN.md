@@ -240,6 +240,13 @@ Step 3 (2026-12-18):
 - Shots tooling: phase names may carry a step (`phase-7b-2`), a 1280 x 800 `laptop` size (no video), and `clip` shots that capture one element in full with the fixed header hidden.
 - Checks: lint, typecheck, check:tokens and build pass. axe 0 and no overflow on / and /about at 320, 390, 768 and 1440 (one-off script). measure:cls on /: 0 at 320 and 390, 0.000092 at 1440. test:area shell 13 of 13, home 33 of 33 (footer order test new), then the new hero headline test alone, 1 of 1. test:smoke `--workers=1` 51 of 51 (5.3 min on one worker). Shots in `docs/screenshots/phase-7b-2/`. No test:full.
 
+Step 4, checkpoint (2026-12-18, stopped at a clean point; resume with "continue from checkpoint"):
+- Part 1, hero restructure (458080e): done. No panel; giant HALDEN in espresso, 500, -0.04em, 92.0% of the content width at 320 to 1920 (pure CSS, measured 3.787 em); shoe in front over the lower 40%; desktop copy bottom left and "Three collections" links bottom right. Tests updated.
+- Part 2, cut-out edge clean-up (a7775a1): done. Hero-only erosion, softening and edge de-contamination in `images:prepare` (`--only=` option added). Edge average 232 223 212 before, 184 158 129 after. Looked at toe, heel tab, laces and sole at 2x and 4x on espresso: no light fringe left. A slight stair-step at 4x comes from the 1.43x upscale of the source.
+- Part 3, footer (6b982e8): done. Wrapped link rows spaced; bottom-bar rule aligned with the content. Tests added.
+- Part 4, checks: half done. Passed: lint, typecheck, check:tokens, build; measure:cls on / (0 at 320 and 390, at most 0.000092 at 1440); LCP element is the shoe IMG at 390 and 1440, preload present with fetchpriority high; test:area home 37 of 37 (axe 0 at 390 and 1440 included), shell 13 of 13. Shots config committed (003ef09). Not yet run: test:smoke `--workers=1`, the shots, the MOTION.md update and this step's final BUILD-PLAN entry.
+- Next command (build is current): `npx playwright test --grep @smoke --workers=1`, then `npm run shots -- phase-7b-3`, then update MOTION.md and this entry, commit and push.
+
 ## Open items
 
 Seeded from the brief's "Open" table.
