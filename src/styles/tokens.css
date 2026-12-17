@@ -140,6 +140,9 @@
   --font-size-display: clamp(3rem, 2rem + 6vw, 7.5rem);
   /* Hero headline: two lines on a 360 px phone, large on desktop. */
   --font-size-hero: clamp(2.25rem, 1rem + 5.5vw, 6rem);
+  /* Hero headline from 1200 px: sized to its own column (cqi of the copy
+     block), so "Soft suede, made to wear in." stays on two lines (about 7.5 em). */
+  --font-size-hero-wide: min(12.5cqi, 6rem);
   /* Giant decorative wordmark (hero and footer), sized to fit the width. */
   --font-size-wordmark: clamp(5rem, 21vw, 20rem);
 

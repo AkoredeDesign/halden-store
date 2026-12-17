@@ -225,6 +225,25 @@
   }
 }
 
+/* Wide desktop (1200 px and up): equal columns and a headline sized to its
+ * column, so it wraps onto two lines at 1280, 1440 and 1920. The copy is a
+ * size container for that; copy and buttons stay centred on the stage height
+ * (rows 1fr auto auto 1fr). Phones and tablets unchanged. */
+@media (min-width: 1200px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .copy {
+    container-type: inline-size;
+    max-inline-size: none;
+  }
+
+  .title {
+    font-size: var(--font-size-hero-wide);
+  }
+}
+
 /* Short landscape phones: side by side, smaller type, no tall paddings. */
 @media (max-height: 500px) and (orientation: landscape) {
   .panel {
