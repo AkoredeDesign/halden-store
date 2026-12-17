@@ -1,7 +1,8 @@
 /**
  * Wordmark candidates (Phase 7b step 5, development only). These families
- * load only on /dev/fonts, which is a 404 in production; the site font stays
- * in src/styles/fonts.ts and is unchanged. Every family: next/font/google
+ * load only on /dev/fonts, which is a 404 in production. Cormorant Garamond
+ * 500 was picked (step 6) and now ships from src/styles/fonts.ts
+ * (--font-serif); its row here uses that same file, not a copy. Every family: next/font/google
  * (self-hosted), latin subset, display swap, not preloaded. All are under the
  * SIL Open Font License (Google Fonts).
  *
@@ -9,9 +10,8 @@
  * only weight, 400). Hero tracking: -0.02em for every candidate, so their
  * widths compare; the reference keeps the live site values.
  */
-import { Bodoni_Moda, Cormorant_Garamond, Instrument_Serif, Italiana, Marcellus, Tenor_Sans } from "next/font/google";
+import { Bodoni_Moda, Instrument_Serif, Italiana, Marcellus, Tenor_Sans } from "next/font/google";
 
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: "500", display: "swap", preload: false, variable: "--wm-cormorant" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", display: "swap", preload: false, variable: "--wm-instrument" });
 const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: "500", display: "swap", preload: false, variable: "--wm-bodoni" });
 const marcellus = Marcellus({ subsets: ["latin"], weight: "400", display: "swap", preload: false, variable: "--wm-marcellus" });
@@ -42,7 +42,7 @@ const CANDIDATE_TRACKING = { heroTracking: -0.02, headerTracking: 0.02, headerCa
 export const wordmarkCandidates: readonly WordmarkCandidate[] = [
   {
     id: "reference",
-    name: "Plus Jakarta Sans (reference, live)",
+    name: "Plus Jakarta Sans (reference, the wordmark before step 6)",
     cssVar: "--font-sans",
     className: "",
     // As on the live site: hero 500 at -0.04em; header and footer 600 at 0.02em.
@@ -51,16 +51,16 @@ export const wordmarkCandidates: readonly WordmarkCandidate[] = [
     headerTracking: 0.02,
     headerCapsTracking: 0.1,
     footerTracking: 0.02,
-    note: "The live site font and values. Variable file (one file for every weight).",
+    note: "The site font, with the wordmark values used before step 6. Variable file (one file for every weight).",
   },
   {
     id: "cormorant",
-    name: "Cormorant Garamond 500",
-    cssVar: "--wm-cormorant",
-    className: cormorant.variable,
+    name: "Cormorant Garamond 500 (live wordmark)",
+    cssVar: "--font-serif",
+    className: "",
     weights: { hero: 500, header: 500, footer: 500 },
     ...CANDIDATE_TRACKING,
-    note: "Old-style serif, high contrast, small x-height.",
+    note: "Old-style serif, high contrast, small x-height. Picked in step 6; the live header logo uses the caps version.",
   },
   {
     id: "instrument",

@@ -71,9 +71,9 @@
   justify-content: center;
   inline-size: calc(var(--hero-word-size) * var(--hero-wordmark-em));
   overflow: clip;
-  font-family: var(--font-heading);
+  font-family: var(--font-wordmark);
   font-size: var(--hero-word-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-wordmark);
   line-height: var(--hero-wordmark-line);
   letter-spacing: var(--letter-spacing-hero-wordmark);
   color: var(--color-text);

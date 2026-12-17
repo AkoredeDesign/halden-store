@@ -121,10 +121,15 @@
    * body share it; weight and tracking make the difference:
    *   large headings (28 px and up): 500, --letter-spacing-heading, tight;
    *   small headings, card names, labels, prices: 600, normal tracking;
-   *   body: 400; wordmark: 600, --letter-spacing-wordmark.
+   *   body: 400.
+   * The wordmark only (hero HALDEN, header and menu logo, footer HALDEN):
+   * Cormorant Garamond 500 (Phase 7b step 6), --font-serif from fonts.ts,
+   * always in capitals: hero -0.02em, footer +0.02em, logo +0.1em.
    * ------------------------------------------------------------------- */
   --font-heading: var(--font-sans, system-ui, sans-serif);
   --font-body: var(--font-sans, system-ui, sans-serif);
+  --font-wordmark: var(--font-serif, Georgia, serif);
+  --font-weight-wordmark: 500;
   --font-size-xs: 0.75rem; /* 12 */
   --font-size-sm: 0.875rem; /* 14 */
   --font-size-base: 1rem; /* 16 */
@@ -144,14 +149,21 @@
   /* Giant HALDEN on the hero (Phase 7b step 4; in the panel from step 5): 92%
      of the hero panel's content width at every viewport width. 100cqi is
      that content box (the panel is an inline-size container). HALDEN at
-     weight 500 with --letter-spacing-hero-wordmark is --hero-wordmark-em em
-     wide (measured in Chrome with the web font), so the size follows from the
+     (Cormorant Garamond 500, one span per letter, so no kerning) with
+     --letter-spacing-hero-wordmark is --hero-wordmark-em em wide (measured in
+     Chrome with the web font, Phase 7b step 6), so the size follows from the
      width: pure CSS, no script, no layout shift. */
   --hero-wordmark-share: 0.92;
   --hero-wordmark-em: 3.787;
   --font-size-hero-wordmark: calc(100cqi * var(--hero-wordmark-share) / var(--hero-wordmark-em));
-  /* Giant decorative wordmark in the footer, sized to fit the width. */
-  --font-size-wordmark: clamp(5rem, 21vw, 20rem);
+  /* Giant decorative wordmark in the footer (Phase 7b step 6): exactly the
+     footer's content width (100cqi of the footer, less the two gutters), at
+     most 20rem. HALDEN at --letter-spacing-wordmark is --footer-wordmark-em
+     em wide (measured, one span per letter). */
+  --footer-wordmark-em: 4.092;
+  --font-size-wordmark: min(20rem, (100cqi - 2 * var(--container-gutter)) / var(--footer-wordmark-em));
+  /* Header and phone-menu logo: capitals, the footer's style at 24 px. */
+  --font-size-logo: var(--font-size-xl);
 
   --line-height-tight: 1.04;
   --line-height-snug: 1.2;
@@ -159,7 +171,8 @@
 
   --letter-spacing-heading: -0.03em;
   --letter-spacing-wordmark: 0.02em;
-  --letter-spacing-hero-wordmark: -0.04em;
+  --letter-spacing-hero-wordmark: -0.02em;
+  --letter-spacing-logo: 0.1em;
   --letter-spacing-label: 0.04em;
 
   --font-weight-regular: 400;
@@ -196,7 +209,7 @@
   /* Tilted by --hero-shoe-angle, the heel tab rises about this share of the
      shoe width above the stage top; the overlap allows for it. */
   --hero-shoe-tilt-rise: 0.05;
-  /* Hero wordmark box, in em of its size (Plus Jakarta Sans 500, measured):
+  /* Hero wordmark box, in em of its size (Cormorant Garamond 500, measured):
      cap height; line height that puts the box bottom just under the
      baseline (the letters' clip line), with the cap tops inside it. */
   --hero-wordmark-cap: 0.75;
