@@ -121,7 +121,7 @@ Reports
 ## Where things live
 
 - `src/styles/tokens.css`, `src/lib/motion.ts`, `src/lib/contrast.ts`: tokens and rules.
-- `src/styles/fonts.ts`: the one-line font pairing switch (`./fonts/pairing-a|b|c`).
+- `src/styles/fonts.ts`: the one place the site font (Plus Jakarta Sans, variable) is chosen.
 - `src/data/`: typed, Shopify-shaped catalogue (`collections.ts`, `products.ts`, `sizes.ts`, `store.ts`) and the sample reviews (`reviews.ts`). Types in `src/types/`.
 - `src/lib/images.ts`: `getProductImage(handle, colour, view)`; real file in `public/products/` wins, else `public/placeholders/`.
 - `src/lib/reveal.ts`: IntersectionObserver reveals (used where GSAP is not loaded, e.g. the footer wordmark), `observePlayOnce` (play-once scenes, Phase 5 reviews), `useReducedMotion`, `prefersReducedMotion`.

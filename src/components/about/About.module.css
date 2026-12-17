@@ -92,6 +92,7 @@
   font-size: var(--font-size-lg);
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
 }
 
 .stepTitle {
@@ -157,6 +158,9 @@
 
 .collectionName {
   font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
+  line-height: var(--line-height-tight);
 }
 
 .collectionLink {

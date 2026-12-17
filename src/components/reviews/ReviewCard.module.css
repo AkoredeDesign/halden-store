@@ -33,6 +33,7 @@
   font-family: var(--font-heading);
   font-size: var(--font-size-sm);
   letter-spacing: var(--letter-spacing-label);
+  font-weight: var(--font-weight-semibold);
 }
 
 .avatar[data-tint="1"] {
@@ -75,7 +76,7 @@
   background: var(--color-dark-bg);
   color: var(--color-dark-text);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
 }
 
@@ -100,7 +101,7 @@
   border: var(--border-hairline) solid var(--color-border);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
 }
 

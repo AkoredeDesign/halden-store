@@ -49,10 +49,11 @@
   font-family: var(--font-heading);
   font-size: var(--font-size-wordmark);
   line-height: 1;
-  letter-spacing: var(--letter-spacing-heading);
+  letter-spacing: var(--letter-spacing-wordmark);
   color: var(--color-hero-word);
   user-select: none;
   pointer-events: none;
+  font-weight: var(--font-weight-semibold);
 }
 
 .letter {
@@ -69,7 +70,7 @@
 
 .eyebrow {
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   color: var(--color-text-muted);
 }
@@ -78,6 +79,7 @@
   font-size: var(--font-size-hero);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-heading);
+  font-weight: var(--font-weight-medium);
 }
 
 /* Each word rises inside its own line mask. */
@@ -203,6 +205,7 @@
   letter-spacing: var(--letter-spacing-label);
   color: var(--color-text-muted);
   transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+  font-weight: var(--font-weight-semibold);
 }
 
 .cueLine {

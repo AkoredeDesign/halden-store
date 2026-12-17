@@ -24,6 +24,8 @@
 .newsTitle {
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .newsText,
@@ -101,7 +103,7 @@
   margin-block-end: var(--space-2);
   font-family: var(--font-body);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   color: var(--color-dark-text-muted);
 }
@@ -215,8 +217,9 @@
   font-family: var(--font-heading);
   font-size: var(--font-size-wordmark);
   line-height: 1;
-  letter-spacing: var(--letter-spacing-heading);
+  letter-spacing: var(--letter-spacing-wordmark);
   user-select: none;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* Letters rise from below the line (reveal.ts sets data-reveal states). */

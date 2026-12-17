@@ -58,10 +58,11 @@
   font-family: var(--font-heading);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-semibold);
 }
 
 .price {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 

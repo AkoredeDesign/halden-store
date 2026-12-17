@@ -61,6 +61,8 @@
 .title {
   font-size: var(--font-size-4xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .lead {
@@ -84,7 +86,7 @@
 .number dd {
   margin: 0;
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--letter-spacing-label);
 }

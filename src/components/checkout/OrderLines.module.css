@@ -62,5 +62,5 @@
 
 .price {
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }

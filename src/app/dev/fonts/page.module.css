@@ -26,81 +26,6 @@
   color: var(--color-text-muted);
 }
 
-.grid {
-  display: grid;
-  gap: var(--space-6);
-}
-
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Each sample re-declares the font variables through the pairing's classes. */
-.sample {
-  display: grid;
-  align-content: start;
-  gap: var(--space-5);
-  padding: var(--space-8) var(--space-6);
-  border-radius: var(--radius-28);
-  background: var(--color-surface);
-  font-family: var(--font-body);
-}
-
-.pairLabel {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-label);
-  color: var(--color-text-muted);
-}
-
-.hero {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-4xl);
-  line-height: var(--line-height-tight);
-  letter-spacing: var(--letter-spacing-heading);
-  text-wrap: balance;
-}
-
-.product {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.productTitle {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-2xl);
-  line-height: var(--line-height-snug);
-  letter-spacing: var(--letter-spacing-heading);
-}
-
-.tagline {
-  color: var(--color-text-muted);
-}
-
-.price {
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-
-.body {
-  line-height: var(--line-height-body);
-}
-
-.button {
-  justify-self: start;
-  min-block-size: var(--tap-target-min);
-  padding-inline: var(--space-6);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
 /* ---- Round 2 (Phase 7b) ----------------------------------------------
  * Each option sets the same custom properties; the sample reads only those.
  * Display family: hero, section heading and product page name (all 28 px and
@@ -278,7 +203,7 @@
 /* A: high-contrast didone. Small x-height, so a little larger; hairlines need 500 below hero size. */
 .optionA {
   --o-display: var(--round2-display-a);
-  --o-body: var(--round2-body-a);
+  --o-body: var(--font-body);
   --o-hero-desktop: 6rem;
   --o-hero-phone: 2.5rem;
   --o-hero-weight: 400;
@@ -297,30 +222,6 @@
   --o-small-weight: 600;
   --o-button-weight: 500;
   --o-button-tracking: 0.01em;
-}
-
-/* B: wide geometric sans; smaller sizes, tight tracking and leading. */
-.optionB {
-  --o-display: var(--round2-sans-b);
-  --o-body: var(--round2-sans-b);
-  --o-hero-desktop: 5.25rem;
-  --o-hero-phone: 2.25rem;
-  --o-hero-weight: 500;
-  --o-hero-leading: 1;
-  --o-hero-tracking: -0.03em;
-  --o-section-desktop: 2.25rem;
-  --o-section-phone: 1.875rem;
-  --o-section-weight: 600;
-  --o-section-leading: 1.1;
-  --o-section-tracking: -0.025em;
-  --o-title-desktop: 2.25rem;
-  --o-title-phone: 1.875rem;
-  --o-body-size: 0.9375rem;
-  --o-body-weight: 500;
-  --o-body-leading: 1.65;
-  --o-small-weight: 600;
-  --o-button-weight: 600;
-  --o-button-tracking: 0;
 }
 
 /* C: light geometric sans; small x-height, so body a step up and loose leading. */
@@ -347,35 +248,30 @@
   --o-button-tracking: 0.02em;
 }
 
-/* D: control, the site's own values. */
-.optionD {
+/* The site font at the site's own values. */
+.optionSite {
   --o-display: var(--font-heading);
-  --o-body: var(--round2-body-a);
+  --o-body: var(--font-body);
   --o-hero-desktop: 6rem;
-  --o-hero-phone: 2.375rem;
-  --o-hero-weight: var(--font-weight-regular);
+  --o-hero-phone: 2.25rem;
+  --o-hero-weight: var(--font-weight-medium);
   --o-hero-leading: var(--line-height-tight);
   --o-hero-tracking: var(--letter-spacing-heading);
   --o-section-desktop: var(--font-size-3xl);
   --o-section-phone: var(--font-size-2xl);
-  --o-section-weight: var(--font-weight-regular);
-  --o-section-leading: var(--line-height-snug);
+  --o-section-weight: var(--font-weight-medium);
+  --o-section-leading: var(--line-height-tight);
   --o-section-tracking: var(--letter-spacing-heading);
   --o-title-desktop: var(--font-size-3xl);
   --o-title-phone: var(--font-size-2xl);
   --o-body-size: var(--font-size-base);
   --o-body-weight: var(--font-weight-regular);
   --o-body-leading: var(--line-height-body);
-  --o-small-weight: 600;
-  --o-button-weight: var(--font-weight-medium);
-  --o-button-tracking: 0;
+  --o-small-weight: var(--font-weight-semibold);
+  --o-button-weight: var(--font-weight-semibold);
+  --o-button-tracking: var(--letter-spacing-label);
 }
 
-.roundTitle {
-  margin-block-end: var(--space-6);
-  font-size: var(--font-size-2xl);
-  line-height: var(--line-height-snug);
-}
 
 /* Under 1024 px: only the phone samples, edge to edge, so the text column is
    the real phone width (viewport minus the gutters). Desktop samples need room. */

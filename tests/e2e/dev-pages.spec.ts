@@ -12,7 +12,7 @@ test.describe("dev pages (next dev)", () => {
       await page.setViewportSize({ width, height: 900 });
       const response = await page.goto("/dev/fonts");
       expect(response?.status()).toBe(200);
-      await expect(page.getByRole("heading", { name: "Font pairings" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Font samples" })).toBeVisible();
     });
   }
 

@@ -57,7 +57,7 @@
 
 .label {
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   color: var(--color-text-muted);
 }
@@ -128,7 +128,7 @@
 .groupTitle {
   font-family: var(--font-body);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   color: var(--color-text-muted);
 }
@@ -187,6 +187,7 @@
   font-family: var(--font-heading);
   font-size: var(--font-size-xl);
   line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-semibold);
 }
 
 .emptyText {
@@ -243,6 +244,7 @@
   font-family: var(--font-heading);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-semibold);
 }
 
 .meta {
@@ -259,7 +261,7 @@
 
 .price {
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* Matched text: an underline in the accent and the full text colour (no background, so contrast holds). */

@@ -61,6 +61,8 @@
 .title {
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 /* Each word rises from below its own line: the mask clips it. */

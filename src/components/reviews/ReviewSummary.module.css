@@ -22,6 +22,7 @@
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-heading);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
 }
 
 .overallText {

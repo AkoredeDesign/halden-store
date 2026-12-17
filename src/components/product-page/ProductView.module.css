@@ -126,7 +126,7 @@
   border: var(--border-hairline) solid var(--color-border);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   text-decoration: none;
   transition: transform var(--motion-duration-fast) var(--motion-ease-out);
@@ -139,6 +139,8 @@
 .title {
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 /* The rating under the title: a link to the reviews (44 px target). */
@@ -162,7 +164,7 @@
 
 .price {
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 

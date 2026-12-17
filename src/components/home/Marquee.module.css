@@ -25,9 +25,10 @@
   align-items: center;
   font-family: var(--font-heading);
   font-size: var(--font-size-3xl);
-  line-height: var(--line-height-snug);
+  line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-heading);
   white-space: nowrap;
+  font-weight: var(--font-weight-medium);
 }
 
 /* A small cognac dot between materials (decorative, large accent use). */

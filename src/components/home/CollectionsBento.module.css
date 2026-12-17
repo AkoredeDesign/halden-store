@@ -17,6 +17,8 @@
 .title {
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .intro {
@@ -80,6 +82,8 @@
 .name {
   font-size: var(--font-size-2xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .copy {
@@ -96,7 +100,7 @@
 }
 
 .price {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 

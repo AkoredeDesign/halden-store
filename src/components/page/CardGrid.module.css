@@ -19,7 +19,7 @@
 
 .formLabel {
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   color: var(--color-text-muted);
 }
@@ -98,7 +98,9 @@
 .emptyTitle {
   font-family: var(--font-heading);
   font-size: var(--font-size-2xl);
-  line-height: var(--line-height-snug);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .emptyText {

@@ -34,7 +34,7 @@
 
 .eyebrow {
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   color: var(--color-text-muted);
 }
@@ -43,6 +43,8 @@
   margin-block-start: var(--space-2);
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 /* Progress: shown only while pinned (decorative; aria-hidden). */
@@ -112,11 +114,15 @@
   line-height: var(--line-height-tight);
   font-variant-numeric: tabular-nums;
   color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .panelTitle {
   font-size: var(--font-size-2xl);
-  line-height: var(--line-height-snug);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .text {

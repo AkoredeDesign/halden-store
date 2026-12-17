@@ -47,8 +47,9 @@
   min-block-size: var(--tap-target-min);
   font-family: var(--font-heading);
   font-size: var(--font-size-xl);
-  letter-spacing: var(--letter-spacing-heading);
+  letter-spacing: var(--letter-spacing-wordmark);
   text-decoration: none;
+  font-weight: var(--font-weight-semibold);
 }
 
 .close {
@@ -81,6 +82,8 @@
   font-size: var(--font-size-2xl);
   letter-spacing: var(--letter-spacing-heading);
   text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
 }
 
 .link[aria-current="page"] {

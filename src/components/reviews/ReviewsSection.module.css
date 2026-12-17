@@ -24,6 +24,9 @@
 .heading {
   font-size: var(--font-size-2xl);
   scroll-margin-block-start: calc(var(--header-height) + var(--space-4));
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
+  line-height: var(--line-height-tight);
 }
 
 .heading:focus {
@@ -36,7 +39,7 @@
   border: var(--border-hairline) solid var(--color-input-border);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
 }
 

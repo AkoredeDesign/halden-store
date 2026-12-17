@@ -56,6 +56,7 @@
   font-family: var(--font-heading);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-semibold);
 }
 
 .nameLink {
@@ -128,7 +129,7 @@
 
 .price {
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 .item[data-available="false"] .price {

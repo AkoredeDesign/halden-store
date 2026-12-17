@@ -219,6 +219,8 @@
   line-height: var(--line-height-tight);
   font-variant-numeric: tabular-nums;
   color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 /* On sand: espresso only (umber is 4.7, fine, but the message must read clearly). */

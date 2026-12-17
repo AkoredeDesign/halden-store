@@ -9,7 +9,7 @@
   border: var(--border-hairline) solid transparent;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   text-decoration: none;
   white-space: nowrap;

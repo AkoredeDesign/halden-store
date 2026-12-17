@@ -119,9 +119,15 @@
 
   /* ---------------------------------------------------------------------
    * Type
-   * --font-heading and --font-body are defined by next/font in
-   * src/styles/fonts.ts (the one place the pairing is chosen).
+   * One family, Plus Jakarta Sans (Phase 7b): next/font defines --font-sans
+   * in src/styles/fonts.ts (the one place the font is chosen). Headings and
+   * body share it; weight and tracking make the difference:
+   *   large headings (28 px and up): 500, --letter-spacing-heading, tight;
+   *   small headings, card names, labels, prices: 600, normal tracking;
+   *   body: 400; wordmark: 600, --letter-spacing-wordmark.
    * ------------------------------------------------------------------- */
+  --font-heading: var(--font-sans, system-ui, sans-serif);
+  --font-body: var(--font-sans, system-ui, sans-serif);
   --font-size-xs: 0.75rem; /* 12 */
   --font-size-sm: 0.875rem; /* 14 */
   --font-size-base: 1rem; /* 16 */
@@ -137,15 +143,17 @@
   /* Giant decorative wordmark (hero and footer), sized to fit the width. */
   --font-size-wordmark: clamp(5rem, 21vw, 20rem);
 
-  --line-height-tight: 1.05;
+  --line-height-tight: 1.04;
   --line-height-snug: 1.2;
   --line-height-body: 1.55;
 
-  --letter-spacing-heading: -0.02em;
+  --letter-spacing-heading: -0.03em;
+  --letter-spacing-wordmark: 0.02em;
   --letter-spacing-label: 0.04em;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 
   /* ---------------------------------------------------------------------
    * Layout

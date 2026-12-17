@@ -17,6 +17,9 @@
 
 .title {
   font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
+  line-height: var(--line-height-tight);
 }
 
 .layout {
@@ -56,6 +59,9 @@
 .stepTitle {
   font-size: var(--font-size-2xl);
   scroll-margin-block-start: calc(var(--header-height) + var(--space-6));
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
+  line-height: var(--line-height-tight);
 }
 
 .stepTitle:focus {
@@ -82,6 +88,7 @@
   padding: 0;
   font-family: var(--font-heading);
   font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
 }
 
 .pair {
@@ -128,7 +135,7 @@
 
 .methodPrice {
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 .actions {
@@ -149,7 +156,7 @@
   background: var(--color-text);
   color: var(--color-page);
   font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   cursor: pointer;
   transition: transform var(--motion-duration-fast) var(--motion-ease-out);
@@ -216,6 +223,7 @@
 .emptyTitle {
   font-family: var(--font-heading);
   font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
 }
 
 .noscript {

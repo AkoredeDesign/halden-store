@@ -1,17 +1,30 @@
 /**
- * The ONE place the font pairing is chosen.
+ * The ONE place the site font is chosen.
  *
- * To switch pairing, change the single import path below to
- * "./fonts/pairing-a", "./fonts/pairing-b" or "./fonts/pairing-c".
- * Compare them at /dev/fonts (development only).
+ * Plus Jakarta Sans for display and body (Phase 7b, option B of the second
+ * round at /dev/fonts, picked by the owner in December 2026). One variable
+ * file from next/font (self-hosted), covering the weights the site uses:
+ * 400 body, 500 large headings, 600 small headings, labels and prices.
+ * It defines --font-sans; tokens.css points --font-heading and --font-body
+ * at it.
  *
- * Each pairing is two self-hosted families (next/font), at most four weights
- * in total, exposed as the CSS variables --font-heading and --font-body.
- * Chosen: B (Newsreader and Instrument Sans), picked by the owner in December 2026.
+ * display "swap" (Phase 2, owner's decision after the Slow 4G test,
+ * BUILD-PLAN.md): the web font always shows, even on a slow first visit. The
+ * cost is a tiny layout shift on desktop only, kept small by preloading and
+ * by next/font's size-matched fallback (adjustFontFallback), both set
+ * explicitly.
  */
-import { body, heading, label } from "./fonts/pairing-b";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
-/** Class names that define --font-heading and --font-body; put on <html>. */
-export const fontVariables = `${heading.variable} ${body.variable}`;
+export const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  preload: true,
+  adjustFontFallback: true,
+  variable: "--font-sans",
+});
 
-export const activePairingLabel = label;
+/** Class name that defines --font-sans; put on <html>. */
+export const fontVariables = sans.variable;
+
+export const activeFontLabel = "Plus Jakarta Sans (variable, 400 to 600)";

@@ -17,6 +17,8 @@
 .title {
   font-size: var(--font-size-3xl);
   line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .all {
@@ -24,7 +26,7 @@
   align-items: center;
   min-block-size: var(--tap-target-min);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-label);
   text-underline-offset: var(--space-1);
 }
