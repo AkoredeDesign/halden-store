@@ -1,4 +1,4 @@
-// npm run images:prepare [-- --dry-run]
+// npm run images:prepare [-- --dry-run] [--only=<part of a source name>]
 // Turns the source photos in image-source/ into the WebP files the site reads
 // (public/products, public/collections, public/materials), named as
 // src/lib/images.ts expects. Phase 7. Uses sharp, a pinned devDependency
@@ -19,7 +19,13 @@
 //   pair    the same, subject height 70% of the canvas height
 //   detail  centre cover-crop to 4:5, 2000 x 2500
 //   hero    needs a real alpha channel (fails otherwise); trimmed, 80% of the
-//           width, centred on a transparent 2000 x 2500 canvas; edge fringe report
+//           width, centred on a transparent 2000 x 2500 canvas; edge fringe report.
+//           Edge clean-up on the canvas (Phase 7b step 4, the shoe now sits over
+//           the dark wordmark): the alpha edge is eroded about 1.5 px (3 x 3
+//           minimum) and softened (gaussian, sigma 0.6, never past the eroded
+//           edge's source), and the colour of every pixel within 3 px of the edge
+//           is replaced by colour pulled outwards from the opaque interior, so no
+//           light fringe from the original background is left. Reported after.
 //   collections  1:1, 2000 x 2000
 //   materials    suede and stitching as detail; sole 3:2, 3000 x 2000
 // Warnings: upscaling above 1.5x, ratios, a background more than 6 levels from
@@ -27,6 +33,7 @@
 // seam step over 2 levels. After the table: the 5 worst seam scores (largest
 // mean brightness step across an extended source edge, side and pair views).
 // --dry-run encodes in memory and prints the table without writing anything.
+// --only=<text> prepares only the sources whose path contains <text>.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -34,6 +41,7 @@ import { allImageBases } from "./lib/image-plan.mjs";
 import { root } from "./lib/tokens.mjs";
 
 const DRY_RUN = process.argv.includes("--dry-run");
+const ONLY = process.argv.find((arg) => arg.startsWith("--only="))?.slice("--only=".length) ?? "";
 const SOURCE = path.join(root, "image-source");
 const PUBLIC = path.join(root, "public");
 const INPUT_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp"]);
@@ -66,6 +74,8 @@ const ALPHA_THRESHOLD = 8;
 const FRINGE_ALPHA = { min: 16, max: 239 };
 const FRINGE_LIGHT = 200;
 const OPAQUE = { r: 255, g: 255, b: 255 };
+const EDGE_SOFTEN_SIGMA = 0.6; // after the 3 x 3 erosion (about 1.4 px)
+const EDGE_BAND = 3; // px from the edge whose colour is replaced by the interior's
 
 const known = new Set(allImageBases());
 const rows = [];
@@ -174,6 +184,114 @@ async function placeSubject(raw, box, scale, canvas, cx, cy) {
     .png()
     .toBuffer();
   return { input, left, top };
+}
+
+/**
+ * Hero edge clean-up on the placed RGBA canvas (in place). 1) Erode the alpha
+ * by a 3 x 3 minimum (about 1.4 px), soften it with a small gaussian, and never
+ * let it grow past the original alpha. 2) De-contaminate: every pixel within
+ * EDGE_BAND px (chessboard distance) of a pixel that is not fully opaque takes
+ * the mean colour of its neighbours one step further inside, level by level
+ * from the interior outwards, so the edge carries the shoe's own colour and
+ * none of the light background it was cut from.
+ */
+async function cleanHeroEdge(data, width, height) {
+  const n = width * height;
+  const alpha = new Uint8Array(n);
+  for (let i = 0; i < n; i += 1) alpha[i] = data[i * 4 + 3];
+
+  const eroded = new Uint8Array(n);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let min = 255;
+      for (let dy = -1; dy <= 1 && min > 0; dy += 1) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= height) { min = 0; break; }
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const xx = x + dx;
+          const a = xx < 0 || xx >= width ? 0 : alpha[yy * width + xx];
+          if (a < min) min = a;
+        }
+      }
+      eroded[y * width + x] = min;
+    }
+  }
+  const softened = await sharp(Buffer.from(eroded), { raw: { width, height, channels: 1 } })
+    .blur(EDGE_SOFTEN_SIGMA)
+    .extractChannel(0) // sharp would return 3 channels for a 1-channel raw input
+    .raw()
+    .toBuffer();
+
+  // Chessboard distance (capped) from the nearest pixel that is not fully opaque.
+  const cap = EDGE_BAND + 1;
+  const dist = new Uint8Array(n).fill(cap);
+  let frontier = [];
+  for (let i = 0; i < n; i += 1) if (alpha[i] < 255) { dist[i] = 0; frontier.push(i); }
+  const levels = [frontier];
+  for (let d = 1; d < cap; d += 1) {
+    const next = [];
+    for (const i of frontier) {
+      const x = i % width;
+      const y = (i - x) / width;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const xx = x + dx;
+          const yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
+          const j = yy * width + xx;
+          if (dist[j] === cap) { dist[j] = d; next.push(j); }
+        }
+      }
+    }
+    levels.push(next);
+    frontier = next;
+  }
+  // From the innermost band level out to the edge: mean colour of the
+  // neighbours one level further in (already clean).
+  for (let d = cap - 1; d >= 0; d -= 1) {
+    for (const i of levels[d]) {
+      if (softened[i] === 0 && alpha[i] === 0) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      let r = 0, g = 0, b = 0, count = 0;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const xx = x + dx;
+          const yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
+          const j = yy * width + xx;
+          if (dist[j] <= d) continue;
+          r += data[j * 4];
+          g += data[j * 4 + 1];
+          b += data[j * 4 + 2];
+          count += 1;
+        }
+      }
+      if (count > 0) {
+        data[i * 4] = Math.round(r / count);
+        data[i * 4 + 1] = Math.round(g / count);
+        data[i * 4 + 2] = Math.round(b / count);
+        dist[i] = cap; // counts as clean for the next level out
+      }
+    }
+  }
+  for (let i = 0; i < n; i += 1) data[i * 4 + 3] = Math.min(softened[i], alpha[i]);
+}
+
+/** Mean colour of the semi-transparent edge pixels of an RGBA buffer. */
+function fringe(data) {
+  let n = 0;
+  const sum = { r: 0, g: 0, b: 0 };
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3];
+    if (a >= FRINGE_ALPHA.min && a <= FRINGE_ALPHA.max) {
+      n += 1;
+      sum.r += data[i];
+      sum.g += data[i + 1];
+      sum.b += data[i + 2];
+    }
+  }
+  return n === 0 ? null : { n, avg: { r: Math.round(sum.r / n), g: Math.round(sum.g / n), b: Math.round(sum.b / n) } };
 }
 
 const luma = (data, i) => 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
@@ -322,25 +440,21 @@ async function prepare(file, cls) {
     row.scale = fmtScale(scale);
     if (scale > MAX_UPSCALE) warn(`upscaled ${fmtScale(scale)} (over ${MAX_UPSCALE}x)`);
     // Fringe: semi-transparent pixels next to the edge of the cut-out.
-    let n = 0;
-    const sum = { r: 0, g: 0, b: 0 };
-    for (let i = 0; i < raw.data.length; i += 4) {
-      const a = raw.data[i + 3];
-      if (a >= FRINGE_ALPHA.min && a <= FRINGE_ALPHA.max) {
-        n += 1;
-        sum.r += raw.data[i];
-        sum.g += raw.data[i + 1];
-        sum.b += raw.data[i + 2];
-      }
-    }
-    if (n === 0) warn("edge: no semi-transparent pixels (hard cut-out edge)");
+    const before = fringe(raw.data);
+    if (!before) warn("edge: no semi-transparent pixels (hard cut-out edge)");
     else {
-      const avg = { r: Math.round(sum.r / n), g: Math.round(sum.g / n), b: Math.round(sum.b / n) };
-      const light = Math.min(avg.r, avg.g, avg.b) >= FRINGE_LIGHT;
-      warn(`edge fringe average ${fmtColour(avg)} over ${n} px${light ? ": looks like a white fringe" : ""}`);
+      const light = Math.min(before.avg.r, before.avg.g, before.avg.b) >= FRINGE_LIGHT;
+      warn(`source edge fringe average ${fmtColour(before.avg)} over ${before.n} px${light ? ": looks like a white fringe" : ""}`);
     }
     const layer = await placeSubject(raw, box, scale, PORTRAIT, PORTRAIT.width / 2, PORTRAIT.height / 2);
-    pipeline = sharp({ create: { ...PORTRAIT, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([layer]);
+    const canvas = await sharp({ create: { ...PORTRAIT, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([layer])
+      .raw()
+      .toBuffer();
+    await cleanHeroEdge(canvas, PORTRAIT.width, PORTRAIT.height);
+    const after = fringe(canvas);
+    if (after) warn(`edge after clean-up: average ${fmtColour(after.avg)} over ${after.n} px`);
+    pipeline = sharp(canvas, { raw: { ...PORTRAIT, channels: 4 } });
     alpha = true;
   } else {
     if (meta.hasAlpha) {
@@ -451,8 +565,8 @@ function printTable() {
   console.log(`\nTotal output: ${total.toFixed(0)} kB in ${done} file${done === 1 ? "" : "s"}; ${rows.length - done} skipped or failed.`);
 }
 
-const files = listSources();
-console.log(`images:prepare${DRY_RUN ? " (dry run: nothing is written)" : ""}: ${files.length} source file${files.length === 1 ? "" : "s"} in image-source/`);
+const files = listSources().filter((file) => !ONLY || path.join(file.sub, file.name).split(path.sep).join("/").includes(ONLY));
+console.log(`images:prepare${DRY_RUN ? " (dry run: nothing is written)" : ""}${ONLY ? ` (only "${ONLY}")` : ""}: ${files.length} source file${files.length === 1 ? "" : "s"} in image-source/`);
 if (files.length === 0) {
   console.log("Nothing to do. Put source photos in image-source/ (see docs/image-recon.md, section 10).");
   process.exit(0);
