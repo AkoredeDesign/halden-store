@@ -11,7 +11,8 @@
  * "Three collections" label visually hidden there).
  *
  * Load (hero tokens): the HALDEN letters rise one by one from below their clip
- * line once the web font is ready (at most motionLimits.maxHiddenMs); the shoe
+ * line once the wordmark font (Cormorant Garamond 500, Phase 7b step 6) is
+ * ready (at most motionLimits.maxHiddenMs); the shoe
  * settles from a slightly larger scale and a bigger tilt (transform only, it is
  * never faded, so LCP is not delayed); the headline rises word by word; the
  * buttons and the collection links fade up; the scroll cue bobs until the
@@ -80,12 +81,30 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
   /** performance.now() when the load sequence started (null: not started). */
   const loadStart = useRef<number | null>(null);
   const [split, setSplit] = useState(false);
+  const [lettersReady, setLettersReady] = useState(false);
 
   // Fonts ready, or the failsafe: nothing waits longer than maxHiddenMs.
   useEffect(() => {
     let live = true;
     const timer = window.setTimeout(() => live && setSplit(true), motionLimits.maxHiddenMs);
     document.fonts?.ready.then(() => live && setSplit(true));
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // The wordmark font alone (not every font on the page), or the same
+  // failsafe: the letters' widths come from this face.
+  useEffect(() => {
+    let live = true;
+    const go = () => live && setLettersReady(true);
+    const timer = window.setTimeout(go, motionLimits.maxHiddenMs);
+    const word = sectionRef.current?.querySelector("[data-hero-wordmark]");
+    if (word && document.fonts) {
+      const style = getComputedStyle(word);
+      document.fonts.load(`${style.fontWeight} 1em ${style.fontFamily}`, WORDMARK).then(go, go);
+    } else go();
     return () => {
       live = false;
       window.clearTimeout(timer);
@@ -192,13 +211,13 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
     sectionRef,
   );
 
-  // The HALDEN letters rise one by one once the web font is ready (or the
-  // failsafe fired): the swap changes their widths, which would move them
+  // The HALDEN letters rise one by one once the wordmark font is ready (or
+  // the failsafe fired): the swap changes their widths, which would move them
   // sideways mid-rise. Until then they wait hidden below their clip line (CSS
   // pre-hide, data-letters-ready).
   useGsapContext<HTMLElement>(
     (_context, section) => {
-      if (!split || prefersReducedMotion()) return;
+      if (!lettersReady || prefersReducedMotion()) return;
       const letters = section.querySelectorAll("[data-hero-letter]");
       const step = seconds("--motion-stagger");
       const elapsed = loadStart.current === null ? 0 : (performance.now() - loadStart.current) / 1000;
@@ -215,7 +234,7 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
         },
       );
     },
-    [split],
+    [lettersReady],
     sectionRef,
   );
 
