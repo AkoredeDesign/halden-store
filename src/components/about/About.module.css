@@ -1,7 +1,7 @@
 /*
- * About page (Phase 6a). Semantic tokens only; text on the tile tints is
- * --color-text only (umber fails on stone and cork). Motion: transform and
- * opacity only (the timeline line is scaleY).
+ * About page (Phase 6a). Semantic tokens only. Motion: transform and opacity
+ * only (the timeline line is scaleY). Phase 7b: no tinted boxes; materials
+ * are a definition list between hairlines, collections plain text blocks.
  */
 .introGrid {
   display: grid;
@@ -119,20 +119,29 @@
 
 .materials {
   display: grid;
-  gap: var(--space-4);
+  margin-block-start: var(--space-8);
+  border-block-end: var(--border-hairline) solid var(--color-border);
 }
 
+/* One row per material: the name, then what it is and where it is used. */
 .material {
   display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-6);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  gap: var(--space-2) var(--space-8);
+  padding-block: var(--space-5);
+  border-block-start: var(--border-hairline) solid var(--color-border);
 }
 
 .materialName {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+.materialText {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 40rem;
+  margin: 0;
 }
 
 .materialUse {
@@ -143,17 +152,15 @@
 /* Collections */
 .collections {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-12);
+  margin-block-start: var(--space-4);
 }
 
 .collection {
   display: grid;
   align-content: start;
   gap: var(--space-3);
-  padding: var(--space-6);
-  border-radius: var(--radius-panel);
-  background: var(--tile-tint);
-  color: var(--color-text);
+  max-inline-size: 28rem;
 }
 
 .collectionName {
@@ -163,23 +170,16 @@
   line-height: var(--line-height-tight);
 }
 
+/* A plain underlined text link, 44 px tall. */
 .collectionLink {
   justify-self: start;
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap-target-min);
-  padding-inline: var(--space-5);
-  margin-block-start: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-text);
-  color: var(--color-page);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-.collectionLink:active {
-  transform: scale(0.96);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: var(--space-1);
 }
 
 .conceptList {
@@ -202,8 +202,8 @@
 }
 
 @media (min-width: 640px) {
-  .materials {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .material {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 
   .materialsImage {
@@ -233,21 +233,13 @@
     --frame-ratio: 4 / 5;
   }
 
-  .materials {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .materialsImage {
     --frame-ratio: 21 / 8;
   }
 
   .collections {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .collectionLink {
-    transition: none;
-  }
-}

@@ -178,9 +178,9 @@
 .empty {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-5);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  /* Plain text under a hairline (Phase 7b, was a tinted box). */
+  padding-block: var(--space-5);
+  border-block-start: var(--border-hairline) solid var(--color-border);
 }
 
 .emptyTitle {

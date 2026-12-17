@@ -90,9 +90,9 @@
   display: grid;
   gap: var(--space-5);
   margin-block-end: var(--space-16);
-  padding: var(--space-8) var(--space-6);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
+  /* Plain text between hairlines (Phase 7b, was a tinted panel). */
+  padding-block: var(--space-10);
+  border-block: var(--border-hairline) solid var(--color-border);
 }
 
 .emptyTitle {

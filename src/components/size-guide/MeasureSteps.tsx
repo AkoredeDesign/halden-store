@@ -60,9 +60,10 @@ export function MeasureSteps() {
       {steps.map((step, index) => (
         <li key={step.title} className={styles.measureStep} data-reveal="" style={{ "--reveal-index": index } as CSSProperties}>
           {step.art}
-          <h3 className={styles.measureTitle}>
-            <span className={styles.measureNumber}>{index + 1}.</span> {step.title}
-          </h3>
+          <p className={styles.measureNumber} aria-hidden="true">
+            Step {index + 1}
+          </p>
+          <h3 className={styles.measureTitle}>{step.title}</h3>
           <p className={styles.measureText}>{step.text}</p>
         </li>
       ))}

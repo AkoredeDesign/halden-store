@@ -70,9 +70,9 @@
 .note {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  /* Beside a hairline (Phase 7b, was a tinted card). */
+  padding-inline-start: var(--space-4);
+  border-inline-start: var(--border-hairline) solid var(--color-border);
   font-size: var(--font-size-sm);
 }
 

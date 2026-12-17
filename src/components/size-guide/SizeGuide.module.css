@@ -4,10 +4,12 @@
  * small text. Motion: transform and opacity only.
  */
 
-/* How to measure */
+/* How to measure: illustrated instructions. Phase 7b: the drawings stand on the
+ * page, no tinted frame. Phones: drawing left, text right. From 768 px:
+ * three columns, the drawing above a "Step n" label. */
 .measure {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -15,32 +17,51 @@
 
 .measureStep {
   display: grid;
-  grid-template-columns: var(--space-24) minmax(0, 1fr);
+  grid-template-columns: var(--space-20) minmax(0, 1fr);
   column-gap: var(--space-5);
-  row-gap: var(--space-2);
+  row-gap: var(--space-1);
   align-items: start;
+  align-content: start;
 }
 
 .measureArt {
-  grid-row: span 2;
-  inline-size: var(--space-24);
+  grid-row: span 3;
+  inline-size: var(--space-20);
   block-size: auto;
-  padding: var(--space-2);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
   color: var(--color-text);
 }
 
-.measureTitle {
-  font-size: var(--font-size-xl);
+.measureNumber {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-muted);
 }
 
-.measureNumber {
-  color: var(--color-accent);
+.measureTitle {
+  font-size: var(--font-size-lg);
 }
 
 .measureText {
   color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .measure {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-10);
+  }
+
+  .measureStep {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+
+  .measureArt {
+    grid-row: auto;
+    inline-size: var(--space-24);
+    margin-block-end: var(--space-4);
+  }
 }
 
 .artPaper {
@@ -249,7 +270,46 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap-target-min);
+  font-weight: var(--font-weight-semibold);
   text-underline-offset: 0.2em;
+}
+
+/* Fit by shoe: a two-column definition list between hairlines. */
+.fitList {
+  display: grid;
+  max-inline-size: 52rem;
+  margin: 0;
+  border-block-end: var(--border-hairline) solid var(--color-border);
+}
+
+.fitRow {
+  display: grid;
+  gap: 0 var(--space-8);
+  padding-block: var(--space-3) var(--space-4);
+  border-block-start: var(--border-hairline) solid var(--color-border);
+}
+
+.fitShoe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+}
+
+.fitCollection {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.fitNote {
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .fitRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: baseline;
+  }
 }
 
 @media (min-width: 768px) {

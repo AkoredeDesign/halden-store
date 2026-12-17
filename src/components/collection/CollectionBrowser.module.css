@@ -161,9 +161,9 @@
   display: grid;
   justify-items: center;
   gap: var(--space-3);
+  /* Plain text between hairlines (Phase 7b, was a tinted panel). */
   padding: var(--space-16) var(--space-6);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
+  border-block: var(--border-hairline) solid var(--color-border);
   text-align: center;
 }
 

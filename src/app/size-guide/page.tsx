@@ -103,31 +103,22 @@ export default function SizeGuidePage() {
           </h2>
           <p className={styles.sectionText}>The fit note for every style, as on its product page.</p>
         </div>
-        <div className={styles.tableWrap} tabIndex={0} role="group" aria-labelledby="fit-title">
-          <table className={styles.table} data-fit-table="">
-            <caption>Fit notes for all {products.length} shoes</caption>
-            <thead>
-              <tr>
-                <th scope="col">Shoe</th>
-                <th scope="col">Collection</th>
-                <th scope="col">Fit</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((product) => (
-                <tr key={product.handle} data-fit-row={product.handle}>
-                  <th scope="row">
-                    <Link href={`/products/${product.handle}`} className={guideStyles.shoeLink}>
-                      {product.title}
-                    </Link>
-                  </th>
-                  <td>{getCollection(product.collection).title}</td>
-                  <td>{product.fitNote}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {/* A two-column definition list (Phase 7b): the size chart above is a table, so this section is not one too. */}
+        <dl className={guideStyles.fitList} data-fit-list="">
+          {products.map((product) => (
+            <div key={product.handle} className={guideStyles.fitRow} data-fit-row={product.handle}>
+              <dt className={guideStyles.fitShoe}>
+                <Link href={`/products/${product.handle}`} className={guideStyles.shoeLink}>
+                  {product.title}
+                </Link>
+                <span className={guideStyles.fitCollection}>{getCollection(product.collection).title}</span>
+              </dt>
+              <dd className={guideStyles.fitNote} data-fit-note="">
+                {product.fitNote}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className={styles.section} aria-labelledby="exchange-title">

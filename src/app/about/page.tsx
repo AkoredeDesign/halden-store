@@ -86,19 +86,22 @@ export default function AboutPage() {
           alt="Side view of a gum rubber sole with stitching along the welt, under sand suede"
           sizes="(min-width: 1280px) 1240px, 100vw"
         />
-        <RevealScope as="ul" group className={aboutStyles.materials}>
+        {/* A two-column definition list between hairline rules (Phase 7b, was four tinted cards). */}
+        <RevealScope as="dl" group className={aboutStyles.materials}>
           {materialFacts.map((material, index) => (
-            <li
+            <div
               key={material.name}
               className={aboutStyles.material}
               data-reveal=""
               data-material-card=""
               style={{ "--reveal-index": index } as CSSProperties}
             >
-              <h3 className={aboutStyles.materialName}>{material.name}</h3>
-              <p>{material.text}</p>
-              <p className={aboutStyles.materialUse}>{material.usedIn}</p>
-            </li>
+              <dt className={aboutStyles.materialName}>{material.name}</dt>
+              <dd className={aboutStyles.materialText}>
+                <p>{material.text}</p>
+                <p className={aboutStyles.materialUse}>{material.usedIn}</p>
+              </dd>
+            </div>
           ))}
         </RevealScope>
       </section>
@@ -109,13 +112,15 @@ export default function AboutPage() {
             Three collections
           </h2>
         </div>
+        {/* Plain text blocks with generous spacing (Phase 7b, was three tinted panels). */}
         <RevealScope as="ul" group className={aboutStyles.collections}>
           {collections.map((collection, index) => (
             <li
               key={collection.handle}
               className={aboutStyles.collection}
               data-reveal=""
-              style={{ "--reveal-index": index, "--tile-tint": `var(${collection.tintToken})` } as CSSProperties}
+              data-about-collection=""
+              style={{ "--reveal-index": index } as CSSProperties}
             >
               <h3 className={aboutStyles.collectionName}>{collection.title}</h3>
               <p>{collection.description}</p>

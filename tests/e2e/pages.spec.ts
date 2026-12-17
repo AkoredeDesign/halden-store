@@ -186,7 +186,7 @@ test.describe("size guide", () => {
     for (const product of products) {
       const row = page.locator(`[data-fit-row="${product.handle}"]`);
       await expect(row.getByRole("link", { name: product.title })).toHaveAttribute("href", `/products/${product.handle}`);
-      await expect(row.locator("td").last()).toHaveText(product.fitNote);
+      await expect(row.locator("[data-fit-note]")).toHaveText(product.fitNote);
     }
     await expect(page.locator("[data-exchange-note]")).toContainText(`${RETURN_WINDOW_DAYS} days`);
   });

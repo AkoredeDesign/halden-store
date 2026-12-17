@@ -167,9 +167,9 @@
   display: grid;
   gap: var(--space-4);
   justify-items: start;
-  padding: var(--space-8) var(--space-6);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  /* Plain text between hairlines (Phase 7b, was a tinted box). */
+  padding-block: var(--space-8);
+  border-block: var(--border-hairline) solid var(--color-border);
 }
 
 .secondaryButton {
