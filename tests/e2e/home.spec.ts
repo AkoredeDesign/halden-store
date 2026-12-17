@@ -430,6 +430,44 @@ test.describe("home page", () => {
   });
 });
 
+test.describe("footer layout", () => {
+  test("a wrapped help link reads as one row, clear of its neighbours (390)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const m = await page.evaluate(() => {
+      const text = (label: string) => {
+        const link = [...document.querySelectorAll("footer nav a")].find((el) => el.textContent === label)!;
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const rects = [...range.getClientRects()];
+        return { top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)), lines: new Set(rects.map((r) => Math.round(r.top))).size };
+      };
+      return { before: text("Fit notes"), shipping: text("Shipping and returns"), after: text("Care") };
+    });
+    // The gap between text lines of different rows is clearly larger than inside the wrapped row.
+    expect(m.shipping.top - m.before.bottom).toBeGreaterThanOrEqual(16);
+    expect(m.after.top - m.shipping.bottom).toBeGreaterThanOrEqual(16);
+  });
+
+  for (const width of [390, 1440]) {
+    test(`the bottom bar rule and notice line up with the footer content at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/", { waitUntil: "networkidle" });
+      const m = await page.evaluate(() => {
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const notice = rect("footer [data-footer-notice]");
+        const lead = rect("footer h2");
+        const nav = rect("footer nav[aria-label='Footer']");
+        const style = getComputedStyle(document.querySelector("footer [data-footer-notice]")!);
+        return { left: notice.left, right: notice.right, contentLeft: lead.left, contentRight: nav.right, rule: style.borderTopWidth };
+      });
+      expect(m.rule).toBe("1px");
+      expect(Math.abs(m.left - m.contentLeft)).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.right - m.contentRight)).toBeLessThanOrEqual(1);
+    });
+  }
+});
+
 test.describe("home page, reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

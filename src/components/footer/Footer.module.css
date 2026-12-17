@@ -158,10 +158,15 @@
   list-style: none;
 }
 
+/* A link that wraps (phones: "Shipping and returns") keeps its two lines
+   together (snug) and gets padding above and below, so it reads as one row,
+   clear of its neighbours. One-line rows stay 44 px tall. */
 .link {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap-target-min);
+  padding-block: var(--space-2);
+  line-height: var(--line-height-snug);
   text-decoration: none;
 }
 
@@ -236,14 +241,17 @@
 }
 
 /* ---- Bottom bar and wordmark ---------------------------------------- */
-/* One small muted line: the concept-store notice. */
+/* One small muted line: the concept-store notice. The rule sits on the
+   notice, not on the container, so it spans the content width (the container
+   padding would carry it out to the gutters) and lines up with the columns
+   above on both sides. */
 .bottom {
   margin-block-start: var(--space-12);
-  padding-block-start: var(--space-6);
-  border-block-start: var(--border-hairline) solid var(--color-dark-text-muted);
 }
 
 .notice {
+  padding-block-start: var(--space-6);
+  border-block-start: var(--border-hairline) solid var(--color-dark-text-muted);
   font-size: var(--font-size-sm);
   color: var(--color-dark-text-muted);
 }
