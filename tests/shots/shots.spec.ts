@@ -1,16 +1,18 @@
 import { renameSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { nextFrames, waitForAnimations, waitForReveals } from "../e2e/helpers";
-import { MAX_SHOTS, SHOT_SIZES, SHOTS } from "./shots";
+import { DEV_SHOT_SETS, MAX_SHOTS, SHOT_SIZES, SHOTS as PHASE_SHOTS } from "./shots";
 
 // Run through `npm run shots -- phase-N [--video]` only (scripts/shots.mjs
 // checks the phase and sets these).
 const phase = process.env.SHOTS_PHASE ?? "";
 const video = process.env.SHOTS_VIDEO === "1";
 const dir = `docs/screenshots/${phase}`;
+const devSet = DEV_SHOT_SETS[phase];
+const SHOTS = devSet ?? PHASE_SHOTS;
 
 test.beforeAll(() => {
-  if (!/^phase-\d+[a-z]?(-\d+)?$/.test(phase)) throw new Error("Run through `npm run shots -- phase-N`.");
+  if (!devSet && !/^phase-\d+[a-z]?(-\d+)?$/.test(phase)) throw new Error("Run through `npm run shots -- phase-N`.");
   if (SHOTS.length > MAX_SHOTS) throw new Error(`At most ${MAX_SHOTS} screenshots per phase.`);
 });
 
@@ -26,7 +28,8 @@ for (const shot of SHOTS) {
         for (const [key, value] of Object.entries(storage.session ?? {})) sessionStorage.setItem(key, JSON.stringify(value));
       }, shot.storage);
     }
-    const response = await page.goto(shot.path, { waitUntil: "networkidle" });
+    // next dev keeps a socket open, so a dev set waits for load (and its own act).
+    const response = await page.goto(shot.path, { waitUntil: devSet ? "load" : "networkidle" });
     if (shot.status) expect(response?.status()).toBe(shot.status);
     else expect(response?.status()).toBeLessThan(400);
     await page.evaluate(() => document.fonts.ready);

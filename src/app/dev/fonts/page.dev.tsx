@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { getProductImage } from "@/lib/images";
 import { activeFontLabel } from "@/styles/fonts";
 import { round2Options, type Round2Option } from "./round-2";
+import { WordmarkCandidates } from "./WordmarkCandidates";
+import { wordmarkCandidates } from "./wordmark-fonts";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Fonts (dev)" };
@@ -50,12 +53,18 @@ export default function FontsPage() {
         <p className={styles.kicker}>Development only</p>
         <h1 className={styles.title}>Font samples</h1>
         <p className={styles.lede}>
-          The active font and two experiments on the same Halden content, on the oatmeal page and on the hero gradient,
+          First the wordmark candidates (Phase 7b step 5), then round 2: the active font and two experiments on the same Halden content, on the oatmeal page and on the hero gradient,
           at desktop and phone sizes. The display family appears only at 28 px and above (hero, section heading,
           product page name); the card name below it is the body family in semibold. Active in the app:{" "}
           {activeFontLabel}. Nothing here changes the site&rsquo;s fonts.
         </p>
       </header>
+
+      <WordmarkCandidates
+        candidates={wordmarkCandidates}
+        image={getProductImage("ashby", "stone", "hero")}
+        imageAlt="Ashby court shoe in Stone suede, three-quarter view"
+      />
 
       <div className={styles.round2}>
         {round2Options.map((option) => (

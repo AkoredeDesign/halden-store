@@ -296,3 +296,207 @@
     border-radius: 0;
   }
 }
+
+/* ---- Wordmark candidates (Phase 7b step 5) ----------------------------
+ * Each candidate article sets --wm-family, weights and tracking (inline,
+ * from wordmark-fonts.ts) and the measured --wm-em, --wm-cap and --wm-below.
+ * The replica copies the hero panel: gradient, radius, inline-size container,
+ * HALDEN at 92% of its content width, the shoe stage (45% of it on desktop,
+ * the full width on phones) over the lower --hero-shoe-overlap of the caps.
+ * --------------------------------------------------------------------- */
+.wmSection {
+  display: grid;
+  /* minmax(0, ...): the big footer word must not widen the column. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  margin-block-end: var(--space-24);
+}
+
+.wmTitle {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-snug);
+}
+
+.wm {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  /* The hidden 100 px probe may be wider than a phone screen. */
+  overflow-x: clip;
+}
+
+.wmHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wmName {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  letter-spacing: normal;
+}
+
+.wmNote,
+.wmCaption {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.wmStats {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* (a) Hero replica */
+.wmReplica {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  padding: var(--space-12) var(--container-gutter) var(--space-10);
+  overflow: clip;
+  border-radius: var(--radius-28);
+  background: linear-gradient(160deg, var(--color-hero-from) 0%, var(--color-hero-to) 100%);
+  /* cqi resolves against this replica where these are used (its children). */
+  --wm-size: calc(100cqi * var(--hero-wordmark-share) / var(--wm-em));
+  --wm-stage: 100cqi;
+}
+
+@media (min-width: 768px) {
+  .wmReplica {
+    padding-inline: var(--space-12);
+    border-radius: var(--radius-hero);
+    --wm-stage: 45cqi;
+  }
+}
+
+.wmHeroWord {
+  font-family: var(--wm-family);
+  font-size: var(--wm-size);
+  font-weight: var(--wm-hero-weight);
+  line-height: 1;
+  letter-spacing: var(--wm-hero-track);
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.wmStage {
+  position: relative;
+  z-index: 1;
+  inline-size: var(--wm-stage);
+  aspect-ratio: var(--hero-shoe-aspect);
+  /* Up to 40% of the cap height above the baseline (--wm-below is the line
+   * box below the baseline), less the heel tab the tilt raises. */
+  margin-block-start: calc(
+    var(--wm-size) * (var(--wm-below) + var(--wm-cap) * var(--hero-shoe-overlap)) * -1 + var(--hero-shoe-tilt-rise) *
+      var(--wm-stage)
+  );
+}
+
+.wmShoe {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: calc(100% / var(--hero-shoe-share));
+  max-inline-size: none;
+  block-size: auto;
+  translate: -50% -50%;
+  rotate: var(--hero-shoe-angle);
+}
+
+.wmShadow {
+  position: absolute;
+  inset-inline: 14%;
+  inset-block-end: -4%;
+  block-size: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-shoe-shadow), transparent);
+}
+
+/* (b) Header and (c) footer, side by side from 1024 */
+.wmRow {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .wmRow {
+    max-inline-size: 40rem;
+  }
+}
+
+.wmHeaders {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wmHeaderBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: var(--header-height);
+  padding-inline: var(--container-gutter);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-page);
+}
+
+.wmLogo {
+  font-family: var(--wm-family);
+  font-size: var(--font-size-xl);
+  font-weight: var(--wm-header-weight);
+  letter-spacing: var(--wm-header-track);
+  white-space: nowrap;
+}
+
+.wmLogoCaps {
+  letter-spacing: var(--wm-header-caps-track);
+}
+
+.wmNav {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+}
+
+.wmFooter {
+  padding-block-start: var(--space-8);
+  overflow: clip;
+  border-radius: var(--radius-panel);
+  background: var(--color-dark-bg);
+  color: var(--color-dark-text);
+}
+
+.wmFooterWord {
+  display: flex;
+  justify-content: center;
+  margin-block-end: calc(var(--space-6) * -1);
+  font-family: var(--wm-family);
+  font-size: var(--font-size-wordmark);
+  font-weight: var(--wm-footer-weight);
+  line-height: 1;
+  letter-spacing: var(--wm-footer-track);
+  white-space: nowrap;
+}
+
+/* Measuring probe: out of view, never visible. */
+.wmProbe {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+  font-family: var(--wm-family);
+  font-weight: var(--wm-hero-weight);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wmBaseline {
+  display: inline-block;
+  inline-size: 0;
+  block-size: 0;
+}

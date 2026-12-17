@@ -133,3 +133,21 @@ export const SHOTS: readonly Shot[] = [
 ];
 
 export const MAX_SHOTS = 6;
+
+/** Waits until every wordmark candidate on /dev/fonts has been measured (fonts loaded). */
+async function wordmarksMeasured(page: Page) {
+  await page.locator("[data-wordmark-candidates='measured']").waitFor({ timeout: 60_000 });
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/**
+ * Development-only sets (`npm run shots -- <name>`, served by next dev).
+ * fonts-wordmark (Phase 7b step 5): the whole "Wordmark candidates" section of
+ * /dev/fonts, once at 1440 and once at 390.
+ */
+export const DEV_SHOT_SETS: Record<string, readonly Shot[]> = {
+  "fonts-wordmark": [
+    { name: "fonts-wordmark", path: "/dev/fonts", size: "desktop", clip: "[data-wordmark-candidates]", act: wordmarksMeasured },
+    { name: "fonts-wordmark", path: "/dev/fonts", size: "phone", clip: "[data-wordmark-candidates]", act: wordmarksMeasured },
+  ],
+};
