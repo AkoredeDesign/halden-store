@@ -274,12 +274,11 @@
   text-underline-offset: 0.2em;
 }
 
-/* Fit by shoe: a two-column definition list between hairlines. */
+/* Fit by shoe: a two-column definition list; the next section's rule closes it. */
 .fitList {
   display: grid;
   max-inline-size: 52rem;
   margin: 0;
-  border-block-end: var(--border-hairline) solid var(--color-border);
 }
 
 .fitRow {

@@ -4,9 +4,9 @@ import type { Page } from "@playwright/test";
  * The key screenshots for a phase: at most 6 files in docs/screenshots/<phase>/,
  * each at 390 or 1440. Edit the list for the phase being reviewed (the pages
  * it changed). A shot may seed browser storage and act on the page first.
- * Phase 7a (first real images): the hero and New arrivals on a phone, a
- * collection page and a product gallery on a phone, the home collection tiles
- * on desktop and the cart drawer with a line.
+ * Phase 7b (Plus Jakarta Sans, hero, promise strip, no tinted boxes): the
+ * hero and the promise strip at 390 and 1440, About materials and
+ * collections on a phone, and the size guide's measuring steps on a phone.
  */
 
 export const SHOT_SIZES = {
@@ -41,43 +41,33 @@ async function settle(page: Page, selector: string, block: "start" | "center" = 
   await scrollTo(page, selector, block);
 }
 
-const CART = {
-  "halden:cart": [
-    { variantId: "gid://halden/ProductVariant/ashby-stone-42", handle: "ashby", colour: "stone", size: "42", quantity: 1, unitPrice: { amount: "129.00", currencyCode: "USD" } },
-  ],
-};
+/** Promise strip in the middle of the screen, rules drawn. */
+async function promiseStrip(page: Page) {
+  await settle(page, "[data-promise-strip]", "center");
+  await page.waitForTimeout(400); // let the last scroll's reveal settle
+}
 
 export const SHOTS: readonly Shot[] = [
   { name: "home-hero-phone", path: "/", size: "phone" },
+  { name: "home-hero-desktop", path: "/", size: "desktop" },
+  { name: "home-promises-phone", path: "/", size: "phone", act: promiseStrip },
+  { name: "home-promises-desktop", path: "/", size: "desktop", act: promiseStrip },
   {
-    name: "home-new-arrivals-phone",
-    path: "/",
+    name: "about-materials-phone",
+    path: "/about",
     size: "phone",
     act: async (page) => {
-      await settle(page, "#new-arrivals-title");
-      await page.waitForTimeout(400); // let the last scroll's reveal settle
-    },
-  },
-  { name: "collection-court-phone", path: "/collections/court", size: "phone" },
-  { name: "product-gallery-phone", path: "/products/ashby", size: "phone" },
-  {
-    name: "home-collections-desktop",
-    path: "/",
-    size: "desktop",
-    act: async (page) => {
-      await settle(page, "#collections-title");
-      await page.waitForTimeout(400); // let the last scroll's reveal settle
+      await settle(page, "[data-material-card]");
+      await page.waitForTimeout(400);
     },
   },
   {
-    name: "cart-drawer-desktop",
-    path: "/collections/all",
-    size: "desktop",
-    storage: { local: CART },
+    name: "size-guide-measure-phone",
+    path: "/size-guide",
+    size: "phone",
     act: async (page) => {
-      await page.locator("[data-cart-target]").click();
-      await page.locator('[data-cart-drawer][data-open="true"] [data-cart-line]').first().waitFor();
-      await page.waitForTimeout(600); // drawer slide-in
+      await settle(page, "#measure-title");
+      await page.waitForTimeout(400);
     },
   },
 ];

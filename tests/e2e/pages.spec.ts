@@ -26,10 +26,10 @@ import {
 const contentPages = [
   { path: "/about", title: "About | Halden", heading: "Quiet shoes in soft suede", smoke: true },
   { path: "/size-guide", title: "Size guide | Halden", heading: "Size guide", smoke: true },
-  { path: "/shipping-returns", title: "Shipping and returns | Halden", heading: "Shipping and returns", smoke: false },
+  { path: "/shipping-returns", title: "Shipping and returns | Halden", heading: "Shipping and returns", smoke: true },
   { path: "/contact", title: "Contact | Halden", heading: "Contact", smoke: false },
   { path: "/faq", title: "FAQ | Halden", heading: "Questions and answers", smoke: false },
-  { path: "/care", title: "Care | Halden", heading: "Suede care", smoke: false },
+  { path: "/care", title: "Care | Halden", heading: "Suede care", smoke: true },
   { path: "/privacy", title: "Privacy | Halden", heading: "Privacy", smoke: false },
   { path: "/terms", title: "Terms | Halden", heading: "Terms", smoke: false },
 ] as const;

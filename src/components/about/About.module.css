@@ -120,7 +120,6 @@
 .materials {
   display: grid;
   margin-block-start: var(--space-8);
-  border-block-end: var(--border-hairline) solid var(--color-border);
 }
 
 /* One row per material: the name, then what it is and where it is used. */

@@ -266,7 +266,11 @@
     transform: scale(var(--hero-backdrop-from));
   }
 
-  :global(.js) .hero:not([data-hero-ready]) .letter {
+  /* The letters wait for the web fonts (Hero.tsx), so their own attribute.
+   * Also visibility hidden: the font swap changes their widths, and a sliver
+   * of a clipped letter still counted as a layout shift on phones. */
+  :global(.js) .hero:not([data-letters-ready]) .letter {
+    visibility: hidden;
     transform: translate3d(0, var(--hero-rise), 0);
   }
 

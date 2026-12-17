@@ -5,6 +5,7 @@ import {
   clsSizes,
   horizontalOverflow,
   readCls,
+  readShifts,
   scrollThrough,
   startCls,
   waitForAnimations,
@@ -80,8 +81,9 @@ test.describe("home page", () => {
       await waitForHero(page);
       await scrollThrough(page);
       const cls = await readCls(page);
-      if (limit.exact) expect(cls).toBe(0);
-      else expect(cls).toBeLessThan(limit.max);
+      const shifts = await readShifts(page);
+      if (limit.exact) expect(cls, shifts).toBe(0);
+      else expect(cls, shifts).toBeLessThan(limit.max);
     });
   }
 
@@ -123,10 +125,67 @@ test.describe("home page", () => {
     });
   }
 
+  test("hero: no eyebrow, no chips; headline, sentence, shoe and both buttons on the first 390x844 screen", { tag: "@smoke" }, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await waitForHero(page);
+    const hero = page.locator("[data-hero]");
+    await expect(hero.locator("[data-hero-chip], ul, li")).toHaveCount(0);
+    await expect(hero).not.toContainText("Court collection");
+    const boxes = await page.evaluate(() => {
+      const rect = (selector: string) => {
+        const r = document.querySelector(selector)!.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, height: r.height };
+      };
+      return {
+        title: rect("#hero-title"),
+        lede: rect("[data-hero] p"),
+        shoe: rect("[data-hero-shoe] img"),
+        shop: rect("[data-hero] a[href='/collections/court']"),
+        guide: rect("[data-hero] a[href='/size-guide']"),
+        viewport: window.innerHeight,
+      };
+    });
+    for (const [name, box] of Object.entries(boxes)) {
+      if (typeof box === "number") continue;
+      expect(box.top, name).toBeGreaterThanOrEqual(0);
+      expect(box.bottom, name).toBeLessThanOrEqual(boxes.viewport);
+    }
+    expect(boxes.shoe.height).toBeGreaterThan(0);
+  });
+
+  test("promise strip: hairline rules, no card backgrounds or icons, links resolve", { tag: "@smoke" }, async ({ page, request }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const strip = page.locator("[data-promise-strip]");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(strip.locator("> li")).toHaveCount(4);
+    await expect(strip.locator("svg, img")).toHaveCount(0);
+    const boxed = await strip.locator("li, li *").evaluateAll((els) => {
+      // A plain new element's computed background is the transparent value.
+      const probe = document.body.appendChild(document.createElement("div"));
+      const clear = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return els
+        .filter((el) => {
+          const style = getComputedStyle(el);
+          const tinted = style.backgroundColor !== clear && !el.hasAttribute("data-promise-rule");
+          return tinted || style.borderRadius !== "0px" || style.backgroundImage !== "none";
+        })
+        .map((el) => el.outerHTML.slice(0, 80));
+    });
+    expect(boxed).toEqual([]);
+    await expect(strip.locator("[data-promise-rule]")).toHaveCount(4);
+    const links = await strip.locator("a").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    expect(links).toEqual(["/shipping-returns", "/size-guide", "/care"]);
+    for (const href of links) expect((await request.get(href!)).status(), href!).toBe(200);
+  });
+
   test("the hero image is preloaded with its size set", async ({ page }) => {
     await page.goto("/");
     const preload = page.locator('link[rel="preload"][as="image"]');
-    await expect(preload.first()).toHaveAttribute("href", /ashby-stone-hero/);
+    // An optimised raster image is preloaded with imagesrcset (no href).
+    const target = await preload.first().evaluate((el) => el.getAttribute("href") ?? el.getAttribute("imagesrcset") ?? "");
+    expect(target).toMatch(/ashby-stone-hero/);
     const shoe = page.locator("[data-hero-shoe] img");
     await expect(shoe).toHaveAttribute("width", /\d+/);
     await expect(shoe).toHaveAttribute("height", /\d+/);
@@ -317,6 +376,9 @@ test.describe("home page, reduced motion", () => {
         .map((el) => `${el.outerHTML.slice(0, 80)} -> ${getComputedStyle(el).transform}`),
     );
     expect(moved).toEqual([]);
+    // The promise rules are drawn in full at once.
+    const rules = await page.locator("[data-promise-rule]").evaluateAll((els) => els.map((el) => getComputedStyle(el).transform));
+    expect(rules.every((value) => value === "none")).toBe(true);
     // The header is solid and does not hide.
     await page.mouse.wheel(0, 1200);
     await page.waitForTimeout(300);

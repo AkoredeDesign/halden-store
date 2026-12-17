@@ -84,6 +84,7 @@ export function Hero({ image, imageAlt }: HeroProps) {
 
       if (prefersReducedMotion()) {
         ready();
+        section.setAttribute("data-letters-ready", "");
         return () => window.removeEventListener("scroll", onFirstScroll);
       }
 
@@ -110,12 +111,6 @@ export function Hero({ image, imageAlt }: HeroProps) {
           { x: 0, xPercent: hero.shoeEnterXPercent, rotation: hero.shoeEnterRotateDeg },
           { xPercent: 0, rotation: 0, duration: heroMax },
           step * 2,
-        )
-        .fromTo(
-          q("[data-hero-letter]"),
-          { y: 0, yPercent: hero.riseYPercent },
-          { yPercent: 0, duration: heroMin, stagger: seconds("--motion-stagger-min") },
-          step * 3,
         )
         .fromTo(
           q("[data-hero-fade]"),
@@ -177,6 +172,33 @@ export function Hero({ image, imageAlt }: HeroProps) {
     sectionRef,
   );
 
+  // The giant HALDEN letters rise once the web fonts are ready (as the
+  // headline words): the swap changes their widths, which moved them sideways
+  // mid-rise with Plus Jakarta Sans (a layout shift on phones). Until then they
+  // wait fully clipped below their line (CSS pre-hide, data-letters-ready).
+  useGsapContext<HTMLElement>(
+    (_context, section) => {
+      if (!split || prefersReducedMotion()) return;
+      const letters = section.querySelectorAll("[data-hero-letter]");
+      const step = seconds("--motion-stagger");
+      const elapsed = loadStart.current === null ? 0 : (performance.now() - loadStart.current) / 1000;
+      gsap.fromTo(
+        letters,
+        { y: 0, yPercent: motionScene.hero.riseYPercent },
+        {
+          yPercent: 0,
+          duration: seconds("--motion-duration-hero-min"),
+          stagger: seconds("--motion-stagger-min"),
+          delay: Math.max(0, step * 3 - elapsed),
+          onStart: () => section.setAttribute("data-letters-ready", ""),
+          onComplete: () => gsap.set(letters, { clearProps: "transform" }),
+        },
+      );
+    },
+    [split],
+    sectionRef,
+  );
+
   // Headline words, once split (after the fonts). They keep their place in the
   // load sequence (stagger x 4 after it starts), or start at once if the fonts
   // took longer than that.
@@ -222,7 +244,7 @@ export function Hero({ image, imageAlt }: HeroProps) {
 
         <div className={styles.wordmark} data-hero-wordmark="" data-motion-layer="" aria-hidden="true">
           {WORDMARK.split("").map((letter, index) => (
-            <span key={index} className={styles.letter} data-hero-letter="" data-hero-load="" data-motion-layer="">
+            <span key={index} className={styles.letter} data-hero-letter="" data-motion-layer="">
               {letter}
             </span>
           ))}

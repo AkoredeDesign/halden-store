@@ -39,7 +39,7 @@ In script, use `ms("--motion-duration-base")`, `seconds(...)` (GSAP: the one pla
 
 | Where | What moves | Layer |
 | --- | --- | --- |
-| Hero, load | Panel unmasks and scales 1.08 to 1; the shoe slides in and settles at its angle; "HALDEN" letters rise; headline reveals word by word; 3 glass chips float in one after another | Signature |
+| Hero, load | Panel unmasks and scales 1.08 to 1; the shoe slides in and settles at its angle; "HALDEN" letters rise; headline reveals word by word; sentence and buttons fade up (the glass chips were removed in Phase 7b) | Signature |
 | Hero, scroll | Shoe drifts and tilts; the giant word moves slower (parallax); hero scales down slightly as it leaves; scroll cue bobs until first scroll | Signature |
 | Header | Transparent over hero, solid after; hides on scroll down, returns on scroll up | Structural |
 | Collections (3 tiles) | Tiles slide in from their own side (about 12 percent of screen width plus fade); image inside drifts 8 percent against the scroll | Structural |
@@ -93,7 +93,7 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 
 | Where | Layer | How |
 | --- | --- | --- |
-| Hero load: veil lifts, backdrop 1.08 to 1, shoe slides in and settles, HALDEN letters rise, headline word by word, chips one after another | Signature | GSAP timeline, hero tokens. The shoe moves but is never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. |
+| Hero load: veil lifts, backdrop 1.08 to 1, shoe slides in and settles, HALDEN letters rise, headline word by word, sentence and buttons fade up | Signature | GSAP timeline, hero tokens. The shoe moves but is never faded (LCP). Pre-hide values come from `motionScene` through custom properties, so CSS and GSAP share one source. Phase 7b: no chips. The HALDEN letters and the headline words start only once the web font is ready (at most `maxHiddenMs`); the letters stay `visibility: hidden` until their rise starts (`data-letters-ready`), because the font swap moves them sideways. |
 | Hero scroll: shoe drifts and tilts, giant word parallax (96 px desktop, 24 px phones), panel scales to 0.94 | Signature | ScrollTrigger scrub in `gsap.matchMedia`. |
 | Hero pointer tilt | Feedback | Desktop fine pointer only, `gsap.quickTo`. |
 | Scroll cue bob | Ambient | CSS, at most 4 bobs (under 5 s), stops on first scroll, pausable. |
@@ -105,7 +105,9 @@ These rules are indexed in comments at the top of `src/lib/motion.ts` and `src/l
 | New arrivals: centred card 0.92 to 1, progress bar | Structural | Scroll listener with rAF (no GSAP); scaling below 1024 px only. |
 | Card lift 6 px, colour crossfade 320 ms, pointer tilt | Feedback | CSS only (reusable in Phase 2). |
 | Materials marquee | Ambient | CSS keyframes, 48 s loop, visible pause button. |
-| Promises, section headings | Structural | GSAP `Reveal` (up, stagger). |
+| Promise strip (Phase 7b): hairlines draw from the start edge, text fades up | Structural | Once on entry: rules scaleX 0 to 1 and `revealOnce` (up) on each item's text, both with the stagger token. Reduced motion and no JavaScript: drawn and visible at once. |
+| Promise strip links underline | Feedback | Hover and focus: a hairline scaleX 0 to 1, fast token (as the header nav). |
+| Section headings | Structural | GSAP `Reveal` (up, stagger). |
 | Footer HALDEN letters | Signature | IntersectionObserver group reveal (`useGroupReveal`), CSS transitions, no GSAP. |
 
 ### What changed from the plan, and why
