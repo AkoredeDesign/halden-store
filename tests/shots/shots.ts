@@ -4,14 +4,16 @@ import type { Page } from "@playwright/test";
  * The key screenshots for a phase: at most 6 files in docs/screenshots/<phase>/,
  * each at 390 or 1440. Edit the list for the phase being reviewed (the pages
  * it changed). A shot may seed browser storage and act on the page first.
- * Phase 7b (Plus Jakarta Sans, hero, promise strip, no tinted boxes): the
- * hero and the promise strip at 390 and 1440, About materials and
- * collections on a phone, and the size guide's measuring steps on a phone.
+ * Phase 7b step 3 (phase-7b-2): the footer (social under the newsletter, one
+ * notice line, brand icons, ruled newsletter field) at 1440 and 390, and the
+ * desktop hero headline on two lines at 1440 and 1280.
  */
 
 export const SHOT_SIZES = {
   phone: { width: 390, height: 844 },
   desktop: { width: 1440, height: 900 },
+  /** Smaller laptop, for desktop layout checks (no video at this size). */
+  laptop: { width: 1280, height: 800 },
 } as const;
 
 export interface Shot {
@@ -22,6 +24,8 @@ export interface Shot {
   storage?: { local?: Record<string, unknown>; session?: Record<string, unknown> };
   /** Expected status when not 2xx or 3xx (the 404 page). */
   status?: number;
+  /** Capture only this element, in full (from a full-page capture). */
+  clip?: string;
   /** Run after load, before the screenshot. */
   act?: (page: Page) => Promise<void>;
 }
@@ -41,35 +45,18 @@ async function settle(page: Page, selector: string, block: "start" | "center" = 
   await scrollTo(page, selector, block);
 }
 
-/** Promise strip in the middle of the screen, rules drawn. */
-async function promiseStrip(page: Page) {
-  await settle(page, "[data-promise-strip]", "center");
-  await page.waitForTimeout(400); // let the last scroll's reveal settle
+/** Footer: the whole page scrolled once (reveals done, header hidden), footer in view. */
+async function footer(page: Page) {
+  await settle(page, "footer");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(400); // let the wordmark reveal settle
 }
 
 export const SHOTS: readonly Shot[] = [
-  { name: "home-hero-phone", path: "/", size: "phone" },
+  { name: "footer-desktop", path: "/", size: "desktop", clip: "footer", act: footer },
+  { name: "footer-phone", path: "/", size: "phone", clip: "footer", act: footer },
   { name: "home-hero-desktop", path: "/", size: "desktop" },
-  { name: "home-promises-phone", path: "/", size: "phone", act: promiseStrip },
-  { name: "home-promises-desktop", path: "/", size: "desktop", act: promiseStrip },
-  {
-    name: "about-materials-phone",
-    path: "/about",
-    size: "phone",
-    act: async (page) => {
-      await settle(page, "[data-material-card]");
-      await page.waitForTimeout(400);
-    },
-  },
-  {
-    name: "size-guide-measure-phone",
-    path: "/size-guide",
-    size: "phone",
-    act: async (page) => {
-      await settle(page, "#measure-title");
-      await page.waitForTimeout(400);
-    },
-  },
+  { name: "home-hero-laptop", path: "/", size: "laptop" },
 ];
 
 export const MAX_SHOTS = 6;

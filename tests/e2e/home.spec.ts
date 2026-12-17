@@ -354,6 +354,26 @@ test.describe("home page", () => {
     await expect(page.getByRole("dialog", { name: "Menu" }).getByText(notice, { exact: true })).toBeVisible();
   });
 
+  test("desktop hero headline wraps onto two lines and the copy is centred on the stage", async ({ page }) => {
+    for (const [width, height] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await waitForHero(page);
+      await page.locator("#hero-title[data-split]").waitFor({ state: "attached" });
+      const m = await page.evaluate(() => {
+        const title = document.querySelector("#hero-title")!;
+        const words = [...title.querySelectorAll("[data-hero-word]")];
+        const lines = new Set(words.map((el) => Math.round((el.parentElement as HTMLElement).offsetTop))).size;
+        const copy = title.parentElement!.getBoundingClientRect();
+        const actions = title.closest("[data-hero-panel]")!.querySelector("a")!.getBoundingClientRect();
+        const stage = title.closest("[data-hero-panel]")!.querySelector("[data-hero-tilt]")!.getBoundingClientRect();
+        return { lines, blockMid: (copy.top + actions.bottom) / 2, stageMid: stage.top + stage.height / 2 };
+      });
+      expect(m.lines, `${width}`).toBe(2);
+      expect(Math.abs(m.blockMid - m.stageMid), `${width}`).toBeLessThan(48);
+    }
+  });
+
   test("footer order: social sits under the newsletter, link columns after (phone) or beside (desktop)", async ({ page }) => {
     const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
     const news = "footer h2:has-text('Notes from Halden')";

@@ -10,7 +10,7 @@ const video = process.env.SHOTS_VIDEO === "1";
 const dir = `docs/screenshots/${phase}`;
 
 test.beforeAll(() => {
-  if (!/^phase-\d+[a-z]?$/.test(phase)) throw new Error("Run through `npm run shots -- phase-N`.");
+  if (!/^phase-\d+[a-z]?(-\d+)?$/.test(phase)) throw new Error("Run through `npm run shots -- phase-N`.");
   if (SHOTS.length > MAX_SHOTS) throw new Error(`At most ${MAX_SHOTS} screenshots per phase.`);
 });
 
@@ -35,11 +35,22 @@ for (const shot of SHOTS) {
     if (shot.act) await shot.act(page);
     await waitForAnimations(page);
     await nextFrames(page);
-    await page.screenshot({ path: `${dir}/${shot.name}-${size.width}.png` });
+    if (shot.clip) {
+      // One element in full, from a full-page capture (no scrolling back up, so a hidden header stays hidden).
+      const box = await page.locator(shot.clip).first().evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + window.scrollX, y: r.top + window.scrollY, width: r.width, height: r.height };
+      });
+      // The fixed header would be painted over the clipped element in a full-page capture.
+      const style = "header, .skip-link { visibility: hidden !important; }";
+      await page.screenshot({ path: `${dir}/${shot.name}-${size.width}.png`, fullPage: true, clip: box, style });
+    } else {
+      await page.screenshot({ path: `${dir}/${shot.name}-${size.width}.png` });
+    }
   });
 }
 
-for (const size of Object.values(SHOT_SIZES)) {
+for (const size of [SHOT_SIZES.phone, SHOT_SIZES.desktop]) {
   test(`video at ${size.width}x${size.height}`, async ({ browser }) => {
     test.skip(!video, "videos only with --video");
     const context = await browser.newContext({ viewport: size, recordVideo: { dir: "test-results/shots/video", size } });
