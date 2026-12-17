@@ -165,17 +165,19 @@ export const motionMedia = {
  */
 export const motionScene = {
   hero: {
-    /** Load: the panel backdrop scales from this to 1. */
-    backdropScaleFrom: 1.08,
-    /** Scroll: the panel scales down to this as it leaves. */
-    panelScaleLeave: 0.94,
-    /** Load: the shoe starts this far right (% of its box) and this much more tilted. */
-    shoeEnterXPercent: 32,
-    shoeEnterRotateDeg: 12,
-    /** Scroll: the shoe drifts up (% of its box) and tilts. */
-    shoeScrollYPercent: -12,
-    shoeScrollRotateDeg: -6,
-    /** Scroll: the giant word lags behind (parallax); capped on phones (rule 8). */
+    /**
+     * Load (Phase 7b step 4): the shoe settles from a little larger and this
+     * much more tilted. Scale and rotate only, never from opacity 0 (LCP).
+     */
+    shoeSettleScaleFrom: 1.06,
+    shoeSettleRotateDeg: 8,
+    /**
+     * Scroll: the shoe rises and tilts while the giant word lags behind, so
+     * the two move at different speeds (parallax). Phones: both capped (rule 8).
+     */
+    shoeScrollDesktopPx: -64,
+    shoeScrollPhonePx: -motionLimits.phoneParallaxMaxPx,
+    shoeScrollRotateDeg: -4,
     wordParallaxDesktopPx: 96,
     wordParallaxPhonePx: motionLimits.phoneParallaxMaxPx,
     /** Letters and words rise from below their line (% of their own height). */

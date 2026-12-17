@@ -2,66 +2,84 @@
 /**
  * Home hero: the signature moment (MOTION.md, "Hero, load" and "Hero, scroll").
  *
- * Load (hero tokens): the veil lifts off the panel and its backdrop scales
- * 1.08 to 1; the shoe slides in and settles at its angle (transform only, it is
- * never faded, so LCP is not delayed); the HALDEN letters rise; the headline
- * reveals word by word; the sentence and buttons fade up; the scroll cue bobs
- * until the first scroll. (The eyebrow and the three glass chips were removed
- * in Phase 7b: their messages live in the promise strip.)
- * Scroll: the shoe drifts and tilts, the giant word lags (parallax, 24 px cap on
- * phones), the panel scales down a little as it leaves.
+ * Layout (Phase 7b step 4): no panel. On the page colour, a giant solid HALDEN
+ * wordmark (decorative, aria-hidden) spans 92% of the content width; the
+ * floating Ashby cut-out sits in front of it, over its lower 40%. Desktop:
+ * the headline and the two buttons bottom left, "Three collections" with
+ * Court, Loafer and Cork bottom right. Phones: the same order, stacked.
+ *
+ * Load (hero tokens): the HALDEN letters rise one by one from below their clip
+ * line once the web font is ready (at most motionLimits.maxHiddenMs); the shoe
+ * settles from a slightly larger scale and a bigger tilt (transform only, it is
+ * never faded, so LCP is not delayed); the headline rises word by word; the
+ * buttons and the collection links fade up; the scroll cue bobs until the
+ * first scroll.
+ * Scroll: the shoe rises and tilts while the wordmark lags (two speeds; both
+ * capped at 24 px on phones).
  * Desktop with a fine pointer: the shoe tilts a little toward the pointer.
+ * Ambient (CSS, paused by the shared pause): the shoe floats and its shadow
+ * drifts, both on the 8 s ambient token.
  * Reduced motion: none of it; everything is visible at once (the pre-hide CSS
  * only applies under prefers-reduced-motion: no-preference).
- * Ambient: an 8 s drift of the shoe's shadow (CSS), stopped by reduced motion
- * and by the shared pause.
  *
- * Every element GSAP moves is its own wrapper (data-motion-layer), so load,
- * scroll and pointer tweens never fight over one transform.
+ * Every element that moves is its own wrapper (data-motion-layer), so load,
+ * scroll, pointer and ambient transforms never fight over one element.
  *
- * Layout shift (fonts use display: swap): the headline is split into words
- * only once the web fonts are ready (at most motionLimits.maxHiddenMs), as on
- * the collection header, so no word box is laid out in the fallback face and
- * moved by the swap. Until then the whole headline is one hidden run of text
- * whose line height equals a word mask's, so splitting changes no height.
+ * Layout shift (fonts use display: swap): the wordmark's size comes from the
+ * viewport width alone (CSS), and its letters stay hidden until their rise
+ * starts after the font is ready. The headline is split into words only once
+ * the fonts are ready; until then it is one hidden run of text whose line
+ * height equals a word mask's, so splitting changes no height.
  */
 import Image from "next/image";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { PillLink } from "@/components/ui/PillLink";
-import { easeInOut, gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import type { ResolvedImage } from "@/lib/images";
 import { motionLimits, motionMedia, motionScene, px, seconds } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reveal";
 import { useGsapContext } from "@/lib/use-gsap-context";
 import styles from "./Hero.module.css";
 
-const HEADLINE = "Soft suede, made to wear in.";
+/** The headline, set on two lines ("Soft suede," / "made to wear in."). */
+const HEADLINE_LINES = [
+  ["Soft", "suede,"],
+  ["made", "to", "wear", "in."],
+] as const;
+const HEADLINE = HEADLINE_LINES.map((line) => line.join(" ")).join(" ");
+const WORDMARK = "HALDEN";
 
 /**
  * The CSS pre-hide state (before script runs) must equal the GSAP "from"
  * values, so it is passed to CSS from motionScene: one source for both.
  */
 const preHide = {
-  "--hero-backdrop-from": motionScene.hero.backdropScaleFrom,
   "--hero-rise": `${motionScene.hero.riseYPercent}%`,
-  "--hero-shoe-x": `${motionScene.hero.shoeEnterXPercent}%`,
-  "--hero-shoe-rotate": `${motionScene.hero.shoeEnterRotateDeg}deg`,
+  "--hero-shoe-from-scale": motionScene.hero.shoeSettleScaleFrom,
+  "--hero-shoe-from-rotate": `${motionScene.hero.shoeSettleRotateDeg}deg`,
   "--hero-fade-y": `${px("--motion-distance-rise") / 2}px`,
 } as CSSProperties;
-const WORDMARK = "HALDEN";
+
+export interface HeroCollectionLink {
+  href: string;
+  label: string;
+}
 
 interface HeroProps {
   image: ResolvedImage;
   imageAlt: string;
+  collections: readonly HeroCollectionLink[];
 }
 
-export function Hero({ image, imageAlt }: HeroProps) {
+export function Hero({ image, imageAlt, collections }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   /** performance.now() when the load sequence started (null: not started). */
   const loadStart = useRef<number | null>(null);
   const [split, setSplit] = useState(false);
 
+  // Fonts ready, or the failsafe: nothing waits longer than maxHiddenMs.
   useEffect(() => {
     let live = true;
     const timer = window.setTimeout(() => live && setSplit(true), motionLimits.maxHiddenMs);
@@ -90,26 +108,23 @@ export function Hero({ image, imageAlt }: HeroProps) {
 
       // ---- Load sequence (signature) ----------------------------------
       const heroMin = seconds("--motion-duration-hero-min");
-      const heroMax = seconds("--motion-duration-hero-max");
       const slow = seconds("--motion-duration-slow");
       const step = seconds("--motion-stagger");
       const { hero } = motionScene;
       const loadTargets = q("[data-hero-load]");
 
       loadStart.current = performance.now();
-      const load = gsap.timeline({
-        onComplete: () => {
-          ready();
-          gsap.set(loadTargets, { clearProps: "transform,opacity" });
-        },
-      });
-      load
-        .fromTo(q("[data-hero-veil]"), { yPercent: 0 }, { yPercent: -100, duration: heroMin, ease: easeInOut }, 0)
-        .fromTo(q("[data-hero-backdrop]"), { scale: hero.backdropScaleFrom }, { scale: 1, duration: heroMax }, 0)
+      gsap
+        .timeline({
+          onComplete: () => {
+            ready();
+            gsap.set(loadTargets, { clearProps: "transform,opacity" });
+          },
+        })
         .fromTo(
           q("[data-hero-shoe]"),
-          { x: 0, xPercent: hero.shoeEnterXPercent, rotation: hero.shoeEnterRotateDeg },
-          { xPercent: 0, rotation: 0, duration: heroMax },
+          { scale: hero.shoeSettleScaleFrom, rotation: hero.shoeSettleRotateDeg },
+          { scale: 1, rotation: 0, duration: heroMin },
           step * 2,
         )
         .fromTo(
@@ -129,8 +144,11 @@ export function Hero({ image, imageAlt }: HeroProps) {
             defaults: { ease: "none" },
             scrollTrigger: { trigger: section, start: "top top", end: "bottom top", scrub: true },
           })
-          .to(q("[data-hero-panel]"), { scale: hero.panelScaleLeave }, 0)
-          .to(q("[data-hero-drift]"), { yPercent: hero.shoeScrollYPercent, rotation: hero.shoeScrollRotateDeg }, 0)
+          .to(
+            q("[data-hero-drift]"),
+            { y: phone ? hero.shoeScrollPhonePx : hero.shoeScrollDesktopPx, rotation: hero.shoeScrollRotateDeg },
+            0,
+          )
           .to(q("[data-hero-wordmark]"), { y: phone ? hero.wordParallaxPhonePx : hero.wordParallaxDesktopPx }, 0);
 
         if (!desktopPointer) return;
@@ -172,10 +190,10 @@ export function Hero({ image, imageAlt }: HeroProps) {
     sectionRef,
   );
 
-  // The giant HALDEN letters rise once the web fonts are ready (as the
-  // headline words): the swap changes their widths, which moved them sideways
-  // mid-rise with Plus Jakarta Sans (a layout shift on phones). Until then they
-  // wait fully clipped below their line (CSS pre-hide, data-letters-ready).
+  // The HALDEN letters rise one by one once the web font is ready (or the
+  // failsafe fired): the swap changes their widths, which would move them
+  // sideways mid-rise. Until then they wait hidden below their clip line (CSS
+  // pre-hide, data-letters-ready).
   useGsapContext<HTMLElement>(
     (_context, section) => {
       if (!split || prefersReducedMotion()) return;
@@ -188,8 +206,8 @@ export function Hero({ image, imageAlt }: HeroProps) {
         {
           yPercent: 0,
           duration: seconds("--motion-duration-hero-min"),
-          stagger: seconds("--motion-stagger-min"),
-          delay: Math.max(0, step * 3 - elapsed),
+          stagger: step,
+          delay: Math.max(0, step - elapsed),
           onStart: () => section.setAttribute("data-letters-ready", ""),
           onComplete: () => gsap.set(letters, { clearProps: "transform" }),
         },
@@ -228,8 +246,6 @@ export function Hero({ image, imageAlt }: HeroProps) {
     titleRef,
   );
 
-  const words = HEADLINE.split(" ");
-
   return (
     <section
       ref={sectionRef}
@@ -239,42 +255,15 @@ export function Hero({ image, imageAlt }: HeroProps) {
       data-motion-hero=""
       aria-labelledby="hero-title"
     >
-      <div className={styles.panel} data-hero-panel="" data-motion-layer="">
-        <div className={styles.backdrop} data-hero-backdrop="" data-hero-load="" data-motion-layer="" />
-
-        <div className={styles.wordmark} data-hero-wordmark="" data-motion-layer="" aria-hidden="true">
-          {WORDMARK.split("").map((letter, index) => (
-            <span key={index} className={styles.letter} data-hero-letter="" data-motion-layer="">
-              {letter}
-            </span>
-          ))}
-        </div>
-
-        <div className={styles.copy}>
-          <h1 ref={titleRef} id="hero-title" className={styles.title} data-split={split ? "" : undefined}>
-            <span className="visually-hidden">{HEADLINE}</span>
-            {split ? (
-              <span aria-hidden="true">
-                {words.map((word, index) => (
-                  <Fragment key={index}>
-                    <span className={styles.wordMask}>
-                      <span className={styles.word} data-hero-word="" data-motion-layer="">
-                        {word}
-                      </span>
-                    </span>
-                    {index < words.length - 1 ? " " : null}
-                  </Fragment>
-                ))}
+      <div className={styles.inner}>
+        <div className={styles.wordmarkRow}>
+          <div className={styles.wordmark} data-hero-wordmark="" data-motion-layer="" aria-hidden="true">
+            {WORDMARK.split("").map((letter, index) => (
+              <span key={index} className={styles.letter} data-hero-letter="" data-motion-layer="">
+                {letter}
               </span>
-            ) : (
-              <span aria-hidden="true" className={styles.whole}>
-                {HEADLINE}
-              </span>
-            )}
-          </h1>
-          <p className={styles.lede} data-hero-fade="" data-hero-load="" data-motion-layer="">
-            Low-top court sneakers on a gum rubber sole.
-          </p>
+            ))}
+          </div>
         </div>
 
         <div className={styles.stage}>
@@ -282,35 +271,84 @@ export function Hero({ image, imageAlt }: HeroProps) {
           <div className={styles.layer} data-hero-tilt="" data-motion-layer="">
             <div className={styles.layer} data-hero-drift="" data-motion-layer="">
               <div className={styles.layer} data-hero-shoe="" data-hero-load="" data-motion-layer="">
-                <Image
-                  className={styles.shoe}
-                  src={image.src}
-                  alt={imageAlt}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(min-width: 1024px) 50vw, 90vw"
-                  preload
-                  loading="eager"
-                  fetchPriority="high"
-                />
+                <div className={`${styles.layer} ${styles.float}`} data-motion-ambient="">
+                  <Image
+                    className={styles.shoe}
+                    src={image.src}
+                    alt={imageAlt}
+                    width={image.width}
+                    height={image.height}
+                    // The image is the 2000 x 2500 canvas, 1.25 x the stage width
+                    // (the shoe fills 80% of it): stage 45% of the content on
+                    // desktop (at most 1240 px), 70% on tablets, 108% on phones.
+                    sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, (min-width: 768px) 85vw, 135vw"
+                    preload
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className={styles.actions} data-hero-fade="" data-hero-load="" data-motion-layer="">
-          <PillLink href="/collections/court">Shop Court</PillLink>
-          <PillLink href="/size-guide" variant="outline">
-            Size guide
-          </PillLink>
+        <div className={styles.copy}>
+          <h1 ref={titleRef} id="hero-title" className={styles.title} data-split={split ? "" : undefined}>
+            <span className="visually-hidden">{HEADLINE}</span>
+            {split ? (
+              <span aria-hidden="true">
+                {HEADLINE_LINES.map((line, lineIndex) => (
+                  <span key={lineIndex} className={styles.line} data-hero-line="">
+                    {line.map((word, index) => (
+                      <Fragment key={index}>
+                        <span className={styles.wordMask}>
+                          <span className={styles.word} data-hero-word="" data-motion-layer="">
+                            {word}
+                          </span>
+                        </span>
+                        {index < line.length - 1 ? " " : null}
+                      </Fragment>
+                    ))}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span aria-hidden="true" className={styles.whole}>
+                {HEADLINE_LINES.map((line, lineIndex) => (
+                  <span key={lineIndex} className={styles.line}>
+                    {line.join(" ")}
+                  </span>
+                ))}
+              </span>
+            )}
+          </h1>
+          <div className={styles.actions} data-hero-fade="" data-hero-load="" data-motion-layer="">
+            <PillLink href="/collections/court">Shop Court</PillLink>
+            <PillLink href="/size-guide" variant="outline">
+              Size guide
+            </PillLink>
+          </div>
+        </div>
+
+        <div className={styles.collections} data-hero-fade="" data-hero-load="" data-motion-layer="" data-hero-collections="">
+          <p id="hero-collections-label" className={styles.collectionsLabel}>
+            Three collections
+          </p>
+          <ul className={styles.collectionsList} aria-labelledby="hero-collections-label">
+            {collections.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={styles.collectionLink}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className={styles.cue} aria-hidden="true">
           <span className={styles.cueLine} data-motion-ambient="" />
           Scroll
         </div>
-
-        <div className={styles.veil} data-hero-veil="" aria-hidden="true" />
       </div>
     </section>
   );

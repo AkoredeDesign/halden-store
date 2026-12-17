@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CollectionsBento, type BentoTile } from "@/components/home/CollectionsBento";
-import { Hero } from "@/components/home/Hero";
+import { Hero, type HeroCollectionLink } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
 import { MaterialsStory } from "@/components/home/MaterialsStory";
 import { Promises } from "@/components/home/Promises";
@@ -18,6 +18,12 @@ export const metadata: Metadata = {
 };
 
 const heroProduct = getProduct("ashby");
+
+/** Hero, bottom right: the three collections as text links. */
+const heroCollections: HeroCollectionLink[] = collections.map((collection) => ({
+  href: `/collections/${collection.handle}`,
+  label: collection.title,
+}));
 
 const bentoTiles: BentoTile[] = collections.map((collection) => ({
   handle: collection.handle,
@@ -46,6 +52,7 @@ export default function Home() {
       <Hero
         image={getProductImage(heroProduct.handle, "stone", "hero")}
         imageAlt={`${heroProduct.title} court shoe in Stone suede, three-quarter view`}
+        collections={heroCollections}
       />
       <CollectionsBento tiles={bentoTiles} />
       <Marquee items={MATERIALS} />

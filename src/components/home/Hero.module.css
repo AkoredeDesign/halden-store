@@ -1,82 +1,145 @@
 /*
- * Home hero (signature layer). Transform and opacity only.
+ * Home hero (signature layer), Phase 7b step 4. Transform and opacity only.
  *
- * Height: almost full screen. The panel is 100svh (100vh fallback) minus
- * --hero-peek, so the top of the next section shows below it. min-block-size,
- * not block-size: on a short landscape phone the panel grows instead of
- * pushing content out of view.
- * Phones: nothing important in the bottom --hero-safe-bottom (80 px); only the
- * scroll cue sits there.
+ * No panel: the hero sits on the page colour. Height: almost full screen,
+ * 100svh (100vh fallback) minus --hero-peek, so the top of the next section
+ * shows below it; min-block-size, so a short screen grows the hero instead of
+ * cutting it. The composition is centred in that height.
+ *
+ * Order (all widths): wordmark, shoe (pulled up over the wordmark's lower
+ * --hero-shoe-overlap), headline and buttons, collection links.
+ * Phones: stacked; only the scroll cue sits in the bottom --hero-safe-bottom.
+ * Tablets: the copy and the links share the last row.
+ * Desktop (1024 and up): copy bottom left, shoe in the middle, links bottom right.
  */
 .hero {
-  padding: var(--hero-inset) var(--hero-inset) 0;
-  /* The larger shoe may bleed past its stage; nothing may scroll sideways. */
+  /* The phone shoe bleeds past the gutters; nothing may scroll sideways. */
   overflow-x: clip;
+  /* Wordmark size and cap height, shared by the wordmark and the shoe overlap. */
+  --hero-word-size: var(--font-size-hero-wordmark);
+  --hero-word-cap: calc(var(--hero-word-size) * var(--hero-wordmark-cap));
 }
 
-.panel {
+.inner {
   position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-areas:
-    "copy"
+    "word"
     "stage"
-    "actions";
-  grid-template-rows: auto minmax(var(--space-32), 1fr) auto;
-  gap: var(--space-4);
+    "copy"
+    "links";
+  /* Explicit: an auto column would size to the stage (aspect-ratio box). */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  row-gap: var(--space-6);
+  max-inline-size: var(--container-width);
   min-block-size: calc(100vh - var(--hero-peek-fallback));
   min-block-size: calc(100svh - var(--hero-peek));
-  padding: calc(var(--header-height) + var(--space-2)) var(--space-5) var(--hero-safe-bottom);
-  overflow: clip;
-  border-radius: var(--radius-28);
-  transform-origin: 50% 0;
+  margin-inline: auto;
+  padding: calc(var(--header-height) + var(--space-4)) var(--container-gutter) var(--hero-safe-bottom);
 }
 
-.backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: linear-gradient(160deg, var(--color-hero-from) 0%, var(--color-hero-to) 100%);
-}
-
-/* ---- Giant faint word behind the shoe ------------------------------ */
-.wordmark {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 50%;
-  z-index: -1;
+/* ---- Giant HALDEN (decorative) -------------------------------------- */
+.wordmarkRow {
+  grid-area: word;
   display: flex;
   justify-content: center;
+}
+
+/*
+ * The line box is cut to the caps: its bottom edge is the clip line the
+ * letters rise from (just under the baseline), with the cap tops inside it.
+ * The box width comes from the size alone (the measured em width), not from
+ * the letters: when the web font swaps in, the box does not move (the
+ * letters inside are still hidden then), so no layout shift.
+ */
+.wordmark {
+  display: flex;
+  justify-content: center;
+  inline-size: calc(var(--hero-word-size) * var(--hero-wordmark-em));
   overflow: clip;
   font-family: var(--font-heading);
-  font-size: var(--font-size-wordmark);
-  line-height: 1;
-  letter-spacing: var(--letter-spacing-wordmark);
-  color: var(--color-hero-word);
+  font-size: var(--hero-word-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--hero-wordmark-line);
+  letter-spacing: var(--letter-spacing-hero-wordmark);
+  color: var(--color-text);
   user-select: none;
   pointer-events: none;
-  font-weight: var(--font-weight-semibold);
 }
 
 .letter {
   display: inline-block;
 }
 
-/* ---- Copy ---------------------------------------------------------- */
+/* ---- Stage: the shoe's own box, in front of the wordmark ------------ */
+.stage {
+  grid-area: stage;
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  /* Phones: about the full width, capped by the screen height. */
+  inline-size: min(var(--hero-shoe-width-phone), var(--hero-shoe-max-height) * var(--hero-shoe-aspect-number));
+  aspect-ratio: var(--hero-shoe-aspect);
+  /* Up over the wordmark's lower --hero-shoe-overlap (the heel tab, raised by
+   * the tilt, sets the top), less the row gap. */
+  margin-block-start: calc(
+    var(--hero-word-cap) * var(--hero-shoe-overlap) * -1 + var(--hero-shoe-tilt-rise) * var(--hero-shoe-width-phone) -
+      var(--space-6)
+  );
+  /* The image box is larger than the shoe (transparent canvas): never let it
+   * cover the buttons or links. The pointer tilt listens on the section. */
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The 2000 x 2500 canvas, centred on the stage at 1.25 x its width, so the
+ * shoe (80% of the canvas width) fills the stage. */
+.shoe {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: calc(100% / var(--hero-shoe-share));
+  max-inline-size: none;
+  block-size: auto;
+  translate: -50% -50%;
+  rotate: var(--hero-shoe-angle);
+}
+
+.shadow {
+  position: absolute;
+  inset-inline: 14%;
+  inset-block-end: -4%;
+  block-size: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-shoe-shadow), transparent);
+}
+
+/* ---- Copy: headline and buttons ------------------------------------- */
 .copy {
   grid-area: copy;
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
-  gap: var(--space-3);
-  max-inline-size: 36rem;
+  gap: var(--space-5);
+  /* The headline is sized to this block (cqi). */
+  container-type: inline-size;
 }
 
 .title {
-  font-size: var(--font-size-hero);
+  font-size: var(--font-size-hero-phone);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-heading);
   font-weight: var(--font-weight-medium);
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
 }
 
 /* Each word rises inside its own line mask. */
@@ -99,63 +162,65 @@
   line-height: calc(var(--line-height-tight) * 1em + var(--space-1));
 }
 
-.lede {
-  max-inline-size: 28rem;
-  font-size: var(--font-size-md);
-  color: var(--color-text-muted);
-}
-
 .actions {
-  grid-area: actions;
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
 /* Narrow phones: the two pills sit on one row in both the fallback and the
- * web font (with the default padding they wrapped by 0.4 px at 320 once the
- * web font arrived: a layout shift). */
+ * web font. */
 @media (max-width: 359px) {
   .actions > * {
     padding-inline: var(--space-5);
   }
 }
 
-/* ---- Stage: shoe and shadow ---------------------------------------- */
-.stage {
-  grid-area: stage;
+/* ---- Three collections ---------------------------------------------- */
+.collections {
+  grid-area: links;
   position: relative;
-  min-block-size: var(--space-32);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
 }
 
-.layer {
-  position: absolute;
-  inset: 0;
+.collectionsLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-muted);
 }
 
-.shoe {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
-  rotate: var(--hero-shoe-angle);
-  /* The cut-out sits larger than the stage so the shoe reads big; it may
-   * overlap the giant word (Phase 7b: about 35% bigger than before). */
-  scale: var(--hero-shoe-scale-phone);
+.collectionsList {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.shadow {
-  position: absolute;
-  inset-inline: 18%;
-  inset-block-end: 22%;
-  block-size: var(--space-6);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--color-shoe-shadow), transparent);
+.collectionLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tap-target-min);
+  min-inline-size: var(--tap-target-min);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: var(--space-1);
 }
 
+@media (hover: hover) {
+  .collectionLink:hover {
+    text-decoration-thickness: var(--focus-ring-width);
+  }
+}
 
-/* ---- Scroll cue (sits in the bottom safe zone) --------------------- */
+/* ---- Scroll cue (phones and tablets; in the bottom safe zone) ------- */
 .cue {
   position: absolute;
   inset-block-end: var(--space-6);
@@ -182,90 +247,87 @@
   opacity: 0;
 }
 
-/* ---- Veil: the panel unmasks (exists only while the load runs) ----- */
-.veil {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--color-page);
-}
-
-/* ---- Desktop -------------------------------------------------------- */
+/* ---- Tablet ----------------------------------------------------------- */
 @media (min-width: 768px) {
-  .panel {
+  .inner {
     grid-template-areas:
-      ". stage"
-      "copy stage"
-      "actions stage"
-      ". stage";
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: 1fr auto auto 1fr;
+      "word word"
+      "stage stage"
+      "copy links";
+    grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--space-8);
-    row-gap: var(--space-6);
-    /* Copy lines up with the header, which sits in the 1280 px container. */
-    padding-block: calc(var(--header-height) + var(--space-4)) var(--space-16);
-    padding-inline: max(var(--space-12), calc((100% - var(--container-width)) / 2 + var(--container-gutter)));
-    border-radius: var(--radius-hero);
-  }
-
-  /* The giant word sits low, behind the shoe and under the buttons. */
-  .wordmark {
-    inset-block-start: auto;
-    inset-block-end: calc(var(--space-6) * -1);
-    font-size: min(16vw, 18rem);
   }
 
   .stage {
-    min-block-size: 0;
-  }
-
-  .shoe {
-    scale: var(--hero-shoe-scale-desktop);
-  }
-}
-
-/* Wide desktop (1200 px and up): equal columns and a headline sized to its
- * column, so it wraps onto two lines at 1280, 1440 and 1920. The copy is a
- * size container for that; copy and buttons stay centred on the stage height
- * (rows 1fr auto auto 1fr). Phones and tablets unchanged. */
-@media (min-width: 1200px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .copy {
-    container-type: inline-size;
-    max-inline-size: none;
+    inline-size: min(var(--hero-shoe-width-tablet), var(--hero-shoe-max-height) * var(--hero-shoe-aspect-number));
+    margin-block-start: calc(
+      var(--hero-word-cap) * var(--hero-shoe-overlap) * -1 + var(--hero-shoe-tilt-rise) *
+        var(--hero-shoe-width-tablet) - var(--space-6)
+    );
   }
 
   .title {
-    font-size: var(--font-size-hero-wide);
+    font-size: var(--font-size-hero-tablet);
+  }
+
+  .copy,
+  .collections {
+    align-self: end;
+  }
+
+  .collections {
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .collectionsList {
+    margin-inline-end: calc((var(--tap-target-min) - var(--space-8)) / -2);
   }
 }
 
-/* Short landscape phones: side by side, smaller type, no tall paddings. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .panel {
+/* ---- Desktop: copy | shoe | links ------------------------------------ */
+@media (min-width: 1024px) {
+  .inner {
     grid-template-areas:
-      "copy stage"
-      "actions stage";
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    row-gap: var(--space-3);
-    padding: calc(var(--header-height) + var(--space-1)) var(--space-6) var(--space-6);
+      "word word word"
+      "copy stage links";
+    grid-template-columns: minmax(0, 1fr) var(--hero-shoe-width-laptop) minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: 0;
+    padding-block-end: var(--space-4);
+  }
+
+  /* The stage fills its column, so 100% here is the stage width. */
+  .stage {
+    inline-size: 100%;
+    margin-block-start: calc(var(--hero-word-cap) * var(--hero-shoe-overlap) * -1 + var(--hero-shoe-tilt-rise) * 100%);
   }
 
   .title {
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-hero);
   }
 
-  .lede {
-    font-size: var(--font-size-sm);
+  .collections {
+    justify-self: end;
   }
 
-  .copy {
-    align-content: end;
+  .cue {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) var(--hero-shoe-width-desktop) minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+}
+
+/* Short landscape phones: a smaller shoe, no cue. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .inner {
+    padding-block-end: var(--space-6);
   }
 
   .cue {
@@ -277,17 +339,10 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Before the load sequence has run. Values come from motionScene through
    * the custom properties set on .hero, and match the GSAP "from" values. */
-  :global(.js) .hero:not([data-hero-ready]) .veil {
-    display: block;
-  }
 
-  :global(.js) .hero:not([data-hero-ready]) .backdrop {
-    transform: scale(var(--hero-backdrop-from));
-  }
-
-  /* The letters wait for the web fonts (Hero.tsx), so their own attribute.
+  /* The letters wait for the web font (Hero.tsx), so their own attribute.
    * Also visibility hidden: the font swap changes their widths, and a sliver
-   * of a clipped letter still counted as a layout shift on phones. */
+   * of a clipped letter would count as a layout shift. */
   :global(.js) .hero:not([data-letters-ready]) .letter {
     visibility: hidden;
     transform: translate3d(0, var(--hero-rise), 0);
@@ -308,12 +363,17 @@
     transform: translate3d(0, var(--hero-fade-y), 0);
   }
 
-  /* The shoe is moved, never hidden (LCP). */
+  /* The shoe is scaled and tilted, never hidden (LCP). */
   :global(.js) .hero:not([data-hero-ready]) [data-hero-shoe] {
-    transform: translate3d(var(--hero-shoe-x), 0, 0) rotate(var(--hero-shoe-rotate));
+    transform: rotate(var(--hero-shoe-from-rotate)) scale(var(--hero-shoe-from-scale));
   }
 
-  /* Ambient: the shadow drifts slowly; paused by the shared pause. */
+  /* Ambient: the shoe floats and its shadow drifts, on one slow token;
+   * paused by the shared pause. */
+  .float {
+    animation: hero-float var(--motion-duration-ambient-drift) var(--motion-ease-in-out) infinite alternate;
+  }
+
   .shadow {
     animation: hero-shadow-drift var(--motion-duration-ambient-drift) var(--motion-ease-in-out) infinite alternate;
   }
@@ -328,15 +388,26 @@
   }
 }
 
-@keyframes hero-shadow-drift {
+@keyframes hero-float {
   from {
-    transform: translate3d(-6%, 0, 0) scale(0.92, 1);
-    opacity: 0.8;
+    transform: translate3d(0, 0, 0);
   }
 
   to {
-    transform: translate3d(6%, 0, 0) scale(1.04, 1);
+    transform: translate3d(0, calc(var(--motion-distance-lift) * -1), 0);
+  }
+}
+
+/* The shadow tightens and darkens a little as the shoe comes down. */
+@keyframes hero-shadow-drift {
+  from {
+    transform: scale(1.04, 1);
     opacity: 1;
+  }
+
+  to {
+    transform: scale(0.92, 1);
+    opacity: 0.8;
   }
 }
 

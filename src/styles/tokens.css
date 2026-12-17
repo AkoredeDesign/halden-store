@@ -21,9 +21,6 @@
   --palette-cognac: #9e5a2b;
   --palette-espresso: #2a201a;
   --palette-umber: #6a5d52;
-  /* One step darker than sand: only for the giant faint HALDEN word on the
-   * hero (decorative, aria-hidden). Added in Phase 1. */
-  --palette-sand-deep: #dccfb9;
   /* Warmer stone, matched to the loafer photo where it meets the tile text
    * panel (bottom edge 207 181 160 at 16:9, 200 174 152 at 4:3; stone is
    * 205 195 178). Only for the loafer tint. Added in Phase 7a. */
@@ -52,10 +49,10 @@
   --color-dark-bg: var(--palette-espresso);
   --color-dark-text: var(--palette-oatmeal);
 
-  /* Hero panel: Sand to Oatmeal tonal gradient, the giant word one step darker. */
+  /* Sand to Oatmeal tonal gradient: the /dev/fonts sample surface. The home
+   * hero panel used it until Phase 7b step 4; the hero now sits on the page. */
   --color-hero-from: var(--palette-sand);
   --color-hero-to: var(--palette-oatmeal);
-  --color-hero-word: var(--palette-sand-deep);
 
   /* Frosted glass chips on the hero (text on them is --color-text). */
   --color-glass: rgb(244 239 231 / 0.62);
@@ -110,7 +107,7 @@
   --radius-36: 36px;
   --radius-card: var(--radius-20); /* product cards */
   --radius-panel: var(--radius-28); /* collection tiles */
-  --radius-hero: var(--radius-36); /* hero panel */
+  --radius-hero: var(--radius-36); /* /dev/fonts samples (the hero panel until Phase 7b step 4) */
 
   /* ---------------------------------------------------------------------
    * Shadow: hover only (cards rest flat)
@@ -138,12 +135,24 @@
   --font-size-3xl: 2.5rem; /* 40 */
   --font-size-4xl: 3.5rem; /* 56 */
   --font-size-display: clamp(3rem, 2rem + 6vw, 7.5rem);
-  /* Hero headline: two lines on a 360 px phone, large on desktop. */
-  --font-size-hero: clamp(2.25rem, 1rem + 5.5vw, 6rem);
-  /* Hero headline from 1200 px: sized to its own column (cqi of the copy
-     block), so "Soft suede, made to wear in." stays on two lines (about 7.5 em). */
-  --font-size-hero-wide: min(12.5cqi, 6rem);
-  /* Giant decorative wordmark (hero and footer), sized to fit the width. */
+  /* Hero headline (Phase 7b step 4), two set lines, "Soft suede," and
+     "made to wear in.": sized to the copy block (cqi; the longer line is
+     about 7.1 em): at most 40 px on phones, 56 px on tablets, 64 px on desktop. */
+  --font-size-hero: min(13cqi, 4rem);
+  --font-size-hero-phone: min(13cqi, var(--font-size-3xl));
+  --font-size-hero-tablet: min(13cqi, var(--font-size-4xl));
+  /* Giant HALDEN on the hero (Phase 7b step 4): 92% of the content width at
+     every viewport width (content = the 1280 px container minus its gutters).
+     HALDEN at weight 500 with --letter-spacing-hero-wordmark is
+     --hero-wordmark-em em wide (measured in Chrome with the web font), so the
+     size follows from the width: pure CSS, no script, no layout shift. */
+  --hero-wordmark-share: 0.92;
+  --hero-wordmark-em: 3.787;
+  --font-size-hero-wordmark: calc(
+    (min(100vw, var(--container-width)) - 2 * var(--container-gutter)) * var(--hero-wordmark-share) /
+      var(--hero-wordmark-em)
+  );
+  /* Giant decorative wordmark in the footer, sized to fit the width. */
   --font-size-wordmark: clamp(5rem, 21vw, 20rem);
 
   --line-height-tight: 1.04;
@@ -152,6 +161,7 @@
 
   --letter-spacing-heading: -0.03em;
   --letter-spacing-wordmark: 0.02em;
+  --letter-spacing-hero-wordmark: -0.04em;
   --letter-spacing-label: 0.04em;
 
   --font-weight-regular: 400;
@@ -171,9 +181,28 @@
   --hero-inset: var(--space-2);
   --hero-safe-bottom: var(--space-20); /* nothing important in the bottom 80 px on phones */
   --hero-shoe-angle: -6deg;
-  /* Shoe cut-out scale inside its stage (Phase 7b: 35% up from 1.25 and 1.1). */
-  --hero-shoe-scale-phone: 1.7;
-  --hero-shoe-scale-desktop: 1.5;
+  /* Shoe stage width, share of the content width (Phase 7b step 4). The stage
+     is the shoe's own box (the cut-out's 1600 x 1180 subject, centred on its
+     2000 x 2500 canvas); phones bleed a little past the gutters. */
+  --hero-shoe-width-phone: 100%;
+  --hero-shoe-width-tablet: 70%;
+  --hero-shoe-width-laptop: 40%; /* 1024 to 1279: room for both buttons on one row */
+  --hero-shoe-width-desktop: 45%;
+  --hero-shoe-aspect: 1600 / 1180;
+  --hero-shoe-aspect-number: 1.356;
+  --hero-shoe-share: 0.8; /* the shoe's share of the canvas width */
+  /* Phones and tablets: the shoe is never taller than this (short screens). */
+  --hero-shoe-max-height: 34svh;
+  /* The shoe covers this share of the wordmark's cap height, from below. */
+  --hero-shoe-overlap: 0.4;
+  /* Tilted by --hero-shoe-angle, the heel tab rises about this share of the
+     shoe width above the stage top; the overlap allows for it. */
+  --hero-shoe-tilt-rise: 0.05;
+  /* Hero wordmark box, in em of its size (Plus Jakarta Sans 500, measured):
+     cap height; line height that puts the box bottom just under the
+     baseline (the letters' clip line), with the cap tops inside it. */
+  --hero-wordmark-cap: 0.75;
+  --hero-wordmark-line: 0.86;
   --hero-cue-bob-count: 4; /* bobs at most 4 x 1200 ms, under 5 s (WCAG 2.2.2) */
   --buy-bar-height: 72px; /* sticky buy bar on product pages, below 1024 px (Phase 3) */
   --cart-drawer-width: 420px; /* cart drawer, full width below this (Phase 4) */

@@ -87,62 +87,75 @@ test.describe("home page", () => {
     });
   }
 
-  test("hero at 390x844: panel = viewport minus the peek, next section visible", async ({ page }) => {
+  test("hero at 390x844: viewport minus the peek, next section visible", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
     await waitForHero(page);
     const result = await page.evaluate(() => {
-      const panel = document.querySelector("[data-hero-panel]")!.getBoundingClientRect();
-      const next = document.querySelector("[data-hero]")!.nextElementSibling!.getBoundingClientRect();
-      return { panelHeight: panel.height, nextTop: next.top, viewport: window.innerHeight };
+      const hero = document.querySelector("[data-hero]")!;
+      const next = hero.nextElementSibling!.getBoundingClientRect();
+      return { heroHeight: hero.getBoundingClientRect().height, nextTop: next.top, viewport: window.innerHeight };
     });
-    expect(Math.abs(result.panelHeight - result.viewport * (1 - PEEK_SHARE))).toBeLessThanOrEqual(4);
+    expect(Math.abs(result.heroHeight - result.viewport * (1 - PEEK_SHARE))).toBeLessThanOrEqual(4);
     expect(result.nextTop).toBeLessThan(result.viewport);
   });
 
+  // Portrait phones. (Landscape phones scroll to the buttons: a wordmark at
+  // 92% of the width is too tall for a 375 px high screen.)
   for (const size of [
     { width: 360, height: 640 },
     { width: 375, height: 667 },
     { width: 390, height: 844 },
     { width: 430, height: 932 },
-    { width: 667, height: 375 },
   ]) {
-    test(`hero content fits at ${size.width}x${size.height}`, async ({ page }) => {
+    test(`hero headline, buttons and collection links fit at ${size.width}x${size.height}`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto("/", { waitUntil: "networkidle" });
       await waitForHero(page);
       const box = await page.evaluate(() => {
-        const panel = document.querySelector("[data-hero-panel]")!.getBoundingClientRect();
-        const actions = document.querySelector("[data-hero-panel] a[href='/collections/court']")!.getBoundingClientRect();
-        const title = document.querySelector("#hero-title")!.getBoundingClientRect();
-        return { panelBottom: panel.bottom, actionsBottom: actions.bottom, titleTop: title.top, viewport: window.innerHeight };
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        return {
+          titleTop: rect("#hero-title").top,
+          actionsBottom: rect("[data-hero] a[href='/size-guide']").bottom,
+          linksBottom: rect("[data-hero-collections]").bottom,
+          viewport: window.innerHeight,
+        };
       });
-      // Headline and main button are on the first screen.
       expect(box.titleTop).toBeGreaterThanOrEqual(0);
       expect(box.actionsBottom).toBeLessThanOrEqual(box.viewport);
-      // Portrait phones: nothing important in the bottom 80 px of the panel.
-      if (size.height > size.width) expect(box.actionsBottom).toBeLessThanOrEqual(box.panelBottom - 80);
+      expect(box.linksBottom).toBeLessThanOrEqual(box.viewport);
     });
   }
 
-  test("hero: no eyebrow, no chips; headline, sentence, shoe and both buttons on the first 390x844 screen", { tag: "@smoke" }, async ({ page }) => {
+  test("hero: wordmark, shoe, headline, buttons and collection links; no eyebrow, chips or extra copy; all on the first 390x844 screen", { tag: "@smoke" }, async ({ page, request }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
     await waitForHero(page);
     const hero = page.locator("[data-hero]");
-    await expect(hero.locator("[data-hero-chip], ul, li")).toHaveCount(0);
+    await expect(hero.locator("[data-hero-chip]")).toHaveCount(0);
     await expect(hero).not.toContainText("Court collection");
+    // The only paragraph is the collections label (no eyebrow, no sentence).
+    await expect(hero.locator("p")).toHaveText(["Three collections"]);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Soft suede, made to wear in.");
+    await expect(hero.locator("[data-hero-wordmark]")).toHaveAttribute("aria-hidden", "true");
+    await expect(hero.locator("[data-hero-wordmark]")).toHaveText("HALDEN");
+    const links = hero.locator("[data-hero-collections] a");
+    await expect(links).toHaveText(["Court", "Loafer", "Cork"]);
+    const hrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    expect(hrefs).toEqual(["/collections/court", "/collections/loafer", "/collections/cork"]);
+    for (const href of hrefs) expect((await request.get(href!)).status(), href!).toBe(200);
     const boxes = await page.evaluate(() => {
       const rect = (selector: string) => {
         const r = document.querySelector(selector)!.getBoundingClientRect();
         return { top: r.top, bottom: r.bottom, height: r.height };
       };
       return {
+        wordmark: rect("[data-hero-wordmark]"),
+        shoe: rect("[data-hero-tilt]"),
         title: rect("#hero-title"),
-        lede: rect("[data-hero] p"),
-        shoe: rect("[data-hero-shoe] img"),
         shop: rect("[data-hero] a[href='/collections/court']"),
         guide: rect("[data-hero] a[href='/size-guide']"),
+        links: rect("[data-hero-collections]"),
         viewport: window.innerHeight,
       };
     });
@@ -151,7 +164,32 @@ test.describe("home page", () => {
       expect(box.top, name).toBeGreaterThanOrEqual(0);
       expect(box.bottom, name).toBeLessThanOrEqual(boxes.viewport);
     }
-    expect(boxes.shoe.height).toBeGreaterThan(0);
+    // The shoe sits in front of the wordmark and overlaps its lower part.
+    expect(boxes.shoe.top).toBeLessThan(boxes.wordmark.bottom);
+    expect(boxes.shoe.top).toBeGreaterThan(boxes.wordmark.top);
+  });
+
+  test("hero wordmark spans 85% to 95% of the content width, centred, at 390, 768, 1440 and 1920", async ({ page }) => {
+    for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [1920, 1080]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+      await waitForHero(page);
+      const m = await page.evaluate(() => {
+        const letters = [...document.querySelectorAll("[data-hero-letter]")].map((el) => el.getBoundingClientRect());
+        const left = Math.min(...letters.map((r) => r.left));
+        const right = Math.max(...letters.map((r) => r.right));
+        const inner = document.querySelector("[data-hero]")!.firstElementChild as HTMLElement;
+        const style = getComputedStyle(inner);
+        const box = inner.getBoundingClientRect();
+        const contentLeft = box.left + parseFloat(style.paddingLeft);
+        const content = box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        return { share: (right - left) / content, offset: (left + right) / 2 - (contentLeft + content / 2) };
+      });
+      expect(m.share, `${width}`).toBeGreaterThanOrEqual(0.85);
+      expect(m.share, `${width}`).toBeLessThanOrEqual(0.95);
+      expect(Math.abs(m.offset), `${width}`).toBeLessThan(width * 0.02);
+    }
   });
 
   test("promise strip: hairline rules, no card backgrounds or icons, links resolve", { tag: "@smoke" }, async ({ page, request }) => {
@@ -254,7 +292,7 @@ test.describe("home page", () => {
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
   });
 
-  test("marquee pause stops the marquee and the hero shadow drift", async ({ page }) => {
+  test("marquee pause stops the marquee, the hero shoe float and its shadow drift", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const pause = page.getByRole("button", { name: "Pause motion" });
     await pause.scrollIntoViewIfNeeded();
@@ -268,7 +306,7 @@ test.describe("home page", () => {
           .filter((el) => getComputedStyle(el).animationName !== "none")
           .map((el) => getComputedStyle(el).animationPlayState),
       );
-    expect(states.length).toBeGreaterThanOrEqual(2);
+    expect(states.length).toBeGreaterThanOrEqual(3);
     expect(new Set(states)).toEqual(new Set(["paused"]));
     await page.getByRole("button", { name: "Play motion" }).click();
     await expect(page.locator("html")).not.toHaveAttribute("data-motion-paused", "");
@@ -354,23 +392,23 @@ test.describe("home page", () => {
     await expect(page.getByRole("dialog", { name: "Menu" }).getByText(notice, { exact: true })).toBeVisible();
   });
 
-  test("desktop hero headline wraps onto two lines and the copy is centred on the stage", async ({ page }) => {
-    for (const [width, height] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+  test("hero headline: two lines, \"Soft suede,\" and \"made to wear in.\", copy bottom left and links bottom right on desktop", async ({ page }) => {
+    for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "networkidle" });
       await waitForHero(page);
       await page.locator("#hero-title[data-split]").waitFor({ state: "attached" });
       const m = await page.evaluate(() => {
-        const title = document.querySelector("#hero-title")!;
-        const words = [...title.querySelectorAll("[data-hero-word]")];
-        const lines = new Set(words.map((el) => Math.round((el.parentElement as HTMLElement).offsetTop))).size;
-        const copy = title.parentElement!.getBoundingClientRect();
-        const actions = title.closest("[data-hero-panel]")!.querySelector("a")!.getBoundingClientRect();
-        const stage = title.closest("[data-hero-panel]")!.querySelector("[data-hero-tilt]")!.getBoundingClientRect();
-        return { lines, blockMid: (copy.top + actions.bottom) / 2, stageMid: stage.top + stage.height / 2 };
+        const lines = [...document.querySelectorAll("#hero-title [data-hero-line]")].map((el) => el.textContent);
+        const tops = new Set([...document.querySelectorAll("[data-hero-word]")].map((el) => Math.round(el.getBoundingClientRect().top)));
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        return { lines, rows: tops.size, title: rect("#hero-title"), links: rect("[data-hero-collections]"), shoe: rect("[data-hero-tilt]") };
       });
-      expect(m.lines, `${width}`).toBe(2);
-      expect(Math.abs(m.blockMid - m.stageMid), `${width}`).toBeLessThan(48);
+      expect(m.lines, `${width}`).toEqual(["Soft suede,", "made to wear in."]);
+      expect(m.rows, `${width}`).toBe(2);
+      // Copy left of the shoe, links right of it.
+      expect(m.title.right, `${width}`).toBeLessThanOrEqual(m.shoe.left + 1);
+      expect(m.links.left, `${width}`).toBeGreaterThanOrEqual(m.shoe.right - 1);
     }
   });
 
@@ -406,7 +444,8 @@ test.describe("home page, reduced motion", () => {
     for (const name of ["Three collections", "New arrivals", "Notes from Halden"]) {
       await expect(page.getByRole("heading", { name })).toBeVisible();
     }
-    await expect(page.locator("#hero-title [aria-hidden] span span")).toHaveCount(6);
+    await expect(page.locator("#hero-title [data-hero-word]")).toHaveCount(6);
+    await expect(page.locator("[data-hero-letter]").first()).toBeVisible();
     await page.waitForTimeout(1000);
     const moved = await page.locator(MOTION_SELECTOR).evaluateAll((els) =>
       els
