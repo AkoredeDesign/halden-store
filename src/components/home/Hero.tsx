@@ -33,6 +33,13 @@
  * starts after the font is ready. The headline is split into words only once
  * the fonts are ready; until then it is one hidden run of text whose line
  * height equals a word mask's, so splitting changes no height.
+ *
+ * Streaming (Phase 7b step 6): on a slow network Chrome could paint a half-
+ * parsed hero (wordmark and shoe, no headline yet); the panel centres its
+ * content, so it re-centred when the rest arrived (layout shift 0.03 to 0.05
+ * at 320 under Slow 4G). A render-blocking <link rel="expect"> (React hoists
+ * it into <head>) holds the first paint until the hero's last element
+ * (#hero-end) is parsed. Browsers without it ignore it.
  */
 import Image from "next/image";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -276,6 +283,7 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
       data-motion-hero=""
       aria-labelledby="hero-title"
     >
+      <link rel="expect" href="#hero-end" blocking="render" />
       <div className={styles.panel} data-hero-panel="">
         <div className={styles.wordmarkRow}>
           <div className={styles.wordmark} data-hero-wordmark="" data-motion-layer="" aria-hidden="true">
@@ -364,7 +372,7 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
           </ul>
         </div>
 
-        <div className={styles.cue} aria-hidden="true">
+        <div id="hero-end" className={styles.cue} aria-hidden="true">
           <span className={styles.cueLine} />
           Scroll
         </div>

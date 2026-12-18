@@ -45,7 +45,8 @@ for (const shot of SHOTS) {
         return { x: r.left + window.scrollX, y: r.top + window.scrollY, width: r.width, height: r.height };
       });
       // The fixed header would be painted over the clipped element in a full-page capture.
-      const style = "header, .skip-link { visibility: hidden !important; }";
+      // (keepHeader: the header itself is the shot.)
+      const style = shot.keepHeader ? ".skip-link { visibility: hidden !important; }" : "header, .skip-link { visibility: hidden !important; }";
       await page.screenshot({ path: `${dir}/${shot.name}-${size.width}.png`, fullPage: true, clip: box, style });
     } else {
       await page.screenshot({ path: `${dir}/${shot.name}-${size.width}.png` });

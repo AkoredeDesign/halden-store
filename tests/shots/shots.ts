@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
  * The key screenshots for a phase: at most 6 files in docs/screenshots/<phase>/,
  * each at 390 or 1440. Edit the list for the phase being reviewed (the pages
  * it changed). A shot may seed browser storage and act on the page first.
- * Phase 7b step 4 (phase-7b-3): the new hero (page colour, giant HALDEN, shoe
+ * Earlier sets: Phase 7b step 4 (phase-7b-3): the new hero (page colour, giant HALDEN, shoe
  * in front) at 390, 768 and 1440, and the cleaned cut-out edges over espresso
  * (toe, heel tab, laces) as one image.
  */
@@ -28,6 +28,8 @@ export interface Shot {
   status?: number;
   /** Capture only this element, in full (from a full-page capture). */
   clip?: string;
+  /** With clip: keep the fixed header visible (a header crop). */
+  keepHeader?: boolean;
   /** Run after load, before the screenshot. */
   act?: (page: Page) => Promise<void>;
 }
@@ -61,7 +63,7 @@ export async function footer(page: Page) {
  * square pixels so the edge itself is visible. Crop centres in px of the
  * 2000 x 2500 cut-out canvas.
  */
-async function edgeZoom(page: Page) {
+export async function edgeZoom(page: Page) {
   await page.evaluate(async () => {
     const ZOOM = 3;
     const PANEL = 440;
@@ -125,11 +127,22 @@ async function edgeZoom(page: Page) {
   });
 }
 
+/** Waits until the hero letters have risen in the wordmark font. */
+async function heroSettled(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator("[data-hero][data-hero-ready][data-letters-ready]").waitFor();
+  await page.waitForTimeout(1200); // let the letters finish rising
+}
+
+/**
+ * Phase 7b step 6 (phase-7b-4): the wordmark in Cormorant Garamond 500. Hero
+ * at 390 and 1440, the header at 1440 (crop), the footer at 390.
+ */
 export const SHOTS: readonly Shot[] = [
-  { name: "home-hero-phone", path: "/", size: "phone" },
-  { name: "home-hero-tablet", path: "/", size: "tablet" },
-  { name: "home-hero-desktop", path: "/", size: "desktop" },
-  { name: "hero-edge-zoom", path: "/", size: "desktop", act: edgeZoom },
+  { name: "home-hero-phone", path: "/", size: "phone", act: heroSettled },
+  { name: "home-hero-desktop", path: "/", size: "desktop", act: heroSettled },
+  { name: "header-desktop", path: "/", size: "desktop", clip: "header", keepHeader: true, act: heroSettled },
+  { name: "footer-phone", path: "/", size: "phone", clip: "footer", act: footer },
 ];
 
 export const MAX_SHOTS = 6;
