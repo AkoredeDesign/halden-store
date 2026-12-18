@@ -6,7 +6,8 @@ import type { Page } from "@playwright/test";
  * it changed). A shot may seed browser storage and act on the page first.
  * Earlier sets: Phase 7b step 4 (phase-7b-3): the new hero (page colour, giant HALDEN, shoe
  * in front) at 390, 768 and 1440, and the cleaned cut-out edges over espresso
- * (toe, heel tab, laces) as one image.
+ * (toe, heel tab, laces) as one image. Phase 7b step 6 (phase-7b-4): hero at
+ * 390 and 1440, header crop at 1440, footer at 390 (Cormorant wordmark).
  */
 
 export const SHOT_SIZES = {
@@ -135,14 +136,12 @@ async function heroSettled(page: Page) {
 }
 
 /**
- * Phase 7b step 6 (phase-7b-4): the wordmark in Cormorant Garamond 500. Hero
- * at 390 and 1440, the header at 1440 (crop), the footer at 390.
+ * Phase 7b step 7 (phase-7b-5): the header logo at its new size (cap height
+ * matched to the pre-Cormorant logo), header crops at 390 and 1440.
  */
 export const SHOTS: readonly Shot[] = [
-  { name: "home-hero-phone", path: "/", size: "phone", act: heroSettled },
-  { name: "home-hero-desktop", path: "/", size: "desktop", act: heroSettled },
+  { name: "header-phone", path: "/", size: "phone", clip: "header", keepHeader: true, act: heroSettled },
   { name: "header-desktop", path: "/", size: "desktop", clip: "header", keepHeader: true, act: heroSettled },
-  { name: "footer-phone", path: "/", size: "phone", clip: "footer", act: footer },
 ];
 
 export const MAX_SHOTS = 6;

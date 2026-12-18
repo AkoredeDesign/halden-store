@@ -165,8 +165,12 @@
   --font-size-wordmark: calc(
     (min(100cqi, var(--container-width)) - 2 * var(--container-gutter)) / var(--footer-wordmark-em)
   );
-  /* Header and phone-menu logo: capitals, the footer's style at 24 px. */
-  --font-size-logo: var(--font-size-xl);
+  /* Header and phone-menu logo: capitals, the footer's style. Sized so its
+     cap height matches the pre-Cormorant logo (Plus Jakarta Sans 600 at 24 px,
+     cap 0.750 em = 18 px): Cormorant 500's cap is 0.625 em (both measured in
+     Chrome, Phase 7b step 7), so 24 x 0.75 / 0.625 = 28.8 px. */
+  --logo-cap-match: 1.2;
+  --font-size-logo: calc(var(--font-size-xl) * var(--logo-cap-match));
 
   --line-height-tight: 1.04;
   --line-height-snug: 1.2;
