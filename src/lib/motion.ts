@@ -135,7 +135,9 @@ export const motionLimits = {
   pinMinViewportHeightPx: 600,
   /**
    * No-flash failsafe: if the motion script has not started this long after the
-   * head script ran, the "js" class is removed so nothing stays hidden.
+   * head script ran, the "js" class is removed so nothing stays hidden. The
+   * same delay after window "load" removes "js-scene" (the pinned story's
+   * class) only if the motion script never started (Phase 7b step 7).
    */
   revealFailsafeMs: 4000,
   /** Page-change wipe failsafe: the panel is removed this long after it started, whatever happened. */

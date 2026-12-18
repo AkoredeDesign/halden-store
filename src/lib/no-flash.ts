@@ -7,6 +7,12 @@
  * - failsafe: if the motion script (src/lib/gsap.ts) has not started within
  *   motionLimits.revealFailsafeMs, the class is removed again, and only on pages
  *   that have reveal targets, so nothing stays hidden if a script fails.
+ * - it also adds SCENE_CLASS ("js-scene"), which the pinned materials story
+ *   keys on. The 4 s failsafe leaves it alone (a slow network is not a failed
+ *   script; removing the pinned layout mid-load shifted the whole viewport,
+ *   Phase 7b step 7). It is removed only if the motion script has still not
+ *   started motionLimits.revealFailsafeMs after window "load", when every
+ *   script has loaded or failed.
  *
  * Filtered collection URLs: when a /collections/<handle> address carries a
  * filter or sort parameter, the script also sets VIEW_PENDING on <html>, so
@@ -17,11 +23,11 @@
  */
 import { FILTER_PARAMS } from "./collection-filter";
 import { motionLimits } from "./motion";
-import { VIEW_PENDING } from "./motion-attributes";
+import { SCENE_CLASS, VIEW_PENDING } from "./motion-attributes";
 
 const filterParamPattern = `[?&](${Object.values(FILTER_PARAMS).join("|")})=`;
 
-export const noFlashScript = `(function(){var d=document.documentElement;d.classList.add("js");if(/^\\/collections\\/[^/]+\\/?$/.test(location.pathname)&&/${filterParamPattern}/.test(location.search)){d.setAttribute("${VIEW_PENDING}","");setTimeout(function(){d.removeAttribute("${VIEW_PENDING}")},${motionLimits.maxHiddenMs})}setTimeout(function(){if(!window.__haldenMotionReady&&document.querySelector("[data-motion-reveal],[data-motion-hero]")){d.classList.remove("js")}},${motionLimits.revealFailsafeMs})})();`;
+export const noFlashScript = `(function(){var d=document.documentElement;d.classList.add("js","${SCENE_CLASS}");if(/^\\/collections\\/[^/]+\\/?$/.test(location.pathname)&&/${filterParamPattern}/.test(location.search)){d.setAttribute("${VIEW_PENDING}","");setTimeout(function(){d.removeAttribute("${VIEW_PENDING}")},${motionLimits.maxHiddenMs})}setTimeout(function(){if(!window.__haldenMotionReady&&document.querySelector("[data-motion-reveal],[data-motion-hero]")){d.classList.remove("js")}},${motionLimits.revealFailsafeMs});addEventListener("load",function(){setTimeout(function(){if(!window.__haldenMotionReady)d.classList.remove("${SCENE_CLASS}")},${motionLimits.revealFailsafeMs})})})();`;
 
 /**
  * Rendered inside <noscript> in the head: without JavaScript, every element

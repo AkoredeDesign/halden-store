@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { materialsStory } from "../../src/data/materials-story";
+import { motionLimits } from "../../src/lib/motion";
+import { SCENE_CLASS } from "../../src/lib/motion-attributes";
 import { clsLimit, horizontalOverflow, nextFrames, readCls, readShifts, scrollThrough, startCls, watchConsole, widths } from "./helpers";
 
 /**
@@ -184,6 +186,46 @@ test.describe("materials story", () => {
       expect(results.violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
     });
   }
+});
+
+/**
+ * Phase 7b step 7: the 4 s reveal failsafe removes html.js when the motion
+ * script is late. The pinned layout keys on html.js-scene instead, so a slow
+ * network no longer collapses it mid-load (that shifted the whole viewport,
+ * 0.825 at 320 on Slow 4G). Only scripts that never start remove js-scene.
+ */
+test.describe("materials story, late or failed scripts", () => {
+  const CHUNKS = "**/_next/static/chunks/**/*.js";
+
+  test("scripts later than the reveal failsafe: the story stays pinned, layout shift 0", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    // Every script chunk arrives after the 4 s failsafe has fired.
+    await page.route(CHUNKS, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, motionLimits.revealFailsafeMs + 1000));
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
+    await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("js")), { timeout: 15_000 }).toBe(false);
+    await expect(page.locator(SECTION)).toHaveAttribute("data-story", "pinned", { timeout: 30_000 });
+    expect(await page.evaluate((name) => document.documentElement.classList.contains(name), SCENE_CLASS)).toBe(true);
+    await startCls(page);
+    await page.evaluate(() => document.fonts.ready);
+    await scrollThrough(page);
+    expect(await readCls(page), await readShifts(page)).toBe(0);
+  });
+
+  test("scripts that never load: the story falls back to the stacked layout", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route(CHUNKS, (route) => route.abort());
+    await page.goto("/");
+    await expect
+      .poll(() => page.evaluate((name) => document.documentElement.classList.contains(name), SCENE_CLASS), { timeout: 15_000 })
+      .toBe(false);
+    expect((await storyState(page)).position).toBe("static");
+    for (const panel of materialsStory.panels) {
+      await expect(page.getByRole("heading", { name: panel.title })).toBeVisible();
+    }
+  });
 });
 
 test.describe("materials story, reduced motion", () => {

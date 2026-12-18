@@ -4,7 +4,9 @@
  * - Stacked (default): the three panels one under another, nothing moves.
  *   Used without JavaScript, with reduced motion, on viewports 600 px tall or
  *   less, and if the scene fails to start (data-story="static").
- * - Pinned: the section reserves its scroll length in CSS from the first
+ * - Pinned (under html.js-scene, SCENE_CLASS in src/lib/motion-attributes.ts;
+ *   never under html.js, which the 4 s reveal failsafe can remove mid-load):
+ *   the section reserves its scroll length in CSS from the first
  *   paint (--story-pin-length, 2.5 small viewport heights), and the stage
  *   inside is sticky for that length; script slides the track sideways
  *   (transform only). The media query below must match
@@ -181,13 +183,13 @@
 
 /* ---------- Pinned ---------- */
 @media (prefers-reduced-motion: no-preference) and (min-height: 601px) {
-  :global(.js) .section:not([data-story="static"]) {
+  :global(.js-scene) .section:not([data-story="static"]) {
     block-size: var(--story-pin-length-fallback);
     block-size: var(--story-pin-length);
     padding-block: 0;
   }
 
-  :global(.js) .section:not([data-story="static"]) .stage {
+  :global(.js-scene) .section:not([data-story="static"]) .stage {
     position: sticky;
     inset-block-start: 0;
     display: flex;
@@ -199,41 +201,41 @@
     overflow: clip;
   }
 
-  :global(.js) .section:not([data-story="static"]) .progress {
+  :global(.js-scene) .section:not([data-story="static"]) .progress {
     display: block;
   }
 
-  :global(.js) .section:not([data-story="static"]) .viewport {
+  :global(.js-scene) .section:not([data-story="static"]) .viewport {
     flex: 1 1 auto;
     min-block-size: 0;
   }
 
-  :global(.js) .section:not([data-story="static"]) .track {
+  :global(.js-scene) .section:not([data-story="static"]) .track {
     display: flex;
     gap: 0;
     block-size: 100%;
     will-change: transform;
   }
 
-  :global(.js) .section:not([data-story="static"]) .panel {
+  :global(.js-scene) .section:not([data-story="static"]) .panel {
     flex: 0 0 100%;
     min-inline-size: 0;
     block-size: 100%;
   }
 
   /* Phones: the copy first, the image takes whatever height is left (square, centred). */
-  :global(.js) .section:not([data-story="static"]) .panelInner {
+  :global(.js-scene) .section:not([data-story="static"]) .panelInner {
     display: flex;
     flex-direction: column;
     block-size: 100%;
   }
 
-  :global(.js) .section:not([data-story="static"]) .media {
+  :global(.js-scene) .section:not([data-story="static"]) .media {
     flex: 1 1 0;
     place-items: center;
   }
 
-  :global(.js) .section:not([data-story="static"]) .frame {
+  :global(.js-scene) .section:not([data-story="static"]) .frame {
     inline-size: auto;
     block-size: 100%;
     max-inline-size: 100%;
@@ -241,57 +243,57 @@
     justify-self: center;
   }
 
-  :global(.js) .section:not([data-story="static"]) .drift {
+  :global(.js-scene) .section:not([data-story="static"]) .drift {
     will-change: transform;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 601px) and (min-width: 768px) {
-  :global(.js) .section:not([data-story="static"]) .panelInner {
+  :global(.js-scene) .section:not([data-story="static"]) .panelInner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: 100%;
     align-items: center;
   }
 
-  :global(.js) .section:not([data-story="static"]) .media {
+  :global(.js-scene) .section:not([data-story="static"]) .media {
     block-size: 100%;
   }
 
-  :global(.js) .section:not([data-story="static"]) .frame {
+  :global(.js-scene) .section:not([data-story="static"]) .frame {
     justify-self: end;
   }
 }
 
 /* Short phones (pinned, under 761 px tall): tighter type so the image keeps a share of the screen. */
 @media (prefers-reduced-motion: no-preference) and (min-height: 601px) and (max-height: 760px) and (max-width: 767px) {
-  :global(.js) .section:not([data-story="static"]) .stage {
+  :global(.js-scene) .section:not([data-story="static"]) .stage {
     gap: var(--space-4);
     padding-block-end: var(--space-4);
   }
 
-  :global(.js) .section:not([data-story="static"]) .title {
+  :global(.js-scene) .section:not([data-story="static"]) .title {
     font-size: var(--font-size-2xl);
   }
 
-  :global(.js) .section:not([data-story="static"]) .head {
+  :global(.js-scene) .section:not([data-story="static"]) .head {
     gap: var(--space-3);
   }
 
-  :global(.js) .section:not([data-story="static"]) .panelInner {
+  :global(.js-scene) .section:not([data-story="static"]) .panelInner {
     gap: var(--space-3);
   }
 
-  :global(.js) .section:not([data-story="static"]) .copy {
+  :global(.js-scene) .section:not([data-story="static"]) .copy {
     gap: var(--space-2);
   }
 
-  :global(.js) .section:not([data-story="static"]) .label,
-  :global(.js) .section:not([data-story="static"]) .panelTitle {
+  :global(.js-scene) .section:not([data-story="static"]) .label,
+  :global(.js-scene) .section:not([data-story="static"]) .panelTitle {
     font-size: var(--font-size-lg);
   }
 
-  :global(.js) .section:not([data-story="static"]) .text {
+  :global(.js-scene) .section:not([data-story="static"]) .text {
     font-size: var(--font-size-sm);
     line-height: var(--line-height-snug);
   }

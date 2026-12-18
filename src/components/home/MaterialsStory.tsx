@@ -14,7 +14,9 @@
  * after the first paint, and would push everything below it down.
  *
  * Pinned only when ALL hold (CSS and script check the same conditions):
- * JavaScript ran (html.js), no reduced-motion preference, viewport taller than
+ * JavaScript ran (html.js-scene, SCENE_CLASS: not html.js, which the 4 s reveal
+ * failsafe may remove while a slow network is still loading the scripts and
+ * so collapse the pinned layout mid-load), no reduced-motion preference, viewport taller than
  * 600 px (motionLimits.pinMinViewportHeightPx), and the GSAP setup did not
  * fail. Otherwise the panels are a plain stacked list. Text is always in the
  * DOM in reading order; Tab into a panel's link scrolls the page to that panel.
@@ -27,6 +29,7 @@ import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import type { MaterialsPanel } from "@/data/materials-story";
 import { easeInOut, gsap, ScrollTrigger } from "@/lib/gsap";
 import type { ResolvedImage } from "@/lib/images";
+import { SCENE_CLASS } from "@/lib/motion-attributes";
 import { motionMedia, motionScene } from "@/lib/motion";
 import { useGsapContext } from "@/lib/use-gsap-context";
 import styles from "./MaterialsStory.module.css";
@@ -121,6 +124,11 @@ export function MaterialsStory({ eyebrow, title, panels }: MaterialsStoryProps) 
       ScrollTrigger.config({ ignoreMobileResize: true });
       const mm = gsap.matchMedia();
       mm.add(motionMedia.storyPinned, () => {
+        // The CSS pins only under html.js-scene; if its failsafe removed it, stay stacked.
+        if (!document.documentElement.classList.contains(SCENE_CLASS)) {
+          section.setAttribute("data-story", "static");
+          return undefined;
+        }
         try {
           return pinScene(section);
         } catch {
