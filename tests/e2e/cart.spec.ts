@@ -12,6 +12,7 @@ import {
   readShifts,
   scrollThrough,
   startCls,
+  traceShifts,
   waitForAnimations,
   watchConsole,
   widths,
@@ -613,6 +614,7 @@ test.describe("accessibility and layout", () => {
       test(`layout shift is 0 on ${path} at ${size.width} (load and full scroll)`, async ({ page }) => {
         await page.setViewportSize(size);
         await seed(page, { cart: [line("ashby", "stone", "42"), line("ellis", "sand", "42")] });
+        await traceShifts(page);
         await page.goto(path, { waitUntil: "networkidle" });
         await startCls(page);
         await page.evaluate(() => document.fonts.ready);

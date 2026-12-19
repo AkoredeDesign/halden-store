@@ -96,16 +96,55 @@ export async function startCls(page: Page) {
         if (entry.hadRecentInput) continue;
         w.__cls += entry.value;
         const describe = (s: Source) =>
-          `${s.node instanceof Element ? `${s.node.tagName.toLowerCase()}.${s.node.className}` : (s.node?.nodeName ?? "?")} y ${Math.round(s.previousRect.y)}->${Math.round(s.currentRect.y)} h ${Math.round(s.previousRect.height)}->${Math.round(s.currentRect.height)}`;
+          `${s.node instanceof Element ? `${s.node.tagName.toLowerCase()}.${s.node.className}` : (s.node?.nodeName ?? "removed node, see traceShifts")} y ${Math.round(s.previousRect.y)}->${Math.round(s.currentRect.y)} h ${Math.round(s.previousRect.height)}->${Math.round(s.currentRect.height)}`;
         w.__shifts.push(`${entry.value.toFixed(5)} at ${Math.round(entry.startTime)} ms: ${entry.sources.map(describe).join("; ")}`);
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
 }
 
-/** The shifts counted by startCls, with their sources (for failure messages). */
+/**
+ * Records every layout shift from the first byte, describing each source
+ * while it is still in the page: parent, tag, data attributes, first class,
+ * text. startCls reads buffered entries after load, when a server fallback
+ * React has replaced is gone (its source node is null). Call before
+ * page.goto; readShifts appends this record to the failure message.
+ */
+export async function traceShifts(page: Page) {
+  await page.addInitScript(() => {
+    type Source = { node?: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly };
+    const w = window as unknown as { __shiftTrace: string[] };
+    const label = (e: Element) => {
+      const data = [...e.attributes].filter((a) => a.name.startsWith("data-")).map((a) => `[${a.name}]`).join("");
+      const cls = typeof e.className === "string" && e.className ? `.${e.className.split(" ")[0]}` : "";
+      return `${e.tagName.toLowerCase()}${data}${cls}`;
+    };
+    const describe = (s: Source) => {
+      const n = s.node;
+      const name =
+        n instanceof Element
+          ? `${n.parentElement ? `${label(n.parentElement)} > ` : ""}${label(n)} "${(n.textContent ?? "").trim().slice(0, 48)}"`
+          : (n?.nodeName ?? "removed node");
+      const r = Math.round;
+      return `${name} y ${r(s.previousRect.y)}->${r(s.currentRect.y)} h ${r(s.previousRect.height)}->${r(s.currentRect.height)}`;
+    };
+    w.__shiftTrace = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources: Source[] })[])
+        w.__shiftTrace.push(
+          `${entry.value.toFixed(5)} at ${Math.round(entry.startTime)} ms${entry.hadRecentInput ? " (after input)" : ""}: ${entry.sources.map(describe).join("; ")}`,
+        );
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+}
+
+/** The shifts counted by startCls, with their sources (for failure messages), plus the traceShifts record if there is one. */
 export function readShifts(page: Page) {
-  return page.evaluate(() => (window as unknown as { __shifts: string[] }).__shifts.join("\n"));
+  return page.evaluate(() => {
+    const w = window as unknown as { __shifts: string[]; __shiftTrace?: string[] };
+    const trace = w.__shiftTrace?.length ? `\nTraced from the first byte:\n${w.__shiftTrace.join("\n")}` : "";
+    return w.__shifts.join("\n") + trace;
+  });
 }
 
 export function readCls(page: Page) {

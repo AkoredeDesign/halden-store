@@ -1,9 +1,22 @@
+/*
+ * Layout shift 0 (Phase 7b fix): the note must wrap to the same number of
+ * lines in the size-adjusted fallback font as in Plus Jakarta Sans, or the
+ * notice below it moves when the web font swaps in (it did at 320 to 323 px,
+ * 4 lines then 3, and at 782 to 787 px, 2 lines then 1). The --space-3 inline
+ * padding keeps phones off the 3/4-line edge from 320 px; the 40rem measure
+ * keeps wider screens on two lines in both fonts. Checked at every even width
+ * from 320 to 1440 with the font blocked and loaded.
+ */
 .notes {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
   border-inline-start: var(--focus-ring-width) solid var(--color-accent);
   font-size: var(--font-size-sm);
+}
+
+.notes > p {
+  max-inline-size: 40rem;
 }
 
 .notice {
