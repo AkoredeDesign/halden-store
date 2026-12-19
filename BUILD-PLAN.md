@@ -31,7 +31,9 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [x] **6. Signature scenes**: closed on 2026-12-15 (6a and 6b merged).
   - Owner checks: the pinned section on a phone, search.
   - Needs: Batch 2 close-ups.
-- [ ] **7. Images and polish**: real images swapped in, AVIF and WebP, performance pass, accessibility pass, reduced motion, Safari and Android checks.
+- [x] **7a. Images** (branch `phase-7/images`, merged into `main` on 2026-12-17, rollback 589cf70).
+- [x] **7b. Content and type** (branch `phase-7b/content`, merged into `main` on 2026-12-19 at c9d8e07, rollback dd4723d).
+- [ ] **7. Images and polish**: real images swapped in, AVIF and WebP, performance pass, accessibility pass, reduced motion, Safari and Android checks. 7a and 7b are merged; what is left is under "Still open" in the Phase 7 notes.
   - Owner checks: real device test on a phone.
   - Needs: remaining images.
 - [ ] **8. Launch**: concept notices, noindex check, README, PageSpeed run on production, a case-study entry for Ecom Elevate /work.
@@ -182,6 +184,7 @@ Seeded from the brief's "Decided" list. Add new decisions at the bottom with a d
 - 2026-12-15 (Phase 6b): checks, one worker per spec group (memory): story 17, search 19, favourites 13, home 30, shell 13, collections 60, product 40, cart 65 and reviews 33 passed; test:smoke 43 passed; lint, typecheck, check:tokens and build pass. `measure:cls` on `/` (Slow 4G, 3 runs): 0 at 320 and 390; 1440 0.0000672, 0, 0 (the desktop nav, as before). test:full not run in 6b (runs once before the merge).
 - 2026-12-15 (Phase 6b close-out): the product page favourite button reads "Saved" when the shoe is a favourite and "Save to favourites" otherwise (aria-pressed and the announcement unchanged; 8752310). Before the merge, lint, typecheck, check:tokens and build passed, and one full Playwright run with `--workers=1`: 361 passed, 3 dev-only skipped, none failed (17.7 min). Merged by fast-forward, head 8752310. Production verified with `verify:prod` on /, /search, /search?q=suede, /favourites, /about, /size-guide, /collections/all, /products/ashby, /cart and /checkout (66 command-line checks and 32 browser checks pass, phone menu links included), plus `/search?q=suede` itself, `/search-index.json` 200 and not referenced in any of those pages' server HTML, and a browser check at 390 (pinned story shows its three panels in turn with no overflow and the page continues; search by "/" at 1440 and by the icon at 390, Enter to `/search?q=suede`; favourite on `/products/ashby` reads "Saved", menu count 1, `/favourites` lists it after a reload, removed). Phones reach the favourites count from the menu, not the header. Rollback commit: 2732b69.
 - 2026-12-17 (Phase 7b): one font family, Plus Jakarta Sans, replaces the Newsreader and Instrument Sans pairing (owner's choice from /dev/fonts round 2). The hero loses its eyebrow and chips; the promise strip and the content pages lose their tinted boxes, each with its own structure (Phase 7b notes).
+- 2026-12-19 (Phase 7b fix): the checkout concept notes box has `--space-3` inline padding (was `--space-4`) and a 40rem text measure, so the note wraps to the same number of lines in the fallback and the web font (layout shift 0 at 320). Phase 7a and 7b merged into `main` (c9d8e07, rollback dd4723d).
 
 ## Phase 7 notes
 
@@ -268,6 +271,23 @@ Step 7 (2026-12-18), materials-story layout shift and logo size:
 - Part 2, proof (2d02396): same probe, Slow 4G, cache off, load plus full scroll, 4 in parallel: 320 50 runs worst 0, 390 52 runs worst 0 (one more run timed out loading at 180 s, not counted), 1440 10 runs worst 0; the failsafe fired in 110 of the 112 runs and the story pinned in all. `measure:cls` now takes `--runs=N` and `--sizes=WxH,...` and prints each shift's sources when a run is not 0.
 - Part 3, logo (67108df): caps measured in Chrome: Plus Jakarta Sans 600 0.750 em, Cormorant Garamond 500 0.625 em. `--font-size-logo` 24 px x `--logo-cap-match` 1.2 = 28.8 px, cap 18 px as before step 6 (header and phone menu; footer wordmark unchanged). Header stays 64 px; logo box 131.7 x 44.6 (was 109.7 x 44). Shots in `docs/screenshots/phase-7b-5/` (header crops at 390 and 1440).
 - Part 4, checks: lint, typecheck, check:tokens, build pass. test:area home 37 of 39 at the default workers: axe at 390 and axe with the phone menu open timed out at 30 s (axe at 390 takes 22 s alone); both passed on the single rerun with `--workers=1`, axe 0 at 390 and 1440. shell 14 of 14, story 19 of 19. test:smoke `--workers=1` 53 of 53 in 7.9 min. measure:cls on /: 0 at 320 and 390, 0.000092 at 1440 (now traced: the header nav widens 11 px at about 2.5 s, likely the nav labels' font swap; unchanged, under 0.001). No test:full.
+
+Checkout layout shift fix and merge (2026-12-19):
+- Cause: `cart.spec.ts` "layout shift is 0 on /checkout at 320" failed every run (0.00265). A PerformanceObserver trace from the first byte (sources described while still in the page, with a DOM and font timeline) named the element: the concept notice (`[data-concept-notice]`, 43 px) in the server fallback (`CheckoutFallback`), moving from y 264 to 243 at the moment Plus Jakarta Sans finished loading, before hydration. The checkout note above it wrapped to 4 lines in the size-adjusted fallback font and to 3 in the web font (87 to 65 px). It happened with items in the bag and with an empty bag, because the fallback renders the same either way. It did not happen at 390. A width scan with the font blocked, then loaded, found the same mismatch at 320 to 323 px and 782 to 787 px (2 lines, then 1), on the fallback, the contact step and the empty state. Ruled out: cart hydration, the order summary and banners (no DOM change before the shift). Main (dd4723d, temporary worktree, removed afterwards) passed 6 of 6: Phase 7b's switch to Plus Jakarta Sans introduced the shift.
+- Fix (c9d8e07): `ConceptNotes.module.css` uses `--space-3` inline padding (was `--space-4`) and a 40rem measure on its paragraphs. The note now wraps the same in both fonts at every even width from 320 to 1440 (fallback, contact step and empty state). The CLS test now calls `traceShifts` before load, so a failure names the shifted element even after React has replaced it.
+- Checks: lint, typecheck, check:tokens and build pass. CLS tests for /cart and /checkout at 320 and 390, repeated 5 times: 20 of 20 (3.0 min). test:area cart 65 of 65 (3.2 min, axe 0 on /checkout at 390 and 1440). Reviews "honesty across the site" 2 of 2. test:smoke `--workers=1` 53 of 53 (4.5 min). measure:cls on /checkout: 320 50 of 50 runs 0 (7.1 min), 390 0, 0, 0, 1440 0.000092, 0.000092, 0 (the known nav shift). No flaky tests. No test:full: only checkout CSS and tests changed.
+- Merged: `main` fast-forwarded from dd4723d to c9d8e07 and pushed. ROLLBACK: dd4723d "BUILD-PLAN: Phase 7a (images) merged, rollback 589cf70, missing image files". Production served the new build within about 2 minutes of the push. verify:prod (/, /checkout, /cart, the four collection pages, /about, /size-guide, /search, /favourites): 72 of 72 command-line checks pass, axe 0 and no overflow on all 11 pages (35 browser checks pass, 2 skipped: contact and FAQ were not in the list). Extra checks: /products/ashby, /products/ellis, /products/marlo and /search-index.json return 200 with the noindex header (pages also have the meta). The hero, one product image per collection, the four collection images and the three materials images all return 200 image/webp, raw and through `/_next/image`. Footer notice present on every page checked. The four social links are exact. A made-up URL returns the branded 404, and /dev/fonts returns 404. Only two font files load in production (Plus Jakarta Sans and Cormorant Garamond); the "Fallback" faces are local. measure:cls against production was not run: the tool starts its own server and takes no URL.
+
+Still open:
+- Real-device checks: Safari (iPhone) and a real mid-range Android phone.
+- PageSpeed Insights on production (the owner runs it).
+- Colour dots sampled from the real photos.
+- Product copy checked against the photos.
+- AVIF and image `sizes` (production `/_next/image` serves WebP even when AVIF is accepted).
+- Favicon and share-preview image.
+- The Sand colourway inconsistency.
+- Desktop nav layout shift of about 0.0000672 to 0.000092 at 1440 (under the 0.001 budget).
+- Phase 8, launch tidy-up, including the Halden case-study entry on Ecom Elevate /work.
 
 ## Open items
 
