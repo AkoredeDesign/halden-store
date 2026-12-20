@@ -100,4 +100,4 @@ Every shot follows one recipe: same light, same background, same crop. 4:5 portr
 
 ## Voice
 
-Calm and exact. Short sentences, material and fit facts instead of hype. No superlatives and no urgency tricks. No invented customer claims. Example tagline: "Suede upper on a gum rubber cupsole."
+Calm and exact. Short sentences, material and fit facts instead of hype. No superlatives and no urgency tricks. No invented customer claims. Example tagline: "Suede upper on a gum rubber sole."

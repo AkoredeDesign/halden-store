@@ -79,7 +79,7 @@ export default function AboutPage() {
           <h2 id="materials-title" className={styles.sectionTitle}>
             Materials
           </h2>
-          <p className={styles.sectionText}>Four materials make up the whole catalogue. Plain facts, and what each needs.</p>
+          <p className={styles.sectionText}>Four main materials, plus the brass buckles on Marlo. Plain facts, and what each needs.</p>
         </div>
         <ParallaxImage
           slot="about-materials"

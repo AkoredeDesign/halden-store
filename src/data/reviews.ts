@@ -40,19 +40,19 @@ const LARGE: ReviewFit = "runs-large";
 
 const seeds: Record<ProductHandle, readonly Seed[]> = {
   ashby: [
-    [5, "My everyday pair now", "Soft suede from the first wear and the gum cupsole has a good amount of give. I wear my usual 43 and it fits as expected.", "Tomas R.", 12, "43", TTS, "stone", 18],
+    [5, "My everyday pair now", "Soft suede from the first wear and the gum sole has a good amount of give. I wear my usual 43 and it fits as expected.", "Tomas R.", 12, "43", TTS, "stone", 18],
     [5, "Clean and easy to wear", "The cream heel tab is a small detail but it lifts the whole shoe. Comfortable on long walking days.", "Femi A.", 34, "42", TTS, "sand", 11],
     [4, "Good shoe, brush it often", "Stone shows dust more than I expected, so I keep a suede brush by the door. A quick brush and it looks fresh again. Fit is true to size.", "Daniel K.", 51, "44", TTS, "stone", 14],
-    [5, "Comfortable from day one", "No break-in time at all. The cupsole is firm at the edge and cushioned underfoot. Bought the espresso for autumn.", "Marco B.", 77, "42", TTS, "espresso", 9],
+    [5, "Comfortable from day one", "No break-in time at all. The sole is firm at the edge and cushioned underfoot. Bought the espresso for autumn.", "Marco B.", 77, "42", TTS, "espresso", 9],
     [4, "Slightly snug at the toe", "I have a wider forefoot and found my usual size a little snug for the first week. It eased after that. Suede quality is good.", "Kwame O.", 96, "44", SMALL, "sand", 7],
-    [3, "Nice, but the sole is heavy", "The suede is lovely and it fits well. The gum cupsole is heavier than I am used to, which I notice by the end of the day.", "Jonas L.", 118, "41", TTS, "stone", 5],
+    [3, "Nice, but the sole is heavy", "The suede is lovely and it fits well. The gum sole is heavier than I am used to, which I notice by the end of the day.", "Jonas L.", 118, "41", TTS, "stone", 5],
     [5, "Second pair", "Bought sand last spring and stone this time. Both have held up well with a protector spray before the first wear.", "Ravi P.", 141, "43", TTS, "stone", 12],
     [4, "Smart enough for the office", "Works with chinos and with darker trousers. True to size. I would like a second set of laces in the box.", "Henrik V.", 163, "45", TTS, "espresso", 4],
     [1, "Marked in the rain", "Got caught in a heavy shower before I had treated them and the suede has dark patches that did not fully brush out. Treat them first.", "Oliver S.", 190, "42", TTS, "sand", 16],
     [5, "Room for thicker socks", "Roomy enough in the length for wool socks in winter without feeling loose in summer. I went one size up from my usual for the socks and it is slightly long; my usual size would have been right.", "Luca M.", 226, "44", LARGE, "espresso", 3],
   ],
   calder: [
-    [5, "Simple and well made", "Tonal stitching is neat and even, and the white cupsole looks clean with everything. True to size.", "Samir H.", 9, "42", TTS, "sand", 13],
+    [5, "Simple and well made", "Tonal stitching is neat and even, and the white sole looks clean with everything. True to size.", "Samir H.", 9, "42", TTS, "sand", 13],
     [4, "Good value suede court shoe", "Comfortable straight away. The suede is a little thinner than on the pricier pairs but it feels well put together.", "Pieter D.", 40, "43", TTS, "espresso", 8],
     [4, "Light and comfortable", "Lighter than it looks. I walk to work in them most days. My usual 44 fits well.", "Aaron W.", 66, "44", TTS, "sand", 6],
     [5, "Espresso is a good colour", "Dark enough to hide scuffs, and the white sole gives it some contrast. No break-in needed.", "Mateo G.", 88, "41", TTS, "espresso", 10],
@@ -73,7 +73,7 @@ const seeds: Record<ProductHandle, readonly Seed[]> = {
     [5, "Looks good with everything", "Wear it with jeans and with chinos. True to size for me, although I have narrow feet.", "Emeka N.", 233, "42", TTS, "sand", 3],
   ],
   ellis: [
-    [5, "A loafer I can walk in", "The light chunky sole makes a real difference. I can walk across town without sore feet. True to size.", "Anders P.", 6, "43", TTS, "espresso", 19],
+    [5, "A loafer I can walk in", "The sole is moderately thick and makes a real difference. I can walk across town without sore feet. True to size.", "Anders P.", 6, "43", TTS, "espresso", 19],
     [5, "Leather lining feels good", "Smooth leather inside, so it is comfortable without socks. The suede on the espresso pair is rich in colour.", "Milo R.", 29, "42", TTS, "espresso", 12],
     [4, "Short break-in", "Stiff at the heel for the first three or four wears, then comfortable. Worth the few days.", "Simon K.", 54, "44", TTS, "sand", 14],
     [4, "Smart and soft", "Wore them to a wedding and then all week after. Sand marks quickly, so I use the protector spray.", "Yusuf A.", 79, "43", TTS, "sand", 6],

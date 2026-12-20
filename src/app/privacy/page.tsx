@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy",
-  description: "The Halden concept store collects no data and sends nothing anywhere. What stays in your browser, and how to clear it.",
+  description: "What the Halden concept store keeps on your device, what the search page address includes, and how to clear it.",
   path: "/privacy",
 });
 
@@ -20,7 +20,7 @@ export default function PrivacyPage() {
   return (
     <div className={`container ${styles.page}`}>
       <PageIntro title="Privacy" eyebrow="Concept store">
-        <p>Short version: this site keeps nothing about you, and its forms send nothing anywhere.</p>
+        <p>Short version: your bag, favourites and checkout details stay on your device, and nothing is ever submitted as an order. The search page address includes the words you search for.</p>
       </PageIntro>
       <div className={styles.prose}>
         <h2>What is collected</h2>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
             confirmation page, your recent searches, your &ldquo;Helpful&rdquo; votes and any sample reviews you write.
           </li>
         </ul>
-        <p>None of it leaves your device. Clearing this site&rsquo;s data in your browser settings removes it all.</p>
+        <p>These stay on your device. Clearing this site&rsquo;s data in your browser settings removes it all.</p>
 
         <h2>Search</h2>
         <p>

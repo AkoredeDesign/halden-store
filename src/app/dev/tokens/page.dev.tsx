@@ -84,7 +84,7 @@ export default function TokensPage() {
                 className={index < 5 ? styles.sampleSerif : styles.sampleSans}
                 style={vars({ "--sample-size": `var(${name})` })}
               >
-                {index < 5 ? "Suede, softly worn" : "Suede upper, gum rubber cupsole"}
+                {index < 5 ? "Suede, softly worn" : "Suede upper, gum rubber sole"}
               </span>
             </li>
           ))}

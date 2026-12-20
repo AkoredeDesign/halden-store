@@ -94,7 +94,7 @@ export const faqItems: readonly FaqItem[] = [
     id: "data",
     question: "What happens to what I type here?",
     answer: [
-      "Nothing is sent anywhere. Your bag and favourites stay in this browser, and checkout details stay in this tab until you close it. There is no analytics and the site sets no cookies.",
+      "Your bag, favourites and checkout details stay on your device, and nothing is ever submitted as an order. Checkout details are cleared when you close the tab. The search page address includes the words you search for. There is no analytics and the site sets no cookies.",
     ],
     link: { href: "/privacy", label: "Privacy" },
   },

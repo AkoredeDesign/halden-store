@@ -72,7 +72,7 @@ export type ImageView = "side" | "pair" | "detail" | "hero";
 export type ProductImageView = Exclude<ImageView, "hero">;
 
 /** Sample badge tags. These are sample data, not sales claims. */
-export type ProductTag = "New" | "Back in stock" | "Bestseller";
+export type ProductTag = "New" | "Back in stock";
 
 export type EuSize = "40" | "41" | "42" | "43" | "44" | "45" | "46";
 

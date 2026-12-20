@@ -36,7 +36,7 @@ export const materialsStory = {
       label: "02",
       title: "Tonal stitching and leather details",
       text: [
-        "Calder is sewn with tonal stitching, in thread the colour of its suede.",
+        "Calder is sewn with tonal stitching.",
         "Leather is used in small places: a cream heel tab on Ashby, a cream side panel on Merrow.",
         "Ellis is lined in leather, and Soren has a soft leather footbed.",
       ],
@@ -49,7 +49,7 @@ export const materialsStory = {
       title: "Gum, white rubber and cork",
       text: [
         "Ashby and Merrow sit on gum soles.",
-        "Calder has a white rubber cupsole, and Quay a thick white platform sole.",
+        "Calder has a white rubber sole, and Quay a thick white platform sole.",
         "Marlo and Tobin stand on cork footbeds; Tobin adds a dark rubber outsole.",
       ],
       imageAlt: "Side view of a gum rubber sole with stitching along the welt, under sand suede",

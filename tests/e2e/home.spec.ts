@@ -435,7 +435,7 @@ test.describe("home page", () => {
     for (const [index, tag] of expected.entries()) {
       await expect(cards.nth(index)).toContainText(tag);
     }
-    // Ellis (Bestseller) and Calder (no tag) are not in the row.
+    // Ellis and Calder (no tag) are not in the row.
     await expect(page.locator("#new-arrivals").getByRole("link", { name: "Ellis", exact: true })).toHaveCount(0);
     await expect(page.locator("#new-arrivals").getByRole("link", { name: "Calder", exact: true })).toHaveCount(0);
   });

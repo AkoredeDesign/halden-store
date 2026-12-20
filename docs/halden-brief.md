@@ -220,13 +220,13 @@ Ashby
 Court
 129
 Stone, Sand, Espresso
-Suede upper, gum rubber cupsole, cream leather heel tab
+Suede upper, gum rubber sole, cream leather heel tab
 True to size
 Calder
 Court
 119
 Sand, Espresso
-Suede upper, white rubber cupsole, tonal stitching
+Suede upper, white rubber sole, tonal stitching
 True to size
 Merrow
 Court
@@ -238,7 +238,7 @@ Ellis
 Loafer
 215
 Sand, Espresso
-Suede penny loafer, leather lining, light chunky sole
+Suede penny loafer, leather lining, moderately thick sole
 True to size
 Soren
 Loafer
@@ -256,18 +256,18 @@ Marlo
 Cork
 109
 Sand, Espresso
-Two-strap suede sandal, brass buckles, moulded cork footbed
+Two-strap suede sandal, brass buckles, moulded cork footbed with a suede-covered top
 Runs narrow. Size up for wide feet.
 Tobin
 Cork
 119
 Sand, Stone
-Suede buckle clog, cork footbed, dark rubber outsole
+Suede buckle clog, cork footbed with a suede-covered top, dark rubber outsole
 True to size
 Store rules in the data
 • Free shipping over $200; 30-day returns; free size exchange.
 • Each product has 2 to 3 colours, 7 sizes, about 3 images per colour (side, pair, detail; see Image brief), and a materials and care paragraph.
-• Tags drive the badges: New, Back in stock, Bestseller. These are sample tags, not sales claims.
+• Tags drive the badges: New, Back in stock. These are sample tags, not sales claims.
 • Each product has one "complete the look" pairing from another collection.
 Image brief
 The store lives on its product images, so every shot follows one recipe: the same light, the same background, the same crop. Start with the first batch only; the site is built with placeholders and each image is swapped in when it exists.

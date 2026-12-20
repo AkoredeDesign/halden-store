@@ -10,7 +10,7 @@ export const collections: readonly Collection[] = [
     id: "gid://halden/Collection/court",
     handle: "court",
     title: "Court",
-    description: "Low suede court shoes on rubber cupsoles.",
+    description: "Low suede court shoes on rubber soles.",
     tintToken: "--color-tile-court",
     imagePosition: { banner: "50% 49%", tile: "50% 50%" },
     imageAlt: "Court collection: a pair of Ashby court shoes in stone suede on pale linen",

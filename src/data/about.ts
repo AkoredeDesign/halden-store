@@ -25,7 +25,7 @@ export const craftSteps: readonly CraftStep[] = [
   },
   {
     title: "Attaching the sole",
-    text: "A rubber cupsole is usually glued and stitched around its sidewall. A moulded cork footbed is bonded to its outsole.",
+    text: "A rubber sole is usually glued and stitched around its sidewall. A moulded cork footbed is bonded to its outsole.",
   },
   {
     title: "Finishing",
@@ -57,12 +57,12 @@ export const materialFacts: readonly MaterialFact[] = [
   },
   {
     name: "Gum and white rubber",
-    text: "Rubber cupsoles grip, flex and wipe clean. Gum rubber has a warm, honey tone; white rubber stays light and plain.",
+    text: "Rubber soles grip, flex and wipe clean. Gum rubber has a warm, honey tone; white rubber stays light and plain.",
     usedIn: "Gum on Ashby and Merrow, white on Calder.",
   },
   {
     name: "Cork",
-    text: "A moulded cork footbed is light and gives a little under the foot. Keep it out of long soaks and away from direct heat.",
+    text: "A moulded cork footbed with a suede-covered top is light and gives a little under the foot. Keep it out of long soaks and away from direct heat.",
     usedIn: "Marlo and Tobin.",
   },
 ];
@@ -71,6 +71,6 @@ export const materialFacts: readonly MaterialFact[] = [
 export const conceptPoints: readonly string[] = [
   "Halden, its shoes, prices and reviews are invented. The reviews are labelled as samples.",
   "The bag and the checkout work, but no payment is taken and no order is placed.",
-  "Nothing you type is sent anywhere. The bag and checkout drafts stay in this browser.",
+  "Your bag, favourites and checkout details stay on your device, and nothing is ever submitted as an order. The search page address includes the words you search for.",
   "The product images were made for this concept. They do not show shoes you can buy.",
 ];

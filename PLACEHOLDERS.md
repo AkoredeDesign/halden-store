@@ -12,7 +12,7 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Sample tags
 
-- Tags in `src/data/products.ts` are sample data, not sales claims: Ashby, Soren, Quay, Marlo and Tobin "New"; Merrow "Back in stock"; Ellis "Bestseller"; Calder no tag (set 2026-12-12).
+- Tags in `src/data/products.ts` are sample data, not sales claims: Ashby, Soren, Quay, Marlo and Tobin "New"; Merrow "Back in stock"; Ellis and Calder no tag (set 2026-12-12, Bestseller removed 2026-12-21).
 
 ## Sample stock
 

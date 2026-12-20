@@ -36,7 +36,7 @@ function Sample({ size, surface }: { size: "desktop" | "phone"; surface: "page" 
         <p className={styles.r2CardPrice}>$129</p>
       </div>
       <p className={styles.r2Body}>
-        A low court shoe in soft suede, set on a gum rubber cupsole. A cream leather tab finishes the heel. True to
+        A low court shoe in soft suede, set on a gum rubber sole. A cream leather tab finishes the heel. True to
         size, EU 40 to 46.
       </p>
       <button type="button" className={styles.r2Button}>
