@@ -135,13 +135,40 @@ async function heroSettled(page: Page) {
   await page.waitForTimeout(1200); // let the letters finish rising
 }
 
-/**
- * Phase 7b step 7 (phase-7b-5): the header logo at its new size (cap height
- * matched to the pre-Cormorant logo), header crops at 390 and 1440.
- */
+/** The app icon at 16, 32 and 180 px, on light and dark, with the 16 px one magnified 8x (Phase 8a). */
+async function iconSheet(page: Page) {
+  await page.evaluate(async () => {
+    const root = getComputedStyle(document.documentElement);
+    const sheet = document.createElement("div");
+    Object.assign(sheet.style, { position: "fixed", inset: "0", zIndex: "99999", display: "grid", gridTemplateRows: "1fr 1fr" });
+    for (const background of ["--color-surface", "--color-dark-bg"]) {
+      const row = document.createElement("div");
+      Object.assign(row.style, { display: "flex", gap: "48px", alignItems: "center", justifyContent: "center", background: root.getPropertyValue(background) });
+      const small = document.createElement("canvas");
+      small.width = small.height = 16;
+      for (const [src, size] of [["/icon.svg", 16], ["/icon.svg", 32], ["/apple-icon.png", 180]] as const) {
+        const img = new Image(size, size);
+        img.src = src;
+        await img.decode();
+        row.append(img);
+        if (size === 16) small.getContext("2d")!.drawImage(img, 0, 0, 16, 16);
+      }
+      Object.assign(small.style, { width: "128px", height: "128px", imageRendering: "pixelated" });
+      row.append(small);
+      sheet.append(row);
+    }
+    document.body.append(sheet);
+  });
+}
+
+/** Phase 8a (phase-8): app icons, share image, hero, product page, colour dots, footer. */
 export const SHOTS: readonly Shot[] = [
-  { name: "header-phone", path: "/", size: "phone", clip: "header", keepHeader: true, act: heroSettled },
-  { name: "header-desktop", path: "/", size: "desktop", clip: "header", keepHeader: true, act: heroSettled },
+  { name: "icons", path: "/", size: "desktop", act: iconSheet },
+  { name: "share-image", path: "/opengraph-image.jpg", size: "desktop" },
+  { name: "home-hero", path: "/", size: "phone", act: heroSettled },
+  { name: "product", path: "/products/ashby", size: "phone" },
+  { name: "product-colour-dots", path: "/products/ashby", size: "phone", clip: "[aria-labelledby='colour-label']" },
+  { name: "footer", path: "/", size: "phone", act: footer },
 ];
 
 export const MAX_SHOTS = 6;

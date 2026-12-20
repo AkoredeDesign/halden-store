@@ -1,77 +1,93 @@
-# Halden concept store
+# Halden
 
-Halden is an invented men's footwear brand: mature casual suede shoes in warm neutrals. This repo is its custom Next.js store, built by Ecom Elevate to show design and animation craft alongside real store design.
+Halden is a concept store for an invented men's footwear brand: suede court shoes, loafers and cork-footbed sandals in warm neutral colours. It was built by Ecom Elevate to show store design and motion on a working storefront.
 
-> **Concept store by Ecom Elevate. No real orders.** Halden is not a real brand and this is not a real shop. No real orders are taken and no payment is collected. Reviews are sample content. All names are invented; no real brand names, logos or photos are used. The site is set to noindex.
+> **Concept store by Ecom Elevate. No real orders.** The brand, the shoes, the prices, the stock and the reviews are invented. The bag and the checkout work, but no payment is taken and nothing is sent. The whole site is set to noindex.
 
-**Bag and checkout:** the bag is kept in this browser's localStorage (product, colour, size and quantity only). The three-step checkout has no payment step and no card fields. Contact and delivery details are kept in the tab's sessionStorage only, so a refresh keeps them; they are cleared when the concept order is placed, and the browser drops them when the tab closes. "Place concept order" saves a sample confirmation in the same sessionStorage and empties the bag. Nothing is sent anywhere: no request, no order system, no payment.
+**Live:** https://halden-store-phi.vercel.app
 
-**Sample reviews:** every product page shows invented sample reviews, labelled "Sample reviews, concept store" (no review or rating markup). The "Write a sample review" form checks its fields in the browser and shows the review at the top of the list in that tab only; it is kept in the tab's sessionStorage, never sent anywhere (no request, no localStorage, no cookie) and never changes the averages. "Helpful" votes work the same way, once per tab.
+| Home, desktop | Home, phone | Product page, phone |
+| --- | --- | --- |
+| <img src="docs/screenshots/phase-7b-4/home-hero-desktop-1440.png" alt="Home page at 1440 px: the Ashby shoe in front of a large HALDEN wordmark" width="520"> | <img src="docs/screenshots/phase-8/home-hero-390.png" alt="Home page at 390 px" width="180"> | <img src="docs/screenshots/phase-8/product-390.png" alt="Ashby product page at 390 px" width="180"> |
 
-**Favourites:** the heart on product cards and product pages saves the product handle and the colour showing, in this browser's localStorage only. The /favourites page reads that list. Nothing is sent anywhere: no request, no account, no cookie.
+## What is in it
 
-**Search:** the search overlay loads the product list from this site once, the first time it is needed, and searches it in the browser; what you type is never sent. The /search page reads the query from its own address on your visit. Recent searches (at most five) are kept in the tab's sessionStorage only.
-
-**Newsletter form:** the footer sign-up checks the email address in the browser and shows an inline thank-you. Nothing is sent and nothing is stored (no request, no localStorage, no cookie).
+- Home, three collections and "All shoes" with filters and sort, eight product pages, search, favourites, bag, a three-step checkout, about, size guide, care, FAQ and the legal pages.
+- 8 products, 18 colourways and 126 variants, typed and shaped like Shopify products.
+- Everything a visitor does stays in the browser. The bag, favourites and recently viewed shoes are in localStorage; checkout drafts, recent searches, "Helpful" votes and reviews they write are in the tab's sessionStorage. The one exception is the search results page, whose query is part of its address. There are no cookies, accounts or analytics.
+- Reviews are sample content, labelled as such, with no review or rating markup.
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript (strict), CSS Modules. Fonts self-hosted with `next/font`. No UI library, no Tailwind, no CSS-in-JS. Product data is typed and shaped like Shopify products and variants.
+Next.js 16 (App Router, Cache Components), React 19, TypeScript in strict mode, CSS Modules and GSAP with ScrollTrigger. Fonts are self-hosted through `next/font`. There is no UI library, Tailwind or CSS-in-JS. Tests use Playwright and axe.
 
 ## Run it
 
-Requires Node 22.18 or newer.
+Needs Node 22.18 or newer. The tests use an installed Google Chrome.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
-```
-
-Development-only pages: `/dev/tokens` (design tokens) and `/dev/fonts` (font pairings). Both are 404 in production.
-
-```bash
+npm run dev                      # http://localhost:3000
 npm run build && npm run start   # production build and server
 ```
 
-## Checks
+`/dev/tokens` (design tokens) and `/dev/fonts` (font comparisons) exist only under `npm run dev`.
+
+## Design and motion decisions
+
+- **The shoes carry the colour.** The palette is oatmeal, sand, stone, cork and espresso, with one accent, cognac. There is one light theme.
+- **Every value is a token.** Colours, sizes and timings live in `src/styles/tokens.css` and `src/lib/motion.ts`; `npm run check:tokens` fails on a raw value elsewhere and on a broken contrast rule.
+- **Two typefaces.** Plus Jakarta Sans for all text, Cormorant Garamond for the wordmark only.
+- **Each animation has one job.** It belongs to a signature, structural, feedback or ambient layer, and only transform and opacity move. Nothing runs by itself for more than five seconds.
+- **The page never waits for motion.** The hero shoe is never faded in, and price, size picker and buy button are not held back by an animation.
+- **Nothing is hidden without JavaScript or with reduced motion.** Reveals are added by script, and reduced motion shows everything at once.
+- **Space is reserved for whatever moves**, with a layout shift target of 0.
+- **Colour dots come from the photos.** Each dot is the median suede colour of that shoe's side view.
+
+## Image pipeline
+
+Source photos go in `image-source/`, which is not in git, so a fresh clone has the prepared images but not the originals.
+
+| Source | Name |
+| --- | --- |
+| Product | `<product>-<colour>-<view>.<ext>`, view `side`, `pair`, `detail` or `hero` |
+| Collection | `collections/<court, loafer, cork or all>.<ext>` |
+| Material | `materials/<suede, stitching or sole>.<ext>` |
+
+Names are lower case, as png, jpg, jpeg or webp. The hero needs real transparency.
+
+```bash
+npm run images:prepare -- --dry-run   # prints the report, writes nothing
+npm run images:prepare                # writes WebP files into public/
+npm run generate:hero                 # fixed sizes of the hero shoe
+npm run sample:swatches               # prints the colour-dot tokens
+npm run generate:brand                # icons and share image (needs a build first)
+```
+
+`images:prepare` scales and centres each shoe on a common canvas, reports problems and never writes to `image-source/`. `npm run dev` and `npm run build` then pick up the new files. At request time Next.js serves AVIF, or WebP where AVIF is not supported; the hero is always WebP. The full rules are in `docs/image-recon.md`.
+
+## Tests and checks
 
 ```bash
 npm run lint
 npm run typecheck
-npm run check:tokens   # no raw colours, durations or easings outside the token files; contrast rules
-npm run check:images   # which brief images exist (informational)
-npm run build          # once; the tests reuse this build
-npm run test:smoke     # quick gate (under 3 minutes)
-npm run test:area -- collections   # one area while developing
-npm run test:full      # everything, once before a merge
-npm run test:e2e:dev   # Playwright against the dev server
+npm run check:tokens              # tokens, motion parity, contrast
+npm run check:images              # which expected images exist
+npm run build                     # the tests below reuse this build
+npm run test:smoke                # quick gate
+npm run test:area -- collections  # one area
+npm run test:full                 # everything, before a merge
+npm run measure:cls -- /          # layout shift on a slow connection
 ```
 
-## Preparing images
+## Licences
 
-Put source photos in `image-source/` (git-ignored), named exactly as the site expects, in lower case, as png, jpg, jpeg or webp:
+- **GSAP 3.15.1 and ScrollTrigger:** GreenSock's standard "no charge" licence (https://gsap.com/standard-license). It is free to use on websites, and excludes tools that compete with Webflow's visual animation builder.
+- **Social icons:** Simple Icons, CC0 1.0. The marks remain trademarks of their owners.
+- **Fonts:** Plus Jakarta Sans and Cormorant Garamond, SIL Open Font License 1.1.
 
-- `image-source/<product>-<colour>-<view>.<ext>` (or under `image-source/products/`), view `side`, `pair`, `detail` or `hero`
-- `image-source/collections/<handle>.<ext>`, handle `loafer`, `court`, `cork` or `all`
-- `image-source/materials/<suede|stitching|sole>.<ext>`
+The full notices are in [`public/third-party-licenses.txt`](public/third-party-licenses.txt).
 
-One extension only: `ashby-stone-side.jpg`, not `ashby-stone-side.png.jpg` (the script reads everything before the last dot as the name, so a double extension is skipped). The hero is a product view, so it goes with the products, `image-source/ashby-stone-hero.png`, not in `collections/` (there it is skipped as an unknown collection). The hero must be a PNG or WebP with real transparency.
+## Documents
 
-```bash
-npm run images:prepare -- --dry-run   # prints the table, writes nothing
-npm run images:prepare                # writes WebP to public/products, public/collections, public/materials
-```
-
-The script never writes to `image-source/`. It prints one row per file (source size, scale, warnings, output size in kB) and the total. It exits with code 1 if any file was skipped or failed. Run `npm run dev` or `npm run build` afterwards to refresh the image list. Rules and warnings: `docs/image-recon.md`, section 10.
-
-## Third-party notices
-
-GSAP 3.15.1 with ScrollTrigger (animation), used under GreenSock's Standard "no charge" licence (https://gsap.com/standard-license): free use on any website, plugins included; it excludes building no-code visual animation tools that compete with Webflow. The production minifier drops GSAP's banner comment, so the notice is kept in `public/third-party-licenses.txt` (served at `/third-party-licenses.txt`).
-
-## Docs
-
-- `docs/halden-brief.md`: the brief (source of truth).
-- `CLAUDE.md`: working agreement and rules.
-- `DESIGN.md`, `MOTION.md`: design system and motion spec.
-- `BUILD-PLAN.md`: phases, decisions, open items.
-- `PLACEHOLDERS.md`: what is not final yet.
+`docs/halden-brief.md` is the brief. `DESIGN.md` and `MOTION.md` hold the design system and the motion rules, `BUILD-PLAN.md` the phases and decisions, and `PLACEHOLDERS.md` what is sample content or not final.
