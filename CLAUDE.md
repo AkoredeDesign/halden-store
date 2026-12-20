@@ -35,7 +35,7 @@ Companion docs: `DESIGN.md` (tokens, type, shape, components, voice), `MOTION.md
 | `npm run shots -- phase-N[a] [--video]` | Opt-in screenshots: at most 6 (the pages in `tests/shots/shots.ts` at 390 and 1440) into `docs/screenshots/phase-N/`; videos only with `--video` (needs `npx playwright install ffmpeg` once). Refuses a phase already ticked in BUILD-PLAN.md. |
 | `npm run measure:cls -- [path ...]` | Layout shift under Slow 4G, cache off, 3 runs at 320, 390 and 1440 (starts and stops its own server). Only when the Fast workflow says so. |
 | `npm run measure:bundle -- [path ...]` | First Load JS per page, gzip as served (own server). Only when the Fast workflow says so. |
-| `npm run verify:prod -- [path[=Key text] ...]` | After a merge: HTTP checks on production (status, key text, noindex header and meta, links, robots.txt, `/dev/*` 404) plus one axe and overflow run on `/` and the pages given. |
+| `npm run verify:prod -- [path[=Key text] ...]` | After a merge: HTTP checks on production (status, key text, noindex header and meta, links, robots.txt, `/dev/*` 404) plus one axe and overflow run on `/` and the pages given. Checks the vercel.app address unless `BASE_URL` (or `--url`) names another. |
 | `npm run test:e2e:dev` | Playwright against `next dev`: console errors, `/dev/*` pages render. |
 
 All test scripts serve the existing production build with one `next start` for the whole run, in parallel on about half the CPU cores. Run order per part and before a merge: see "Fast workflow".
@@ -78,7 +78,8 @@ Calm and exact. Short sentences, material and fit facts instead of hype. No supe
 
 - noindex, nofollow through the root metadata AND the `X-Robots-Tag` header in `next.config.ts`. Keep both.
 - `robots.txt` must not disallow anything, so crawlers can read the noindex. No sitemap.
-- Every page has real metadata (title, description).
+- Every page has real metadata (title, description) through `pageMetadata()`, which also sets the canonical link, og:url and the share image. A page that writes its own `openGraph` or `twitter` loses the inherited image.
+- The public address is `SITE_URL` in `src/lib/site-url.ts` (https://halden.ecomelevatehq.com, override with the `SITE_URL` environment variable at build time). Never hard-code the domain elsewhere in code, tests or scripts. The vercel.app address keeps working, with no redirect.
 - No review, rating or product structured data. No analytics.
 
 ## Standard workflow rules

@@ -3,7 +3,7 @@ Dec 7, 2026 · @Waliyullahi Abolade
 Direction at a glance
 Halden is an invented men's footwear brand: mature casual suede shoes in warm neutrals, built as a custom Next.js store that proves both animation craft and real store design.
 • Goal: impress clients and developers. Motion is obvious on every page, and every animation has a job.
-• Platform: custom front end (Next.js, TypeScript, CSS Modules), not Shopify. The live link is public with no password and needs no paid domain (free vercel.app address). Product data is shaped like Shopify products and variants, so it could move onto a real store later.
+• Platform: custom front end (Next.js, TypeScript, CSS Modules), not Shopify. The live link is public with no password: https://halden.ecomelevatehq.com, a subdomain of Ecom Elevate, with the free vercel.app address as the fallback. Product data is shaped like Shopify products and variants, so it could move onto a real store later.
 • Catalogue: 3 collections, 8 products, 2 or 3 colours each (see Catalogue).
 • Look: warm oatmeal and sand surfaces, espresso text, one cognac accent. Serif headings, clean sans for everything else.
 • Mobile first: a full-screen hero on phones, cards that slide in from the sides as you scroll.
@@ -367,7 +367,7 @@ Order of work for you
 Decisions and open items
 Decided
 • Brand: Halden; men's mature casual suede footwear; 3 collections, 8 products.
-• Custom Next.js front end on a free vercel.app address, public, no paid domain.
+• Custom Next.js front end, public, on https://halden.ecomelevatehq.com with the free vercel.app address as the fallback.
 • Palette: oatmeal, sand, stone, cork, espresso, umber, one cognac accent. Serif headings with a clean sans.
 • Hero is full-screen on phones; product cards slide in from the sides on scroll; collections use a tinted bento.
 • Motion: four layers, shared timing tokens, GSAP for scroll scenes, strict rules for reduced motion and performance.

@@ -1,4 +1,6 @@
 // npm run verify:prod -- [--url <base>] [path[=Key text] ...]
+// The base is --url, else the BASE_URL environment variable, else the
+// vercel.app address (FALLBACK_URL in src/lib/site-url.ts).
 // After a merge: command-line checks against the deployed site, then ONE axe
 // and overflow run on / and the pages given (the pages the phase changed).
 //   status 200 and optional key text on / and each page; noindex header and
@@ -11,11 +13,12 @@
 // pages given that it knows (size guide, contact, FAQ) and the phone menu.
 // Retries only network or DNS failures, and says so. Not the full suite.
 import { spawnSync } from "node:child_process";
+import { FALLBACK_URL } from "../src/lib/site-url.ts";
 
 const CONCEPT_NOTICE = "Concept store by Ecom Elevate. No real orders.";
 const args = process.argv.slice(2);
 const urlIndex = args.indexOf("--url");
-const base = (urlIndex >= 0 ? args[urlIndex + 1] : "https://halden-store-phi.vercel.app").replace(/\/$/, "");
+const base = (urlIndex >= 0 ? args[urlIndex + 1] : process.env.BASE_URL || FALLBACK_URL).replace(/\/$/, "");
 const targets = [{ path: "/", text: null }];
 for (const arg of args.filter((a, i) => !a.startsWith("--") && (urlIndex < 0 || i !== urlIndex + 1))) {
   const [path, text] = arg.split("=");

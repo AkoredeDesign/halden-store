@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { collectionPageHandles, productHandles } from "../../src/data/handles";
+import { SITE_URL } from "../../src/lib/site-url";
 import { horizontalOverflow, mode, watchConsole, widths } from "./helpers";
 
 // The 404 page. The content pages (about, size guide, utility pages) and the
@@ -132,6 +135,46 @@ test.describe("production only", () => {
     expect(titles.size).toBe(paths.length);
     for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/opengraph-image.jpg", "/manifest.webmanifest"]) {
       expect((await request.get(path)).status(), path).toBe(200);
+    }
+  });
+
+  // Every page.tsx under src/app, so a new route is covered by itself.
+  test("every route has its share tags, an absolute share image and its own canonical", { tag: "@smoke" }, async ({ request }) => {
+    const handles: Record<string, readonly string[]> = { collections: collectionPageHandles, products: productHandles };
+    const routes = readdirSync("src/app", { recursive: true, encoding: "utf8" })
+      .map((file) => file.replaceAll("\\", "/"))
+      .filter((file) => /(^|\/)page\.tsx$/.test(file))
+      .map((file) => `/${file.replace(/\/?page\.tsx$/, "")}`)
+      .flatMap((route) => (route.endsWith("/[handle]") ? handles[route.split("/")[1]].map((handle) => route.replace("[handle]", handle)) : [route]));
+    expect(routes).toEqual(expect.arrayContaining(["/", "/search", "/checkout/confirmation", "/collections/all", "/products/tobin"]));
+    const alt = readFileSync("src/app/opengraph-image.alt.txt", "utf8").trim();
+    const images = new Set<string>();
+
+    for (const path of [...routes, "/no-such-page"]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(path === "/no-such-page" ? 404 : 200);
+      const html = (await response.text()).replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+      const meta = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+      for (const name of ["og:title", "og:description", "twitter:card"]) expect(meta(name), `${path} ${name}`).toBeTruthy();
+      for (const name of ["og:image", "twitter:image"]) {
+        const url = meta(name) ?? "";
+        expect(url.startsWith(`${SITE_URL}/opengraph-image`), `${path} ${name}: ${url}`).toBe(true);
+        images.add(url.slice(SITE_URL.length));
+      }
+      expect(meta("og:image:alt"), path).toBe(alt);
+      expect(meta("twitter:image:alt"), path).toBe(alt);
+      const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+      if (path === "/no-such-page") {
+        expect(canonical, path).toBeUndefined();
+      } else {
+        expect(new URL(canonical ?? "").href, path).toBe(new URL(path, SITE_URL).href);
+        expect(new URL(meta("og:url") ?? "").href, path).toBe(new URL(path, SITE_URL).href);
+      }
+    }
+    for (const image of images) {
+      const response = await request.get(image);
+      expect(response.status(), image).toBe(200);
+      expect(response.headers()["content-type"], image).toContain("image/");
     }
   });
 

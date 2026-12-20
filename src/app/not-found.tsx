@@ -14,13 +14,14 @@ import type { CSSProperties } from "react";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { PillLink } from "@/components/ui/PillLink";
 import { collections } from "@/data/collections";
+import { pageMetadata } from "@/lib/metadata";
 import { motionScene } from "@/lib/motion";
 import styles from "./not-found.module.css";
 
-export const metadata: Metadata = {
-  title: "Page not found | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "Page not found",
   description: "This page does not exist at the Halden concept store. The collections are one step away.",
-};
+});
 
 /** A low court shoe in side profile, toe to the left. Drawn for Halden, original. */
 function Shoe({ className }: { className: string }) {

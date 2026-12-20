@@ -4,7 +4,7 @@ Halden is a concept store for an invented men's footwear brand: suede court shoe
 
 > **Concept store by Ecom Elevate. No real orders.** The brand, the shoes, the prices, the stock and the reviews are invented. The bag and the checkout work, but no payment is taken and nothing is sent. The whole site is set to noindex.
 
-**Live:** https://halden-store-phi.vercel.app
+**Live:** https://halden.ecomelevatehq.com (fallback: https://halden-store-phi.vercel.app)
 
 | Home, desktop | Home, phone | Product page, phone |
 | --- | --- | --- |
