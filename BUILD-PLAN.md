@@ -36,7 +36,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [ ] **7. Images and polish**: real images swapped in, AVIF and WebP, performance pass, accessibility pass, reduced motion, Safari and Android checks. 7a and 7b are merged; what is left is under "Still open" in the Phase 7 notes.
   - Owner checks: real device test on a phone.
   - Needs: remaining images.
-- [ ] **8a. Launch tidy-up, code side** (branch `phase-8/launch-tidy`, built 2026-12-20, not merged).
+- [x] **8a. Launch tidy-up, code side** (branch `phase-8/launch-tidy`, merged into `main` on 2026-12-21 at 27c5d68, rollback 6cbbea3).
 - [ ] **8. Launch**: concept notices, noindex check, README, PageSpeed run on production, a case-study entry for Ecom Elevate /work.
   - Owner checks: final walk-through.
   - Needs: final approval.
@@ -300,6 +300,37 @@ Still open:
 - Share image fix (2026-12-21): `test:full` found the 1200 x 630 image on `/` and the 404 only. Cause: Next merges metadata shallowly, so a page that sets its own share tags replaces the inherited ones, image included. Fix: `pageMetadata()` names the image and its alt text for every page, the 404 included; a new test reads every `page.tsx` route from disk and checks its share tags.
 - Address (2026-12-21): `SITE_URL` in `src/lib/site-url.ts` is the one copy of https://halden.ecomelevatehq.com (environment override `SITE_URL`); metadataBase, canonical (new), og:url and the share image use it. The vercel.app address stays as the fallback, with no redirect, and is what `verify:prod` checks by default (`BASE_URL` overrides).
 - Seen, not changed: very faint square blocks in the background of some side photos, already in the prepared WebP files.
+
+Merge (2026-12-21):
+- Merged: `main` fast-forwarded from 6cbbea3 to 27c5d68 and pushed. ROLLBACK: 6cbbea3 "BUILD-PLAN: Phase 7a and 7b merged, rollback dd4723d, checkout shift fix, still open". Production served the new build about 45 s after the push.
+- Checks at 55e181f (copy decisions): lint, typecheck, check:tokens, build pass; test:full `--workers=1` 374 passed, 1 failed, 3 skipped (dev-only pages) in 20.3 min. The failure (shell "share tags") reproduced alone and was the missing share image above.
+- Checks at 27c5d68 (metadata, site address, tests and docs only, so no second test:full), all `--workers=1`: lint, typecheck, check:tokens, build pass; test:area shell 16 of 16 (35 s), pages 67 of 67 (3.8 min), product 40 of 40 (2.1 min), collections 60 of 60 (3.0 min); test:smoke 55 of 55 (3.1 min), axe 0 on / and /products/ashby at 390 and 1440.
+- Production (vercel.app): the Phase 8a checks all pass (status, noindex, icons, share tags, share image 1200 x 630, AVIF and WebP, fonts, links, 404s, copy). verify:prod on 8 pages: every command-line check passes; browser 26 passed, 1 failed, 1 skipped (contact form, page not in the list) in 2.8 min. The failure passed alone.
+- Flaky: `verify.spec.ts:19` "/: no horizontal overflow at 320, 390, 768, 1440" on production (30 s timeout waiting for network idle; passed alone in 17.7 s). None in the local runs.
+- Custom domain: https://halden.ecomelevatehq.com did not resolve at the merge (no DNS record). Share image, canonical and og:url already point at it, so share cards have no image until it is live.
+
+Changed strings (old, then new):
+- Ellis: "light chunky sole" → "moderately thick sole"; its review: "The light chunky sole makes a real difference." → "The sole is moderately thick and makes a real difference."
+- Home, Calder: "Calder is sewn with tonal stitching, in thread the colour of its suede." → "Calder is sewn with tonal stitching."
+- Court: "on rubber cupsoles" → "on rubber soles"; Ashby "gum rubber cupsole" → "gum rubber sole"; Calder (product and home) "white rubber cupsole" → "white rubber sole"; "cupsole" → "sole" in 4 Ashby and Calder reviews; About "A rubber cupsole is", "Rubber cupsoles grip" → "A rubber sole is", "Rubber soles grip".
+- Marlo: "moulded cork footbed" → "moulded cork footbed with a suede-covered top" (also the Cork entry on About); Tobin: "cork footbed" → "cork footbed with a suede-covered top". Taglines unchanged.
+- Ellis badge "Bestseller" → removed.
+- About: "Four materials make up the whole catalogue." → "Four main materials, plus the brass buckles on Marlo."
+- About: "Nothing you type is sent anywhere. The bag and checkout drafts stay in this browser." → "Your bag, favourites and checkout details stay on your device, and nothing is ever submitted as an order. The search page address includes the words you search for."
+- FAQ: "Nothing is sent anywhere. Your bag and favourites stay in this browser, and checkout details stay in this tab until you close it." → the same two sentences as About, plus "Checkout details are cleared when you close the tab."
+- Privacy: "this site keeps nothing about you, and its forms send nothing anywhere." → the same two sentences; "None of it leaves your device." → "These stay on your device."; description "The Halden concept store collects no data and sends nothing anywhere. What stays in your browser, and how to clear it." → "What the Halden concept store keeps on your device, what the search page address includes, and how to clear it."
+
+Still open:
+- The custom domain: DNS and Vercel (owner), then repeat the page, share-tag and image checks there (`BASE_URL=https://halden.ecomelevatehq.com npm run verify:prod`).
+- Real-device checks: Safari (iPhone) and a real mid-range Android phone.
+- PageSpeed Insights on production (the owner runs it).
+- Share card test in WhatsApp and X (owner, using the new domain).
+- The Halden case-study entry on the Ecom Elevate /work page (separate repo).
+- Faint square blocks in some side-photo backgrounds.
+- Test suite speed audit.
+- ScrollTrigger's idle timer (documented in MOTION.md).
+- Desktop nav layout shift of about 0.0000672 to 0.000092 at 1440 (under the 0.001 budget).
+- The card taglines for Marlo and Tobin still say "cork footbed" only (owner can decide).
 
 ## Open items
 
