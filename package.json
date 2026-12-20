@@ -13,6 +13,7 @@
     "check:tokens": "node --import ./scripts/lib/register-ts.mjs scripts/check-tokens.mjs",
     "check:images": "node --import ./scripts/lib/register-ts.mjs scripts/check-images.mjs",
     "generate:placeholders": "node --import ./scripts/lib/register-ts.mjs scripts/generate-placeholders.mjs",
+    "generate:hero": "node --import ./scripts/lib/register-ts.mjs scripts/generate-hero-images.mjs",
     "generate:brand": "node scripts/generate-brand-images.mjs",
     "images:prepare": "node --import ./scripts/lib/register-ts.mjs scripts/prepare-images.mjs",
     "test:smoke": "playwright test --grep @smoke",

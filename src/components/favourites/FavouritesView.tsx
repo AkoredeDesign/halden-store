@@ -115,7 +115,7 @@ export function FavouritesView({ products, collections }: FavouritesViewProps) {
                   <ProductCard
                     product={item.card}
                     preferredColour={item.colour}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, calc(50vw - 26px)"
                   />
                 </li>
               );

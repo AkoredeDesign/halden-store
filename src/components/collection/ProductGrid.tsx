@@ -37,7 +37,7 @@ interface ProductGridProps {
   changeId: number;
 }
 
-const CARD_SIZES = "(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw";
+const CARD_SIZES = "(min-width: 1280px) 300px, (min-width: 768px) 33vw, calc(50vw - 26px)";
 const CELL = "[data-grid-cell]";
 
 function markDone(cells: readonly Element[]) {

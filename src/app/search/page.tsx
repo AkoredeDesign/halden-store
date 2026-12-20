@@ -76,7 +76,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <ul className={styles.grid} data-search-grid="">
           {cards.map((card) => (
             <li key={card.handle}>
-              <ProductCard product={card} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" />
+              <ProductCard product={card} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, calc(50vw - 26px)" />
             </li>
           ))}
         </ul>

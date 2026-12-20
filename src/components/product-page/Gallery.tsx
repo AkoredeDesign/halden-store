@@ -199,7 +199,7 @@ export function Gallery({ title, colours, colour }: GalleryProps) {
                         alt={item.handle === active.handle ? image.alt : ""}
                         width={image.width}
                         height={image.height}
-                        sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 100vw"
+                        sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, calc(100vw - 40px)"
                         {...(lead ? { preload: true, loading: "eager" as const, fetchPriority: "high" as const } : {})}
                       />
                     );

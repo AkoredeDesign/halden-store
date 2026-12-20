@@ -153,7 +153,7 @@ export function CollectionHeader({ title, description, count, tintToken, image, 
             alt=""
             width={image.width}
             height={image.height}
-            sizes="(min-width: 768px) 40vw, 100vw"
+            sizes="(min-width: 1280px) 500px, (min-width: 768px) 50vw, calc(100vw - 40px)"
             preload
             loading="eager"
             fetchPriority="high"

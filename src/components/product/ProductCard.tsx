@@ -39,7 +39,7 @@ interface ProductCardProps {
 
 export function ProductCard({
   product,
-  sizes = "(min-width: 1024px) 25vw, (min-width: 768px) 40vw, 72vw",
+  sizes = "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 36vw, 72vw",
   preferredColour,
 }: ProductCardProps) {
   const base =

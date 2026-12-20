@@ -46,6 +46,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { PillLink } from "@/components/ui/PillLink";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { HERO_SOURCE, heroImageLoader } from "@/lib/hero-image";
 import type { ResolvedImage } from "@/lib/images";
 import { motionLimits, motionMedia, motionScene, px, seconds } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reveal";
@@ -302,14 +303,17 @@ export function Hero({ image, imageAlt, collections }: HeroProps) {
               <div className={styles.layer} data-hero-shoe="" data-hero-load="" data-motion-layer="">
                 <Image
                   className={styles.shoe}
+                  // Fixed WebP sizes instead of the optimiser: src/lib/hero-image.ts.
+                  loader={image.src === HERO_SOURCE ? heroImageLoader : undefined}
                   src={image.src}
                   alt={imageAlt}
                   width={image.width}
                   height={image.height}
                   // The image is the 2000 x 2500 canvas, 1.25 x the stage width
                   // (the shoe fills 80% of it): stage 45% of the content on
-                  // desktop (at most 1240 px), 70% on tablets, 108% on phones.
-                  sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, (min-width: 768px) 85vw, 135vw"
+                  // desktop (at most 1240 px), 70% on tablets, 100% on phones,
+                  // and below 1024 px never taller than 34svh (57.6vh of width).
+                  sizes="(min-width: 1280px) 700px, (min-width: 1024px) 50vw, (min-width: 768px) min(87.5vw - 49px, 57.6vh), min(125vw - 70px, 57.6vh)"
                   preload
                   loading="eager"
                   fetchPriority="high"

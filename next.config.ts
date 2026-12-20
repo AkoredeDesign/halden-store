@@ -12,6 +12,13 @@ export default function config(phase: string): NextConfig {
     // the comparison fonts on /dev/fonts) never ships.
     pageExtensions: isDevServer ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
     poweredByHeader: false,
+    images: {
+      // AVIF first, WebP for browsers without it (Phase 8a).
+      formats: ["image/avif", "image/webp"],
+      // Next's defaults plus 1440: a 3x phone needs about 1250 px for the hero
+      // and went straight from 1200 to 1920.
+      deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840],
+    },
     async headers() {
       return [
         {

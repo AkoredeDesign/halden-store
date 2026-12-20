@@ -97,7 +97,12 @@ export function CollectionsBento({ tiles }: { tiles: readonly BentoTile[] }) {
                     alt={tile.imageAlt}
                     width={tile.image.width}
                     height={tile.image.height}
-                    sizes={tile.handle === "court" ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 768px) 40vw, 100vw"}
+                    // Square photos under object-fit: cover, so the Court tile's height (about 780 px) counts too.
+                    sizes={
+                      tile.handle === "court"
+                        ? "(min-width: 1280px) 780px, (min-width: 768px) 75vw, calc(100vw - 40px)"
+                        : "(min-width: 1280px) 490px, (min-width: 768px) 40vw, calc(100vw - 40px)"
+                    }
                   />
                 </div>
               </div>

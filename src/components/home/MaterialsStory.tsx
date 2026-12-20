@@ -202,7 +202,7 @@ export function MaterialsStory({ eyebrow, title, panels }: MaterialsStoryProps) 
                           alt={panel.imageAlt}
                           width={panel.image.width}
                           height={panel.image.height}
-                          sizes="(min-width: 1024px) 40vw, 90vw"
+                          sizes="(min-width: 1024px) 640px, 90vw"
                         />
                       </div>
                     </div>
