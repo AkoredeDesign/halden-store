@@ -20,7 +20,7 @@ export default function PrivacyPage() {
   return (
     <div className={`container ${styles.page}`}>
       <PageIntro title="Privacy" eyebrow="Concept store">
-        <p>Short version: this site collects nothing about you and sends nothing anywhere.</p>
+        <p>Short version: this site keeps nothing about you, and its forms send nothing anywhere.</p>
       </PageIntro>
       <div className={styles.prose}>
         <h2>What is collected</h2>
@@ -37,10 +37,16 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>sessionStorage</strong> (until you close the tab): checkout drafts and the concept order shown on the
-            confirmation page, your &ldquo;Helpful&rdquo; votes and any sample reviews you write.
+            confirmation page, your recent searches, your &ldquo;Helpful&rdquo; votes and any sample reviews you write.
           </li>
         </ul>
         <p>None of it leaves your device. Clearing this site&rsquo;s data in your browser settings removes it all.</p>
+
+        <h2>Search</h2>
+        <p>
+          Suggestions appear without sending what you type. If you open the search results page, your words are part of its web
+          address, so the server receives them with the request. Halden does not store them.
+        </p>
 
         <h2>Cookies and analytics</h2>
         <p>The site sets no cookies. There is no analytics, no tracking pixel and no advertising code.</p>

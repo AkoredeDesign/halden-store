@@ -2,13 +2,13 @@
 
 What is not final yet. Remove an entry when the real thing lands.
 
-## Product images: all placeholders
+## Images: real files in place
 
-- Every product, collection and materials image is a generated SVG in `public/placeholders/` (tinted tile, soft shoe silhouette, product name). Regenerate with `npm run generate:placeholders`.
-- Real images drop in with no code change: save them as `public/products/<handle>-<colour>-<view>.<ext>` (views: `side`, `pair`, `detail`, and `ashby-stone-hero` for the hero cut-out), `public/collections/<court|loafer|cork>.<ext>`, `public/materials/<suede|stitching|sole>.<ext>`. Formats: avif, webp, png, jpg. The file list refreshes on `npm run dev` and `npm run build`.
-- `npm run check:images` shows which Batch 1 (12) and Batch 2 (39) images exist and which are missing.
-- Real images are assumed to be 4:5 at 1600 x 2000 for layout until Phase 7 sets exact sizes.
-- Detail close-ups are planned per product (primary colour) in the brief. Phase 3 shows a detail view per colour (`<handle>-<colour>-detail`), so each colour needs its own detail file; until then each shows its own placeholder.
+- Every product, collection and materials image is a real file since Phase 7a (`public/products/`, `public/collections/`, `public/materials/`), prepared from `image-source/` (git-ignored) with `npm run images:prepare`. They were made for this concept and show no real product. The SVGs in `public/placeholders/` stay only as the fallback for a missing file; no page shows one (checked in the Phase 8a sweep).
+- The hero shoe is served from `public/hero/` in fixed WebP sizes. If `ashby-stone-hero` changes, run `npm run generate:hero` and `npm run generate:brand` (share image).
+- The colour dots are sampled from the side photos. If a side photo changes, run `npm run sample:swatches` and copy the values into `src/styles/tokens.css`.
+- Known flaw: the plain backgrounds of some side photos carry very faint square blocks from compression in the prepared WebP files (seen on Ashby in Stone). Preparing them again at a higher quality may fix it.
+- The same colour name differs between products, most of all Sand (Calder pale, Merrow rich) and Stone (Tobin and Soren darker). Left as it is: the photos are the reference.
 
 ## Sample tags
 
@@ -35,16 +35,14 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Home page (Phase 1)
 
-- Every image on the home page is a placeholder: the hero shoe (`ashby-stone-hero`), the three collection tiles and the card images. Alt texts describe the intended photos (for example "Court collection: suede shoes on a warm surface").
 - The New arrivals row shows the products with the sample tags New or Back in stock, in catalogue order: Ashby, Merrow, Soren, Quay, Marlo, Tobin (6 cards). Changing a tag in `src/data/products.ts` changes the row.
 - "Shop all" in New arrivals, the desktop nav, the phone menu and the footer links to `/collections/all` (Phase 2).
 - The newsletter form validates and thanks inline, but nothing is sent or stored. A real list needs a provider and a privacy notice.
-- Favourites are saved in the browser (`halden:favourites`) but there is no favourites page yet (Phase 6). The bag badge reads `halden:cart` (real since Phase 4).
-- Copy written for Phase 1 (hero, section intros, promises, newsletter, "being built" pages) is first draft in the brief's voice.
+- Favourites are saved in the browser (`halden:favourites`) and listed on `/favourites`. The bag badge reads `halden:cart` (real since Phase 4).
+- Copy written for Phase 1 (hero, section intros, promises, newsletter) is first draft in the brief's voice.
 
 ## Collection pages (Phase 2)
 
-- The collection banner images are placeholders (`collection-court`, `-loafer`, `-cork`). `/collections/all` uses `collection-all`, which is not in the brief's image batches; a real `public/collections/all.<ext>` is optional and is used automatically if added.
 - Collection copy ("All shoes", the descriptions, the empty-state lines) is first draft in the brief's voice.
 - Price bands come from the sample prices (under $120, $120 to $179, $180 and over); they change by themselves if prices change.
 - Every product is offered in EU 40 to 46; the size filter narrows the list through the sample stock (see "Sample stock" above).
@@ -52,7 +50,6 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Product pages (Phase 3)
 
-- Every gallery image is a placeholder (side, pair, detail per colour).
 - The suede care guide (`src/data/care.ts`), the "How to measure" steps in the size guide and the product `details` lists are first drafts in the brief's voice. The care guide is general suede care, not tested on a real Halden material.
 - Reviews: filled in Phase 5 (see "Sample reviews" below).
 
@@ -75,7 +72,6 @@ What is not final yet. Remove an entry when the real thing lands.
 
 ## Content pages (Phase 6a)
 
-- About images: the three materials placeholders (`materials-suede`, `-stitching`, `-sole`); slots and sizes in docs/image-recon.md, section 8.
 - Copy for About (`src/data/about.ts`), the FAQ (`src/data/faq.ts`), care, shipping and returns, contact, privacy and terms is first draft in the brief’s voice. The making steps are general craft, written as design intent, not a description of a real Halden workshop.
 - Foot lengths per size (`footCm` in `src/data/sizes.ts`) come from a common conversion (EU / 1.5 - 1.5 cm), approximate like the UK and US columns. Confirm on a real last before any real production.
 - Delivery estimates (`DELIVERY_ESTIMATES` in `src/data/store.ts`) are samples and labelled so.
