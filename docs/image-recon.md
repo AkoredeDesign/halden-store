@@ -18,7 +18,7 @@ Read-only inventory of every image slot, taken from `main` at `11d61a2` (2026-12
 - Files are picked up by `scripts/scan-images.mjs`, which runs before `npm run dev` and `npm run build` and writes `src/data/generated/image-files.ts`. No code change needed; a new file needs a new build.
 - Every image is given `width=1600 height=2000` (`IMAGE_SIZE`), whatever the real file's size. CSS sets the box and `object-fit`, so a different aspect still lays out without shift, but it is cropped (see Risks).
 - No view falls back to another view or colour: a missing file shows its own placeholder.
-- `next.config.ts` has no `images` block, so `next/image` serves WebP by default; AVIF needs `images.formats` (Phase 7). SVG placeholders are served as is.
+- `next/image` serves AVIF first and WebP as the fallback since Phase 8a; the hero shoe is the exception, served as fixed WebP files (`src/lib/hero-image.ts`). SVG placeholders are served as is.
 
 ### Every request the site can make (catalogue: 8 products, 18 colourways)
 
@@ -172,7 +172,7 @@ Light direction implied: the placeholders' floor shadow is a flat ellipse centre
 | Journal teaser | Brief's home list only; not built; "whether to add a journal page" is open | No shots named |
 | Lifestyle or editorial blocks | None in code or brief | — |
 | OG image | None (`layout.tsx` metadata has no `openGraph`; no `opengraph-image` file) | Brief does not ask for one |
-| Favicon | `src/app/favicon.ico`, from the initial scaffold (create-next-app default, not a Halden mark) | Brief does not ask for one; no `icon` or `apple-icon` files |
+| Favicon | `src/app/favicon.ico` and `icon.svg`, the Halden H since Phase 8a (`npm run generate:brand`) | Brief does not ask for one; no `icon` or `apple-icon` files |
 | Review avatars | Illustrated initials in code (no image files), by rule | — |
 | Size guide, 404 | Built in Phase 6a: inline SVG line drawings only (measuring steps, the odd pair), no image files | — |
 | Search, favourites | No images in code; Phase 6 | — |

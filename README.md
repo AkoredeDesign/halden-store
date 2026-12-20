@@ -39,7 +39,7 @@ npm run build && npm run start   # production build and server
 - **Every value is a token.** Colours, sizes and timings live in `src/styles/tokens.css` and `src/lib/motion.ts`; `npm run check:tokens` fails on a raw value elsewhere and on a broken contrast rule.
 - **Two typefaces.** Plus Jakarta Sans for all text, Cormorant Garamond for the wordmark only.
 - **Each animation has one job.** It belongs to a signature, structural, feedback or ambient layer, and only transform and opacity move. Nothing runs by itself for more than five seconds.
-- **The page never waits for motion.** The hero shoe is never faded in, and price, size picker and buy button are not held back by an animation.
+- **The page never waits for motion.** The hero shoe is never faded in, and an animation may hold back the price, size picker or buy button for at most 600 ms.
 - **Nothing is hidden without JavaScript or with reduced motion.** Reveals are added by script, and reduced motion shows everything at once.
 - **Space is reserved for whatever moves**, with a layout shift target of 0.
 - **Colour dots come from the photos.** Each dot is the median suede colour of that shoe's side view.

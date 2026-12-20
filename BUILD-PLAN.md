@@ -36,6 +36,7 @@ From `docs/halden-brief.md`. The build runs in 9 phases, each on its own branch 
 - [ ] **7. Images and polish**: real images swapped in, AVIF and WebP, performance pass, accessibility pass, reduced motion, Safari and Android checks. 7a and 7b are merged; what is left is under "Still open" in the Phase 7 notes.
   - Owner checks: real device test on a phone.
   - Needs: remaining images.
+- [ ] **8a. Launch tidy-up, code side** (branch `phase-8/launch-tidy`, built 2026-12-20, not merged).
 - [ ] **8. Launch**: concept notices, noindex check, README, PageSpeed run on production, a case-study entry for Ecom Elevate /work.
   - Owner checks: final walk-through.
   - Needs: final approval.
@@ -281,13 +282,22 @@ Checkout layout shift fix and merge (2026-12-19):
 Still open:
 - Real-device checks: Safari (iPhone) and a real mid-range Android phone.
 - PageSpeed Insights on production (the owner runs it).
-- Colour dots sampled from the real photos.
-- Product copy checked against the photos.
-- AVIF and image `sizes` (production `/_next/image` serves WebP even when AVIF is accepted).
-- Favicon and share-preview image.
-- The Sand colourway inconsistency.
+- The Sand colourway inconsistency in the photos (the dots now show it; Phase 8 notes).
 - Desktop nav layout shift of about 0.0000672 to 0.000092 at 1440 (under the 0.001 budget).
-- Phase 8, launch tidy-up, including the Halden case-study entry on Ecom Elevate /work.
+- Phase 8, the Halden case-study entry on Ecom Elevate /work.
+
+## Phase 8 notes
+
+### Phase 8a, launch tidy-up (2026-12-20, branch `phase-8/launch-tidy`)
+
+- Part 1, icons: `npm run generate:brand` draws the H of Cormorant Garamond 500 (outline read from the built font) as `icon.svg`, `favicon.ico` (16 and 32 px), `apple-icon.png` (180 px) and the manifest. A thin extra stroke keeps the crossbar visible at 16 px.
+- Part 2, sharing: `opengraph-image.jpg` (1200 x 630) from the same script; `src/lib/metadata.ts` gives every page matching title, description, Open Graph and Twitter tags. Collection and product titles now say what the page shows. noindex unchanged.
+- Part 3, images: AVIF first, WebP fallback, one more device width (1440), `sizes` matched to the rendered widths. The hero stays WebP: with a warm cache AVIF and WebP had the same LCP within noise, but on a cold cache AVIF took about 30 to 280 ms longer to encode. The optimiser cannot set a format per image, so the hero is served as fixed WebP files (`src/lib/hero-image.ts`, `npm run generate:hero`), which need no encoding at all.
+- Part 4, colour dots: 18 colourways (not 17), each with its own `--color-swatch-<product>-<colour>` token, the median suede colour of its side photo (`npm run sample:swatches`). The filter dots use the median of their products. The existing umber hairline ring (5.6:1) already covers pale dots.
+- Part 5, copy against photos: nothing in the product copy contradicts a photo. Corrected: the close-up alt texts (one shared text for eight different details), the collection tile alt texts, and the About line that called the images placeholders.
+- Part 6, sweep: every internal link, all 18 colourways and the 404 page crawled; no unexpected status, broken anchor, console message or failed request. Corrected: the privacy page did not mention recent searches or that the search results address carries the query; the Cormorant licence notice was missing; PLACEHOLDERS.md was out of date.
+- For the owner to decide: "Light chunky sole" (Ellis), "Bestseller" and "Back in stock" shown without a sample label, "Nothing you type is sent anywhere" on About and in the FAQ (true for the forms, not for the search results page), "Four materials make up the whole catalogue" on About.
+- Seen, not changed: very faint square blocks in the background of some side photos, already in the prepared WebP files.
 
 ## Open items
 
