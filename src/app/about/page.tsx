@@ -19,12 +19,14 @@ import { CONCEPT_NOTICE } from "@/data/store";
 import { getMaterialsImage } from "@/lib/images";
 import aboutStyles from "@/components/about/About.module.css";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "About | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "About",
   description:
     "Halden is an invented brand of quiet men's suede shoes, and a concept store by Ecom Elevate. How a suede shoe is made, the materials and the collections.",
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

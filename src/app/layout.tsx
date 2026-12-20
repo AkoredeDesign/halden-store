@@ -8,12 +8,14 @@ import { PageWipe } from "@/components/transition/PageWipe";
 import { FavouritesAnnouncer } from "@/components/favourites/FavouritesAnnouncer";
 import { SearchOverlay } from "@/components/search/SearchOverlay";
 import { collections } from "@/data/collections";
+import { SITE_URL } from "@/lib/metadata";
 import { noFlashScript, noScriptStyle } from "@/lib/no-flash";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Halden",
   description: "Halden is a concept store by Ecom Elevate: men's suede footwear in warm neutrals. No real orders.",
   // Concept store: the whole site is noindex (also sent as an X-Robots-Tag

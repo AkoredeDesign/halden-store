@@ -7,11 +7,13 @@ import { PageIntro } from "@/components/page/PageIntro";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import { CONCEPT_NOTICE } from "@/data/store";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Terms | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "Terms",
   description: "Terms for the Halden concept store by Ecom Elevate: a demonstration store with no real products, orders or payments.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

@@ -17,12 +17,16 @@ import { normaliseQuery, searchProducts } from "@/lib/search";
 import { buildSearchIndex } from "@/lib/search-index";
 import pageStyles from "@/components/page/Page.module.css";
 import styles from "@/components/page/CardGrid.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Search | Halden",
-  description: "Search the Halden concept store by name, collection, colour or material.",
+  ...pageMetadata({
+    title: "Search",
+    description: "Search the Halden concept store by name, collection, colour or material.",
+    path: "/search",
+  }),
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 

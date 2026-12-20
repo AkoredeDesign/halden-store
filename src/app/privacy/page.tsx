@@ -8,11 +8,13 @@ import type { Metadata } from "next";
 import { PageIntro } from "@/components/page/PageIntro";
 import { CONCEPT_NOTICE } from "@/data/store";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Privacy | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy",
   description: "The Halden concept store collects no data and sends nothing anywhere. What stays in your browser, and how to clear it.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

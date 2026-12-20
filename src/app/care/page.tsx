@@ -10,11 +10,13 @@ import { RevealScope } from "@/components/page/RevealScope";
 import { corkCare, suedeCareGuide } from "@/data/care";
 import utility from "@/components/page/Utility.module.css";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Care | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "Care",
   description: "How to brush, protect, clean, dry and store suede shoes, and how to look after a cork footbed.",
-};
+  path: "/care",
+});
 
 const tips = [...suedeCareGuide, corkCare];
 

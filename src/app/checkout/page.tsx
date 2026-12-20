@@ -6,10 +6,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CheckoutFallback, CheckoutView } from "@/components/checkout/CheckoutView";
+import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-  title: "Checkout | Halden",
-  description: "A three-step concept checkout at Halden, by Ecom Elevate. No payment is taken and no order is placed.",
+  ...pageMetadata({
+    title: "Checkout",
+    description: "A three-step concept checkout at Halden, by Ecom Elevate. No payment is taken and no order is placed.",
+    path: "/checkout",
+  }),
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 

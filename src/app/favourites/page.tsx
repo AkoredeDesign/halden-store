@@ -12,10 +12,14 @@ import { collections } from "@/data/collections";
 import { products } from "@/data/products";
 import { toCardProduct } from "@/lib/card-product";
 import pageStyles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-  title: "Favourites | Halden",
-  description: "The shoes you saved with the heart at the Halden concept store. Kept in this browser only.",
+  ...pageMetadata({
+    title: "Favourites",
+    description: "The shoes you saved with the heart at the Halden concept store. Kept in this browser only.",
+    path: "/favourites",
+  }),
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 

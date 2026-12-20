@@ -8,11 +8,13 @@ import { FaqList } from "@/components/faq/FaqList";
 import { PageIntro } from "@/components/page/PageIntro";
 import { faqItems } from "@/data/faq";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "FAQ | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "FAQ",
   description: "Questions about sizing, suede care, returns, shipping and the Halden concept store, answered plainly.",
-};
+  path: "/faq",
+});
 
 export default function FaqPage() {
   return (

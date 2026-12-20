@@ -10,12 +10,15 @@ import { toCardProduct } from "@/lib/card-product";
 import { formatPrice } from "@/lib/format";
 import { getCollectionImage, getMaterialsImage, getProductImage } from "@/lib/images";
 import { materialsStory } from "@/data/materials-story";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Halden · Suede shoes in warm neutrals",
   description:
     "Suede court shoes, loafers and cork sandals in warm neutrals. A concept store by Ecom Elevate: no real orders.",
-};
+  path: "/",
+  fullTitle: true,
+});
 
 const heroProduct = getProduct("ashby");
 

@@ -17,13 +17,15 @@ import {
 } from "@/data/store";
 import { formatPrice } from "@/lib/format";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
 const threshold = formatPrice(FREE_SHIPPING_THRESHOLD);
 
-export const metadata: Metadata = {
-  title: "Shipping and returns | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "Shipping and returns",
   description: `Free standard shipping on orders of ${threshold} or more, ${RETURN_WINDOW_DAYS}-day returns and a free size exchange, at the Halden concept store.`,
-};
+  path: "/shipping-returns",
+});
 
 export default function ShippingReturnsPage() {
   return (

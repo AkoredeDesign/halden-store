@@ -14,16 +14,30 @@ import { cataloguePriceRanges, toCollectionItem } from "@/lib/collection-items";
 import { getCollectionImage } from "@/lib/images";
 import { CollectionBrowser } from "@/components/collection/CollectionBrowser";
 import { CollectionHeader } from "@/components/collection/CollectionHeader";
+import type { CollectionPageHandle } from "@/types";
 import styles from "./page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
 export function generateStaticParams() {
   return collectionPageHandles.map((handle) => ({ handle }));
 }
 
+/** The collection names alone ("Court", "Cork") say little in a shared link. */
+const META_TITLE: Record<CollectionPageHandle, string> = {
+  court: "Court: suede court shoes",
+  loafer: "Loafer: suede loafers",
+  cork: "Cork: suede sandals and clogs",
+  all: "All shoes: suede court shoes, loafers and cork sandals",
+};
+
 export async function generateMetadata({ params }: PageProps<"/collections/[handle]">): Promise<Metadata> {
   const page = findCollectionPage((await params).handle);
   if (!page) return {};
-  return { title: `${page.title} | Halden`, description: page.description };
+  return pageMetadata({
+    title: META_TITLE[page.handle],
+    description: `${page.description} Sizes EU ${euSizes[0]} to ${euSizes[euSizes.length - 1]}. Concept store, no real orders.`,
+    path: `/collections/${page.handle}`,
+  });
 }
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[handle]">) {

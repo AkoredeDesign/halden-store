@@ -10,11 +10,13 @@ import { PageIntro } from "@/components/page/PageIntro";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
 import utility from "@/components/page/Utility.module.css";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Contact | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "Contact",
   description: "A contact form for the Halden concept store. It works in your browser, and nothing is sent or stored.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

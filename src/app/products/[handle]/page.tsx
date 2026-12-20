@@ -8,8 +8,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/data/products";
 import { isProductHandle, productHandles } from "@/data/handles";
-import { allCards, pairedCard, toProductView } from "@/lib/product-view";
+import { allCards, listNames, pairedCard, toProductView } from "@/lib/product-view";
 import { ProductView } from "@/components/product-page/ProductView";
+import { pageMetadata } from "@/lib/metadata";
 
 export function generateStaticParams() {
   return productHandles.map((handle) => ({ handle }));
@@ -22,7 +23,12 @@ function find(handle: string) {
 export async function generateMetadata({ params }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const product = find((await params).handle);
   if (!product) return {};
-  return { title: `${product.title} | Halden`, description: product.description };
+  // "Ashby: low court shoe in suede"; the first detail is the kind of shoe.
+  return pageMetadata({
+    title: `${product.title}: ${product.details[0].toLowerCase()} in suede`,
+    description: `${product.description} In ${listNames(product.colours.map((colour) => colour.name.toLowerCase()))}. Concept store, no real orders.`,
+    path: `/products/${product.handle}`,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[handle]">) {

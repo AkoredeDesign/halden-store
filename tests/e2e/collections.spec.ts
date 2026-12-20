@@ -70,7 +70,7 @@ test.describe("collection pages", () => {
       const response = await page.goto(`/collections/${target.handle}`, { waitUntil: "networkidle" });
       expect(response?.status()).toBe(200);
       expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
-      await expect(page).toHaveTitle(`${target.title} | Halden`);
+      await expect(page).toHaveTitle(new RegExp(`^${target.title}: .+ \\| Halden$`));
       expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
       expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
       await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(target.title);
@@ -579,7 +579,7 @@ test.describe("page-change wipe", () => {
     const marks = await page.evaluate(() => (window as unknown as { __wipeMarks: number[] }).__wipeMarks);
     expect(marks).toHaveLength(2); // set, then removed: the wipe ran once
     expect(marks[1]! - marks[0]!).toBeLessThan(motionLimits.wipeFailsafeMs);
-    await expect(page).toHaveTitle("Loafer | Halden");
+    await expect(page).toHaveTitle("Loafer: suede loafers | Halden");
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(documents).toEqual([]);
     // Back and forward still work.

@@ -108,6 +108,33 @@ test.describe("production only", () => {
     expect(robots).toContain("nofollow");
   });
 
+  test("share tags: every page has its own title, description and the 1200 x 630 image; icons and manifest load", { tag: "@smoke" }, async ({ request }) => {
+    const decode = (text: string) => text.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+    const titles = new Set<string>();
+    const paths = ["/", "/collections/all", "/collections/court", "/products/ashby", "/products/tobin", "/about", "/size-guide", "/cart"];
+    for (const path of paths) {
+      const html = decode(await (await request.get(path)).text());
+      const meta = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+      const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+      expect(title, path).toContain("Halden");
+      titles.add(title!);
+      expect(meta("og:title"), path).toBe(title);
+      expect(meta("twitter:title"), path).toBe(title);
+      expect(meta("description"), path).toBeTruthy();
+      expect(meta("og:description"), path).toBe(meta("description"));
+      expect(meta("twitter:card"), path).toBe("summary_large_image");
+      expect(meta("og:image:width"), path).toBe("1200");
+      expect(meta("og:image:height"), path).toBe("630");
+      expect(meta("og:image:alt"), path).toContain("Ashby");
+      expect(meta("twitter:image"), path).toContain("/opengraph-image");
+      expect(meta("robots"), path).toContain("noindex");
+    }
+    expect(titles.size).toBe(paths.length);
+    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/opengraph-image.jpg", "/manifest.webmanifest"]) {
+      expect((await request.get(path)).status(), path).toBe(200);
+    }
+  });
+
   test("robots.txt has no Disallow", { tag: "@smoke" }, async ({ request }) => {
     const response = await request.get("/robots.txt");
     expect(response.status()).toBe(200);

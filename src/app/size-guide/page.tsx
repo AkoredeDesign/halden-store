@@ -18,14 +18,16 @@ import { FREE_SIZE_EXCHANGE, RETURN_WINDOW_DAYS } from "@/data/store";
 import { cmToInches } from "@/lib/size-calculator";
 import guideStyles from "@/components/size-guide/SizeGuide.module.css";
 import styles from "@/components/page/Page.module.css";
+import { pageMetadata } from "@/lib/metadata";
 
 const firstSize = euSizes[0];
 const lastSize = euSizes[euSizes.length - 1];
 
-export const metadata: Metadata = {
-  title: "Size guide | Halden",
+export const metadata: Metadata = pageMetadata({
+  title: "Size guide",
   description: `Halden shoes come in EU ${firstSize} to ${lastSize}. How to measure your foot, a size calculator, the size chart with UK and US sizes, and the fit of every shoe.`,
-};
+  path: "/size-guide",
+});
 
 export default function SizeGuidePage() {
   return (

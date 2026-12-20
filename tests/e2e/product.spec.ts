@@ -56,7 +56,7 @@ test.describe("product page, smoke", () => {
     const response = await open(page, "/products/ashby");
     expect(response?.status()).toBe(200);
     expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
-    await expect(page).toHaveTitle("Ashby | Halden");
+    await expect(page).toHaveTitle("Ashby: low court shoe in suede | Halden");
     expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
     expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
@@ -102,7 +102,7 @@ test.describe("product pages", () => {
   for (const product of products) {
     test(`/products/${product.handle} shows its name, price, colours and sizes`, async ({ page }) => {
       await open(page, `/products/${product.handle}`);
-      await expect(page).toHaveTitle(`${product.title} | Halden`);
+      await expect(page).toHaveTitle(new RegExp(`^${product.title}: .+ in suede \\| Halden$`));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.title);
       await expect(page.locator("main").getByText(price(product), { exact: true }).first()).toBeVisible();
       const swatches = page.getByRole("group", { name: /^Colour:/ }).getByRole("button");

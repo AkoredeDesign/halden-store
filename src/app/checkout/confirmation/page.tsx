@@ -6,10 +6,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ConfirmationFallback, ConfirmationView } from "@/components/checkout/ConfirmationView";
+import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-  title: "Thank you | Halden",
-  description: "A sample order confirmation at Halden, a concept store by Ecom Elevate. No payment was taken.",
+  ...pageMetadata({
+    title: "Thank you",
+    description: "A sample order confirmation at Halden, a concept store by Ecom Elevate. No payment was taken.",
+    path: "/checkout/confirmation",
+  }),
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
