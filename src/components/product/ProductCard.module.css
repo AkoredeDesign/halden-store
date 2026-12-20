@@ -175,18 +175,6 @@
     0 0 0 calc(var(--space-1) + var(--border-hairline) * 2) var(--color-text);
 }
 
-.dot[data-swatch="stone"] {
-  --swatch: var(--color-swatch-stone);
-}
-
-.dot[data-swatch="sand"] {
-  --swatch: var(--color-swatch-sand);
-}
-
-.dot[data-swatch="espresso"] {
-  --swatch: var(--color-swatch-espresso);
-}
-
 .sizes {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);

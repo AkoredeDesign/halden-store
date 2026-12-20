@@ -34,7 +34,8 @@ From `docs/halden-brief.md`. The system is quiet and tonal, so the shoes and the
 | `--color-glass` / `--color-glass-edge`, `--blur-glass` | translucent oatmeal, 14 px | Frosted glass chips |
 | `--color-shoe-shadow` | translucent espresso | Soft shadow under the hero shoe |
 | `--color-dark-text-muted` | stone (9.1:1 on espresso) | Secondary text on dark sections (footer) |
-| `--color-swatch-stone` / `-sand` / `-espresso` | stone / sand / espresso | Colour dots on product cards |
+| `--color-swatch-<product>-<colour>` (18) | median suede colour of each side photo (`npm run sample:swatches`) | Colour dots on product cards and product pages; umber hairline ring (5.6:1), so pale dots never rely on their own contrast |
+| `--color-swatch-stone` / `-sand` / `-espresso` | median of their products | Colour filter dots |
 | `--color-input-border` | umber (5.6 on oatmeal) | Checkout field and option borders (Phase 4) |
 | `--color-error` | cognac (4.6 on oatmeal) | Checkout error text and borders, on the page colour only (Phase 4) |
 | `--color-focus-ring` | espresso | Focus outline on light surfaces |

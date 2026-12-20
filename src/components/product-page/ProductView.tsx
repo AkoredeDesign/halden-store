@@ -257,7 +257,7 @@ export function ProductView({ view, paired, cards }: ProductViewProps) {
             </p>
 
             <div className={styles.controls}>
-              <ColourPicker colours={view.colours} colour={colour} onChange={changeColour} />
+              <ColourPicker handle={view.handle} colours={view.colours} colour={colour} onChange={changeColour} />
               <SizePicker
               ref={sizePickerRef}
               sizes={view.sizes}

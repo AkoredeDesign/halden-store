@@ -17,7 +17,7 @@
  */
 import Image from "next/image";
 import { TransitionLink as Link } from "@/components/transition/TransitionLink";
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { CardProduct } from "@/lib/card-product";
 import type { ColourHandle } from "@/types";
 import { FavouriteButton } from "@/components/favourites/FavouriteButton";
@@ -110,6 +110,7 @@ export function ProductCard({
                 type="button"
                 className={styles.dot}
                 data-swatch={item.handle}
+                style={{ "--swatch": `var(--color-swatch-${product.handle}-${item.handle})` } as CSSProperties}
                 aria-pressed={item.handle === active.handle}
                 aria-label={item.name}
                 onClick={() => setChoice({ base, colour: item.handle })}

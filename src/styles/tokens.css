@@ -65,10 +65,31 @@
   /* Secondary text on dark sections (stone on espresso). */
   --color-dark-text-muted: var(--palette-stone);
 
-  /* Colour dots on product cards: the three suede colourways. */
-  --color-swatch-stone: var(--palette-stone);
-  --color-swatch-sand: var(--palette-sand);
-  --color-swatch-espresso: var(--palette-espresso);
+  /* Colour dots, one per colourway: the median suede colour of its side photo
+   * (Phase 8a, npm run sample:swatches). The last three are the median of their
+   * products, for the colour filter. Every dot has an umber hairline ring
+   * (5.6:1 on the page), so a pale dot never depends on its own contrast. */
+  --color-swatch-ashby-stone: #b39c82;
+  --color-swatch-ashby-sand: #d5a779;
+  --color-swatch-ashby-espresso: #2a1810;
+  --color-swatch-calder-sand: #cab8a2;
+  --color-swatch-calder-espresso: #371e13;
+  --color-swatch-merrow-stone: #b1a08b;
+  --color-swatch-merrow-sand: #bd8a55;
+  --color-swatch-ellis-sand: #bfa080;
+  --color-swatch-ellis-espresso: #3c1f15;
+  --color-swatch-soren-sand: #c9b298;
+  --color-swatch-soren-stone: #978476;
+  --color-swatch-soren-espresso: #3a2319;
+  --color-swatch-quay-stone: #b2a08a;
+  --color-swatch-quay-espresso: #472a1d;
+  --color-swatch-marlo-sand: #be9f7b;
+  --color-swatch-marlo-espresso: #392012;
+  --color-swatch-tobin-sand: #ceb598;
+  --color-swatch-tobin-stone: #917f6e;
+  --color-swatch-stone: #b19c82;
+  --color-swatch-sand: #c9a780;
+  --color-swatch-espresso: #3a2015;
 
   /* Behind the filter sheet (Phase 2): translucent espresso. */
   --color-backdrop: rgb(42 32 26 / 0.4);

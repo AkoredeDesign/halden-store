@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { products } from "../../src/data/products";
 import { euSizes } from "../../src/data/sizes";
@@ -45,4 +46,11 @@ test.describe("sample stock", () => {
     );
     expect(partly.length).toBeGreaterThan(0);
   });
+});
+
+test("every colourway has its own colour-dot token", () => {
+  const css = readFileSync("src/styles/tokens.css", "utf8");
+  for (const product of products) {
+    for (const colour of product.colours) expect(css).toContain(`--color-swatch-${product.handle}-${colour.handle}:`);
+  }
 });
