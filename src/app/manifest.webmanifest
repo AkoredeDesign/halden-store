@@ -1,0 +1,20 @@
+{
+  "name": "Halden, a concept store by Ecom Elevate",
+  "short_name": "Halden",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#f4efe7",
+  "background_color": "#f4efe7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
