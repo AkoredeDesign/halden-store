@@ -13,6 +13,7 @@ export const collections: readonly Collection[] = [
     description: "Low suede court shoes on rubber cupsoles.",
     tintToken: "--color-tile-court",
     imagePosition: { banner: "50% 49%", tile: "50% 50%" },
+    imageAlt: "Court collection: a pair of Ashby court shoes in stone suede on pale linen",
     productHandles: ["ashby", "calder", "merrow"],
     priceRange: {
       minVariantPrice: { amount: "119.00", currencyCode: "USD" },
@@ -26,6 +27,7 @@ export const collections: readonly Collection[] = [
     description: "Suede loafers, from an unlined moc to a thick platform sole.",
     tintToken: "--color-tile-loafer",
     imagePosition: { banner: "50% 36%", tile: "50% 56%" },
+    imageAlt: "Loafer collection: a pair of Ellis penny loafers in sand suede",
     productHandles: ["ellis", "soren", "quay"],
     priceRange: {
       minVariantPrice: { amount: "185.00", currencyCode: "USD" },
@@ -39,6 +41,7 @@ export const collections: readonly Collection[] = [
     description: "Suede sandals and clogs on moulded cork footbeds.",
     tintToken: "--color-tile-cork",
     imagePosition: { banner: "50% 32%", tile: "50% 52%" },
+    imageAlt: "Cork collection: a pair of Marlo two-strap sandals in sand suede",
     productHandles: ["marlo", "tobin"],
     priceRange: {
       minVariantPrice: { amount: "109.00", currencyCode: "USD" },

@@ -72,5 +72,5 @@ export const conceptPoints: readonly string[] = [
   "Halden, its shoes, prices and reviews are invented. The reviews are labelled as samples.",
   "The bag and the checkout work, but no payment is taken and no order is placed.",
   "Nothing you type is sent anywhere. The bag and checkout drafts stay in this browser.",
-  "Images are placeholders until the studio shots are made.",
+  "The product images were made for this concept. They do not show shoes you can buy.",
 ];

@@ -36,7 +36,7 @@ const bentoTiles: BentoTile[] = collections.map((collection) => ({
   tintToken: collection.tintToken,
   image: getCollectionImage(collection.handle),
   imagePosition: collection.imagePosition.tile,
-  imageAlt: `${collection.title} collection: suede shoes on a warm surface`,
+  imageAlt: collection.imageAlt,
 }));
 
 const MATERIALS = ["Suede", "Cork", "Gum sole", "Leather lining", "Brass buckle"] as const;

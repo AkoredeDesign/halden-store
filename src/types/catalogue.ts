@@ -44,6 +44,8 @@ export interface Collection {
   tintToken: TileTintToken;
   /** Crop anchor of the collection photo (src/lib/images.ts getCollectionImage). */
   imagePosition: CollectionImagePosition;
+  /** What the collection photo shows. */
+  imageAlt: string;
   /** Product handles, in display order. */
   productHandles: readonly ProductHandle[];
   priceRange: { minVariantPrice: Money; maxVariantPrice: Money };

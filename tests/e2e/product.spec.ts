@@ -433,7 +433,7 @@ test.describe("product page, JavaScript disabled", () => {
     await expect(page.getByText(ashby.description)).toBeVisible();
     for (const id of ["details", "materials", "care", "shipping"]) await expect(page.locator(`#accordion-${id}`)).toBeVisible();
     await expect(page.locator("#accordion-care")).toContainText("away from radiators");
-    for (const view of ["side profile", "pair seen from above", "close-up of the suede and stitching"]) {
+    for (const view of ["side profile", "pair seen from above", "close-up of the cream leather heel tab"]) {
       const image = page.getByRole("img", { name: `Ashby in Stone, ${view}` });
       await expect(image).toBeAttached();
       expect(await image.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
