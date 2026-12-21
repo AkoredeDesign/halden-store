@@ -9,5 +9,5 @@ const DEFAULT_SITE_URL = "https://halden.ecomelevatehq.com";
 /** No trailing slash. */
 export const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
 
-/** The Vercel address. It keeps working, with no redirect; verify:prod checks it by default. */
+/** The Vercel address. It keeps working, with no redirect; check it with BASE_URL (verify:prod defaults to SITE_URL). */
 export const FALLBACK_URL = "https://halden-store-phi.vercel.app";

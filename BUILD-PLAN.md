@@ -321,7 +321,6 @@ Changed strings (old, then new):
 - Privacy: "this site keeps nothing about you, and its forms send nothing anywhere." → the same two sentences; "None of it leaves your device." → "These stay on your device."; description "The Halden concept store collects no data and sends nothing anywhere. What stays in your browser, and how to clear it." → "What the Halden concept store keeps on your device, what the search page address includes, and how to clear it."
 
 Still open:
-- The custom domain: DNS and Vercel (owner), then repeat the page, share-tag and image checks there (`BASE_URL=https://halden.ecomelevatehq.com npm run verify:prod`).
 - Real-device checks: Safari (iPhone) and a real mid-range Android phone.
 - PageSpeed Insights on production (the owner runs it).
 - Share card test in WhatsApp and X (owner, using the new domain).
@@ -331,6 +330,13 @@ Still open:
 - ScrollTrigger's idle timer (documented in MOTION.md).
 - Desktop nav layout shift of about 0.0000672 to 0.000092 at 1440 (under the 0.001 budget).
 - The card taglines for Marlo and Tobin still say "cork footbed" only (owner can decide).
+
+### Phase 8b, custom domain (2026-12-21, on `main`)
+
+- https://halden.ecomelevatehq.com is live. Connection: CNAME `halden` on Cloudflare, DNS only (no proxy), to Vercel, production deployment. Certificate from Let's Encrypt, valid to 2027-03-21; http redirects to https (308).
+- Checked there: status, noindex, canonical, og:url, share image (1200 x 630), icons, hero WebP, product AVIF, footer notice and social links, 404s, `/dev/fonts` 404. verify:prod on 11 pages, in two parallel halves: 84 of 84 command-line checks, 41 browser tests passed, 0 failed (axe 0, no overflow).
+- https://halden-store-phi.vercel.app still serves the same site with no redirect; its canonical links name the custom domain.
+- `verify:prod` now checks the custom domain by default (`SITE_URL`); set `BASE_URL` for the vercel.app address.
 
 ## Open items
 

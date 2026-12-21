@@ -35,7 +35,7 @@ Companion docs: `DESIGN.md` (tokens, type, shape, components, voice), `MOTION.md
 | `npm run shots -- phase-N[a] [--video]` | Opt-in screenshots: at most 6 (the pages in `tests/shots/shots.ts` at 390 and 1440) into `docs/screenshots/phase-N/`; videos only with `--video` (needs `npx playwright install ffmpeg` once). Refuses a phase already ticked in BUILD-PLAN.md. |
 | `npm run measure:cls -- [path ...]` | Layout shift under Slow 4G, cache off, 3 runs at 320, 390 and 1440 (starts and stops its own server). Only when the Fast workflow says so. |
 | `npm run measure:bundle -- [path ...]` | First Load JS per page, gzip as served (own server). Only when the Fast workflow says so. |
-| `npm run verify:prod -- [path[=Key text] ...]` | After a merge: HTTP checks on production (status, key text, noindex header and meta, links, robots.txt, `/dev/*` 404) plus one axe and overflow run on `/` and the pages given. Checks the vercel.app address unless `BASE_URL` (or `--url`) names another. |
+| `npm run verify:prod -- [path[=Key text] ...]` | After a merge: HTTP checks on production (status, key text, noindex header and meta, links, robots.txt, `/dev/*` 404) plus one axe and overflow run on `/` and the pages given. Checks the public address (`SITE_URL`) unless `BASE_URL` (or `--url`) names another. |
 | `npm run test:e2e:dev` | Playwright against `next dev`: console errors, `/dev/*` pages render. |
 
 All test scripts serve the existing production build with one `next start` for the whole run, in parallel on about half the CPU cores. Run order per part and before a merge: see "Fast workflow".
